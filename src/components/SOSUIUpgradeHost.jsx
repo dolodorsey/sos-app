@@ -123,7 +123,7 @@ export default function SOSUIUpgradeHost(){
   const copy=legal?legalCopy(legal):null;
   const full=legal?FULL_DOCUMENT[legal]||FULL_DOCUMENT.support:null;
   return <>
-    {(profileSlot||authPanel)?createPortal(<nav className="sos-inline-legal" aria-label="S.O.S. legal and support"><button type="button" onClick={()=>setLegal('privacy')}>Privacy</button><button type="button" onClick={()=>setLegal('terms')}>Terms</button><button type="button" onClick={()=>setLegal('safety')}>Not 911</button><button type="button" onClick={()=>setLegal('support')}>Support</button></nav>,profileSlot||authPanel):customerRoute?null:<div className="sos3-utility" role="navigation" aria-label="S.O.S. legal and support">
+    {(profileSlot||authPanel)?createPortal(<nav className="sos-inline-legal" aria-label="S.O.S. legal and support"><button type="button" onClick={()=>setLegal('privacy')}>Privacy</button><button type="button" onClick={()=>setLegal('terms')}>Terms</button><button type="button" onClick={()=>setLegal('safety')}>Not 911</button><button type="button" onClick={()=>setLegal('support')}>Support</button><span style={{flexBasis:'100%',textAlign:'center',color:'rgba(235,241,248,.6)',font:"600 12px 'DM Sans', sans-serif",padding:'2px 2px 0'}}>Operated by Washington Parq LLC</span></nav>,profileSlot||authPanel):customerRoute?null:<div className="sos3-utility" role="navigation" aria-label="S.O.S. legal and support">
       <button type="button" onClick={()=>setLegal('privacy')}>Privacy</button><i/>
       <button type="button" onClick={()=>setLegal('terms')}>Terms</button><i/>
       <button type="button" onClick={()=>setLegal('safety')}>Not 911</button><i/>
