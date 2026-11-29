@@ -243,6 +243,7 @@ export default function SOSHome() {
           <a href="/superheros/">What is a SUPERHERO?</a>
         </nav>
         <p className="sh-legal">© 2026 S.O.S. — Superheros On Standby · Atlanta, GA</p>
+        <p className="sh-legal">Operated by Washington Parq LLC</p>
       </footer>
     </div>
   );
