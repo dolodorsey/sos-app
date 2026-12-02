@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const source=fs.readFileSync('src/components/SOSCustomerCoverageStatusHost.jsx','utf8');
 test('coverage badge text is changed only when needed',async()=>{
- assert.match(source,/setText\(badge,available\?'Verified coverage':'Coverage activating'\)/,'Badge must be written through the idempotent setText helper');
+ assert.match(source,/setText\(badge,tester\?'Test Hero coverage':available\?'Verified coverage':'Coverage activating'\)/,'Badge must be written through the idempotent setText helper');
  assert.match(source,/setData\(button,'verifiedCoverage',available\?'active':'activating'\)/,'Coverage attribute must be written through the idempotent setData helper');
  const {setText,setData}=await import('../src/lib/domObserver.js');
  let text='',writes=0;const badge={get textContent(){return text},set textContent(v){text=v;writes++}};
