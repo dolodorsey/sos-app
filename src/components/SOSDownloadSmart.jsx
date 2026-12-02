@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import SOSTapDemo from './SOSTapDemo';
+import SOSPhoneMock from './SOSPhoneMock';
 import { FLOWS, detectInstallFlow, safariFlowFor } from './SOSInstallCoach';
+import { TargetChip } from './SOSTapDemo';
 
 // One link for everyone: superherosonstandby.com/download (also /get).
 // The page reads the phone and browser and shows ONE button that does the
@@ -98,7 +99,7 @@ export default function SOSDownloadSmart() {
     note = 'Then we point to each tap. Takes 10 seconds.';
   } else if (device === 'ios') {
     primary = { label: 'Add S.O.S. to my iPhone', href: CUSTOMER_PATH, cta: 'ios_add' };
-    note = 'We point to each tap: Share → Add to Home Screen → Add.';
+    note = 'A few taps. We point to each one on your screen.';
   } else if (device === 'android-inapp') {
     primary = { label: 'Open in Chrome', href: chrome('/app/?install=1'), cta: 'open_chrome' };
     note = 'Then tap Install. Takes 10 seconds.';
@@ -169,11 +170,14 @@ export function StepPreview({ flow, intro }) {
       .pv{width:100%;text-align:left;padding:14px 14px 12px;border-radius:18px;background:linear-gradient(150deg,#121d2c,#05080d);border:1px solid rgba(255,59,66,.35);cursor:pointer}
       .k{font:900 10px/1 Arial;letter-spacing:.16em;color:#ff6a70}
       .h{margin:6px 0 0;font:800 17px/1.1 'Barlow Condensed','DM Sans',Arial,sans-serif;text-transform:uppercase;color:#F5F0E8;min-height:38px}
+      .ph{display:flex;gap:14px;align-items:center;margin-top:10px}
+      .pt{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+      .tap{font:900 22px/1 'Barlow Condensed',Arial,sans-serif;color:#F5F0E8}
+      .pt small{color:rgba(245,240,232,.65);font-size:.8rem;line-height:1.3}
       .d{display:flex;gap:6px;margin-top:10px}.d i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.18)}.d i.on{background:#ff3b42;width:22px;border-radius:6px}
     `}</style>
     <span className="k">{intro} · STEP {i + 1} OF {steps.length}</span>
-    <p className="h">{step.title}</p>
-    <SOSTapDemo key={flow + i} scene={step.scene} where={step.where} label={step.title}/>
+    <div className="ph">{flow === 'ipad_safari' ? null : <SOSPhoneMock key={flow + i} scene={step.scene} width={128}/>}<div className="pt"><span className="tap">TAP</span><TargetChip scene={step.scene}/><small>{step.hint}</small></div></div>
     <div className="d" aria-hidden="true">{steps.map((_, n) => <i key={n} className={n === i ? 'on' : ''}/>)}</div>
   </div>;
 }

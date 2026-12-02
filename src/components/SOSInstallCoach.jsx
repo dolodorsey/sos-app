@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { TargetChip } from './SOSTapDemo';
+import SOSPhoneMock from './SOSPhoneMock';
 
 // Step-by-step "add S.O.S. to your Home Screen" coach.
 // The card moves to where the next tap happens and points at it with an
@@ -103,12 +104,13 @@ export default function SOSInstallCoach({ flow, onClose, onDone }) {
   return <div className={`sos-coach place-${step.place} target-${step.target}`} role="dialog" aria-modal="false" aria-label="Add S.O.S. to your Home Screen">
     <style jsx>{`
       .sos-coach{position:fixed;inset:0;z-index:2147483001;pointer-events:none;background:rgba(2,6,9,.28);font-family:'DM Sans',Arial,sans-serif}
-      .bub{pointer-events:auto;position:absolute;width:max-content;max-width:min(300px,calc(100vw - 24px));padding:10px 12px 9px;border-radius:16px;background:#0b111a;border:2px solid #ff3b42;box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 0 5px rgba(227,0,11,.12);color:#fff;
+      .bub{pointer-events:auto;position:absolute;width:max-content;max-width:min(330px,calc(100vw - 20px));padding:10px 12px 9px;border-radius:16px;background:#0b111a;border:2px solid #ff3b42;box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 0 5px rgba(227,0,11,.12);color:#fff;
         transition:top .45s cubic-bezier(.2,.8,.2,1),bottom .45s cubic-bezier(.2,.8,.2,1),left .45s,right .45s}
+      .lay{display:flex;gap:11px;align-items:center}.txt{min-width:0;flex:1}
       .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
       .n{font:900 10px/1 Arial;letter-spacing:.14em;color:#ff6a70}
       .x{pointer-events:auto;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:15px;line-height:24px;cursor:pointer}
-      .do{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font:900 22px/1 'Barlow Condensed',Arial,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+      .do{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:900 21px/1 'Barlow Condensed',Arial,sans-serif;text-transform:uppercase;letter-spacing:.01em}
       .hint{margin:7px 0 0;font:600 12px/1.3 'DM Sans',Arial,sans-serif;color:rgba(235,241,248,.7)}
       .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px}
       .dots{display:flex;gap:5px}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.2)}.dots i.on{background:#ff3b42;width:18px;border-radius:5px}.dots i.done{background:#34d399}
@@ -125,15 +127,15 @@ export default function SOSInstallCoach({ flow, onClose, onDone }) {
       .target-bottom-center .bub{left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom))}
       .target-bottom-center .arrow{left:calc(50% - 29px);bottom:calc(6px + env(safe-area-inset-bottom));animation:bounceDown .9s ease-in-out infinite}
       .target-bottom-right-menu .bub{right:10px;top:calc(14px + env(safe-area-inset-top))}
-      .target-bottom-right-menu .arrow{right:40px;top:calc(158px + env(safe-area-inset-top));animation:bounceDown .9s ease-in-out infinite}
+      .target-bottom-right-menu .arrow{display:none}
       .target-sheet .bub{left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top))}
-      .target-sheet .arrow{left:calc(50% - 29px);top:calc(158px + env(safe-area-inset-top));animation:bounceDown .9s ease-in-out infinite}
+      .target-sheet .arrow{display:none}
       .target-top-right .bub{right:10px;top:calc(72px + env(safe-area-inset-top))}
       .target-top-right .arrow{right:14px;top:calc(6px + env(safe-area-inset-top));animation:bounceUp .9s ease-in-out infinite}
       .target-top-left .bub{left:10px;top:calc(72px + env(safe-area-inset-top))}
       .target-top-left .arrow{left:14px;top:calc(6px + env(safe-area-inset-top));animation:bounceUp .9s ease-in-out infinite}
       .target-top-right-menu .bub{right:10px;bottom:calc(20px + env(safe-area-inset-bottom))}
-      .target-top-right-menu .arrow{right:50px;bottom:calc(150px + env(safe-area-inset-bottom));animation:bounceUp .9s ease-in-out infinite}
+      .target-top-right-menu .arrow{display:none}
       .target-none .bub{left:50%;transform:translateX(-50%);top:38%}
       .target-none .arrow{display:none}
       @keyframes bounceDown{0%,100%{translate:0 0}50%{translate:0 9px}}
@@ -142,11 +144,16 @@ export default function SOSInstallCoach({ flow, onClose, onDone }) {
     `}</style>
     <div className={`arrow ${/^top-(left|right)$|top-right-menu/.test(step.target) ? 'up' : 'down'}`} aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 6v40" stroke="currentColor" strokeWidth="8" strokeLinecap="round"/><path d="M13 29l19 21 19-21" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"/></svg></div>
     <div className="bub">
+      <div className="lay">
+      {flow !== 'ipad_safari' && <SOSPhoneMock key={flow + index} scene={step.scene} width={122}/>}
+      <div className="txt">
       <div className="top"><span className="n">STEP {index + 1} OF {steps.length}</span><button className="x" onClick={onClose} aria-label="Close install guide">×</button></div>
       {step.safari
         ? <div className="do"><a className="go link" href={'x-safari-' + location.href}>Open in Safari</a><button className="ghost" onClick={copyLink}>{copied ? 'Copied ✓' : 'Copy link'}</button></div>
         : <div className="do"><span>Tap</span><TargetChip scene={step.scene}/></div>}
       {step.hint && <p className="hint">{step.hint}</p>}
+      </div>
+      </div>
       {steps.length > 1 && <div className="foot">
         <div className="dots" aria-hidden="true">{dots}</div>
         <div className="btns">

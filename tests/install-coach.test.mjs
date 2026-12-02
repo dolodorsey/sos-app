@@ -61,3 +61,16 @@ test('every guide step shows an animated close-up of the exact button and where 
   assert.match(demo, /@keyframes tap/);
 });
 
+
+test('every phone step is drawn on a real iPhone or Android screen with the button marked', () => {
+  const mock = readFileSync(new URL('../src/components/SOSPhoneMock.jsx', import.meta.url), 'utf8');
+  const flowsSrc = coach.slice(coach.indexOf('export const FLOWS'), coach.indexOf('export function safariFlowFor'));
+  for (const scene of new Set(flowsSrc.match(/scene: '([a-z0-9_]+)'/g).map(x => x.slice(8, -1)))) {
+    assert.match(mock, new RegExp(`  ${scene}: \\(\\) =>`), 'no phone screen for ' + scene);
+  }
+  assert.match(mock, /className="island"/, 'iPhone has the Dynamic Island');
+  assert.match(mock, /className="punch"/, 'Android has a camera hole');
+  assert.match(mock, /data-arrow="down">•••/, 'iOS 26: arrow on ••• in the bottom bar');
+  assert.match(mock, /className=\{`sh\$\{tapShare/, 'older iPhones: arrow on Share in the bottom toolbar');
+  assert.match(coach, /<SOSPhoneMock key=\{flow \+ index\} scene=\{step\.scene\}/);
+});
