@@ -8,6 +8,11 @@ import {useAppSlot} from '../lib/useAppSlot';
 
 const COVERAGE_URL='https://cxdqkjvtpilvouwtbgdy.supabase.co/functions/v1/sos-public-coverage';
 const normalize=value=>String(value||'').trim().toLowerCase().replace(/\s+/g,' ');
+// Test accounts (auth app_metadata.test_account / enterprise_test_account) are only ever paired with the
+// in-house test Hero, never with real Heroes or real customers (migration 20261125110000). Public coverage
+// ignores test Heroes, so a test account skips this client-side lock; the database supply guard still
+// refuses any service the test Hero does not cover. Real customers are unaffected.
+export const isTestAccountSession=()=>{try{if(typeof window==='undefined')return false;const m=JSON.parse(localStorage.getItem('sos_session'))?.user?.app_metadata||{};return m.test_account===true||m.test_account==='true'||m.enterprise_test_account===true||m.enterprise_test_account==='true'}catch{return false}};
 
 export default function SOSCustomerCoverageStatusHost(){
  const[rows,setRows]=useState([]),[loaded,setLoaded]=useState(false),[notice,setNotice]=useState('');
@@ -44,12 +49,12 @@ export default function SOSCustomerCoverageStatusHost(){
     if(button.classList.contains('sos2-quick-soon'))continue;
     const strong=button.querySelector('strong');if(!strong)continue;
     const key=normalize(strong.textContent);
-    const available=map.has(key)&&Boolean(map.get(key));
+    const tester=typeof isTestAccountSession==='function'&&isTestAccountSession();const available=tester||(map.has(key)&&Boolean(map.get(key)));
     setData(button,'verifiedCoverage',available?'active':'activating');
     if(button.classList.contains(styles.unavailable)===available)button.classList.toggle(styles.unavailable,!available);
     let badge=button.querySelector(`.${styles.badge}`);
     if(!badge){badge=document.createElement('span');badge.className=styles.badge;button.appendChild(badge)}
-    setText(badge,available?'Verified coverage':'Coverage activating');
+    setText(badge,tester?'Test Hero coverage':available?'Verified coverage':'Coverage activating');
    }
   };
   const stop=observeBody(apply);
@@ -60,5 +65,6 @@ export default function SOSCustomerCoverageStatusHost(){
  useEffect(()=>{if(!notice)return;const t=setTimeout(()=>setNotice(''),4200);return()=>clearTimeout(t)},[notice]);
  if(!customerVisible)return null;
  if(!loaded)return null;
+ if(isTestAccountSession())return notice?<div className={styles.toast} role="status" aria-live="polite" aria-atomic="true">{notice}</div>:null;
  return <>{covered===0&&rows.length===0&&inSlot(<aside className={statusSlot?'sos-status-card':styles.banner} data-sos-coverage-banner="" role="status" aria-live="polite"><i/><div><strong>{rows.length?'Hero coverage is activating.':'Coverage check unavailable.'}</strong><small>{rows.length?`You can browse all ${rows.length} roadside services. Requests unlock service-by-service as real Heroes complete verification and payout onboarding.`:'Mission requests stay locked until verified Hero coverage can be confirmed.'}</small>{rows.length===0&&<button type="button" className={styles.retry} disabled={checking} onClick={()=>setRetry(value=>value+1)}>{checking?'Checking…':'Check coverage again'}</button>}</div></aside>)}{notice&&<div className={styles.toast} role="status" aria-live="polite" aria-atomic="true">{notice}</div>}</>;
 }
