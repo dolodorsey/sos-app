@@ -8,11 +8,11 @@ S.O.S. — The Kollective Hospitality Group
 
 Canonical public name: **S.O.S. — Superheros On Standby**  
 Canonical branded term: **SUPERHEROS**  
-Canonical website entity: **https://thesuperherosonstandby.com**
+Canonical website entity: **https://superherosonstandby.com**
 
 ## Current operating truth
 
-- Canonical Instagram: **@SUPERHERO.ONSTANDBY**
+- Canonical Instagram: **@superheros.onstandby**
 - Primary CRM/outbound system: **HighLevel**
 - GHL location: `jz8geHs33Iqyruo2q2oO`
 - Gmail is exception-only; it is not the S.O.S. marketing/newsletter fallback.
