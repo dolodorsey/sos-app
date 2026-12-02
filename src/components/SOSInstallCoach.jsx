@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import SOSTapDemo from './SOSTapDemo';
 
 // Step-by-step "add S.O.S. to your Home Screen" coach.
 // The card moves to where the next tap happens and points at it with an
@@ -20,37 +21,44 @@ const Icon = ({ name }) => {
 };
 
 // target: where the arrow points. place: where the card sits.
-const FLOWS = {
+export const FLOWS = {
   ios_safari_26: [
-    { icon: 'more', title: 'Tap the ••• button', body: 'Bottom right, next to the address bar.', target: 'bottom-right', place: 'bottom' },
-    { icon: 'share', title: 'Tap Share', body: 'It’s in the menu that just opened.', target: 'bottom-right-menu', place: 'top' },
-    { icon: 'add', title: 'Tap “Add to Home Screen”', body: 'Scroll down the share sheet. If you don’t see it, tap “View More”.', target: 'sheet', place: 'top' },
-    { icon: 'toggle', title: 'Keep “Open as Web App” on, then tap Add', body: 'Add is in the top right corner.', target: 'top-right', place: 'middle' },
+    { icon: 'more', title: 'Tap the ••• button', body: 'Bottom right, next to the address bar.', target: 'bottom-right', place: 'top', scene: 'safari26_bar', where: 'bottom-right' },
+    { icon: 'share', title: 'Tap Share', body: 'It’s in the menu that just opened.', target: 'bottom-right-menu', place: 'top', scene: 'safari26_menu', where: 'bottom-right-menu' },
+    { icon: 'add', title: 'Tap “Add to Home Screen”', body: 'Scroll down the share sheet. If you don’t see it, tap “View More”.', target: 'none', place: 'top', scene: 'share_sheet', where: 'sheet' },
+    { icon: 'toggle', title: 'Keep “Open as Web App” on, then tap Add', body: 'Add is in the top right corner.', target: 'top-right', place: 'middle', scene: 'add26', where: 'top-right' },
   ],
   ios_safari_classic: [
-    { icon: 'share', title: 'Tap the Share button', body: 'Middle of the toolbar at the bottom of Safari.', target: 'bottom-center', place: 'bottom' },
-    { icon: 'add', title: 'Tap “Add to Home Screen”', body: 'Scroll down the share sheet to find it.', target: 'sheet', place: 'top' },
-    { icon: 'check', title: 'Tap Add', body: 'Top right corner. S.O.S. lands on your Home Screen.', target: 'top-right', place: 'middle' },
+    { icon: 'share', title: 'Tap the Share button', body: 'Middle of the toolbar at the bottom of Safari.', target: 'bottom-center', place: 'top', scene: 'safari_classic_bar', where: 'bottom-center' },
+    { icon: 'add', title: 'Tap “Add to Home Screen”', body: 'Scroll down the share sheet to find it.', target: 'none', place: 'top', scene: 'share_sheet', where: 'sheet' },
+    { icon: 'check', title: 'Tap Add', body: 'Top right corner. S.O.S. lands on your Home Screen.', target: 'top-right', place: 'middle', scene: 'add_classic', where: 'top-right' },
   ],
   ipad_safari: [
-    { icon: 'share', title: 'Tap the Share button', body: 'Top right of Safari, next to the address bar.', target: 'top-right', place: 'top' },
-    { icon: 'add', title: 'Tap “Add to Home Screen”', body: 'Scroll down the share menu to find it.', target: 'top-right', place: 'middle' },
-    { icon: 'check', title: 'Tap Add', body: 'S.O.S. lands on your Home Screen.', target: 'top-right', place: 'middle' },
+    { icon: 'share', title: 'Tap the Share button', body: 'Top right of Safari, next to the address bar.', target: 'top-right', place: 'middle', scene: 'safari_classic_bar', where: 'top-right' },
+    { icon: 'add', title: 'Tap “Add to Home Screen”', body: 'Scroll down the share menu to find it.', target: 'top-right', place: 'middle', scene: 'share_sheet', where: 'top-right-menu' },
+    { icon: 'check', title: 'Tap Add', body: 'S.O.S. lands on your Home Screen.', target: 'top-right', place: 'middle', scene: 'add_classic', where: 'center' },
   ],
   ios_chrome: [
-    { icon: 'share', title: 'Tap the Share button', body: 'Top left, next to the address bar (square with an arrow).', target: 'top-left', place: 'top' },
-    { icon: 'add', title: 'Tap “Add to Home Screen”', body: 'Scroll down the share sheet. If you don’t see it, tap “More”.', target: 'sheet', place: 'top' },
-    { icon: 'check', title: 'Tap Add', body: 'Top right corner. S.O.S. lands on your Home Screen.', target: 'top-right', place: 'middle' },
+    { icon: 'share', title: 'Tap the Share button', body: 'Top left, next to the address bar (square with an arrow).', target: 'top-left', place: 'top', scene: 'chrome_ios_bar', where: 'top-left' },
+    { icon: 'add', title: 'Tap “Add to Home Screen”', body: 'Scroll down the share sheet. If you don’t see it, tap “More”.', target: 'none', place: 'top', scene: 'share_sheet', where: 'sheet' },
+    { icon: 'check', title: 'Tap Add', body: 'Top right corner. S.O.S. lands on your Home Screen.', target: 'top-right', place: 'middle', scene: 'add_classic', where: 'top-right' },
   ],
   ios_other: [
-    { icon: 'safari', title: 'Open this page in Safari', body: 'This browser can’t add web apps. Copy the link, then paste it into Safari.', target: 'none', place: 'middle', copy: true },
+    { icon: 'safari', title: 'Open this page in Safari', body: 'This app’s browser can’t add apps. Tap Open in Safari. Nothing happens? Tap ••• at the top and choose Open in browser.', target: 'none', place: 'middle', copy: true, safari: true, scene: 'inapp_menu', where: 'top-right-menu' },
   ],
   android: [
-    { icon: 'menu', title: 'Tap the ⋮ menu', body: 'Top right corner of Chrome.', target: 'top-right', place: 'top' },
-    { icon: 'add', title: 'Tap “Install app” or “Add to Home screen”', body: 'It’s in the menu that just opened.', target: 'top-right-menu', place: 'middle' },
-    { icon: 'check', title: 'Tap Install', body: 'S.O.S. lands with your other apps.', target: 'none', place: 'middle' },
+    { icon: 'menu', title: 'Tap the ⋮ menu', body: 'Top right corner of Chrome.', target: 'top-right', place: 'middle', scene: 'android_bar', where: 'top-right' },
+    { icon: 'add', title: 'Tap “Install app” or “Add to Home screen”', body: 'It’s in the menu that just opened.', target: 'top-right-menu', place: 'bottom', scene: 'android_menu', where: 'top-right-menu' },
+    { icon: 'check', title: 'Tap Install', body: 'S.O.S. lands with your other apps.', target: 'none', place: 'middle', scene: 'android_dialog', where: 'center' },
   ],
 };
+
+// Which Safari steps to preview for an iPhone, even from inside Instagram or Facebook.
+export function safariFlowFor(ua) {
+  if (/ipad/i.test(ua)) return 'ipad_safari';
+  const os = Number((ua.match(/OS (\d+)_/) || [])[1] || 0);
+  return os >= 26 ? 'ios_safari_26' : 'ios_safari_classic';
+}
 
 export function detectInstallFlow() {
   if (typeof navigator === 'undefined') return 'android';
@@ -100,18 +108,19 @@ export default function SOSInstallCoach({ flow, onClose, onDone }) {
         transition:top .45s cubic-bezier(.2,.8,.2,1),bottom .45s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.2,.8,.2,1)}
       .place-bottom .card{bottom:calc(92px + env(safe-area-inset-bottom));top:auto}
       .place-top .card{top:calc(18px + env(safe-area-inset-top));bottom:auto}
-      .place-middle .card{top:34%;bottom:auto}
+      .place-middle .card{top:max(calc(18px + env(safe-area-inset-top)),calc(50% - 170px));bottom:auto}
       .head{display:flex;align-items:center;gap:12px}
       .badge{flex:0 0 46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(227,0,11,.16);color:#ff6a70;border:1px solid rgba(255,59,66,.35)}
       .kicker{font:900 10px/1 Arial;letter-spacing:.16em;color:#ff6a70}
       h3{margin:5px 0 0;font:800 21px/1.05 'Barlow Condensed',Arial,sans-serif;text-transform:uppercase;letter-spacing:-.01em}
-      p{margin:10px 0 12px;font-size:13px;line-height:1.45;color:rgba(235,241,248,.72)}
+      p{margin:8px 0 0;font-size:13px;line-height:1.45;color:rgba(235,241,248,.72)}
       .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
       .dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.18)}.dots i.on{background:#ff3b42;width:22px;border-radius:6px}.dots i.done{background:#34d399}
       .btns{display:flex;gap:8px}
       button{min-height:40px;border-radius:12px;padding:0 14px;font:800 12px/1 Arial;cursor:pointer}
       .ghost{border:1px solid rgba(255,255,255,.18);background:transparent;color:#dce3ec}
       .go{border:0;background:linear-gradient(100deg,#ff6a70,#e3000b);color:#fff}
+      .link{display:inline-flex;align-items:center;min-height:40px;border-radius:12px;padding:0 14px;font:800 12px/1 Arial;text-decoration:none}
       .x{position:absolute;right:10px;top:10px;min-height:0;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font-size:18px;line-height:1}
       .arrow{position:absolute;pointer-events:none;color:#ff3b42;filter:drop-shadow(0 0 10px rgba(227,0,11,.8));transition:all .45s cubic-bezier(.2,.8,.2,1)}
       .arrow svg{display:block;width:64px;height:64px}
@@ -134,7 +143,8 @@ export default function SOSInstallCoach({ flow, onClose, onDone }) {
       <button className="x" onClick={onClose} aria-label="Close install guide">×</button>
       <div className="head"><span className="badge"><Icon name={step.icon}/></span><div><span className="kicker">STEP {index + 1} OF {steps.length}</span><h3>{step.title}</h3></div></div>
       <p>{step.body}</p>
-      {step.copy && <div className="btns" style={{ marginBottom: 12 }}><button className="go" onClick={copyLink}>{copied ? 'Link copied ✓' : 'Copy link'}</button></div>}
+      {step.scene && <SOSTapDemo key={flow + index} scene={step.scene} where={step.where} label={step.title}/>}
+      {step.copy && <div className="btns" style={{ margin: '10px 0 12px' }}>{step.safari && <a className="go link" href={'x-safari-' + location.href}>Open in Safari</a>}<button className={step.safari ? 'ghost' : 'go'} onClick={copyLink}>{copied ? 'Link copied ✓' : 'Copy link'}</button></div>}
       <div className="row">
         <div className="dots" aria-hidden="true">{dots}</div>
         <div className="btns">

@@ -40,3 +40,22 @@ test('no fluff: coverage banner only appears when coverage cannot be checked; no
   assert.match(cov, /covered===0&&rows\.length===0&&inSlot\(/);
   assert.doesNotMatch(sub, /Browse all \{services\.length\} services/);
 });
+
+test('every guide step shows an animated close-up of the exact button and where it is', () => {
+  const demo = readFileSync(new URL('../src/components/SOSTapDemo.jsx', import.meta.url), 'utf8');
+  const flowsSrc = coach.slice(coach.indexOf('export const FLOWS'), coach.indexOf('export function safariFlowFor'));
+  const steps = flowsSrc.match(/\{ icon: [^\n]+\}/g);
+  assert.ok(steps.length >= 15);
+  for (const step of steps) {
+    const scene = (step.match(/scene: '([a-z0-9_]+)'/) || [])[1];
+    const where = (step.match(/where: '([a-z-]+)'/) || [])[1];
+    assert.ok(scene, 'step without a close-up: ' + step);
+    assert.ok(where, 'step without a location: ' + step);
+    assert.match(demo, new RegExp(`case '${scene}':`), 'missing scene ' + scene);
+    assert.match(demo, new RegExp(`'${where}': \\{|  ${where}: \\{`), 'missing spot ' + where);
+  }
+  assert.match(coach, /<SOSTapDemo key=\{flow \+ index\}/);
+  assert.match(demo, /data-arrow='down'/);
+  assert.match(demo, /@keyframes tap/);
+});
+

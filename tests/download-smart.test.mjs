@@ -45,3 +45,9 @@ test('download page keeps the logo, the Hero option and the 911 line; /get point
   assert.match(src, /I&apos;m a SUPERHERO \(service provider\)/);
   assert.match(getPage, /from "\.\.\/download\/page"/);
 });
+
+test('download page previews every tap before they start', () => {
+  assert.match(src, /export function StepPreview/);
+  assert.match(src, /<StepPreview flow=\{previewFlow\}/);
+  assert.match(src, /THEN IN SAFARI/);
+});

@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import SOSTapDemo from './SOSTapDemo';
+import { FLOWS, detectInstallFlow, safariFlowFor } from './SOSInstallCoach';
 
 // One link for everyone: superherosonstandby.com/download (also /get).
 // The page reads the phone and browser and shows ONE button that does the
@@ -105,6 +107,16 @@ export default function SOSDownloadSmart() {
     note = installed ? 'Find S.O.S. with your other apps.' : 'One tap. No Play Store needed.';
   }
 
+  let previewFlow = null;
+  let previewIntro = '';
+  if (device && !(store && iosLike)) {
+    const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+    if (device === 'ios') { previewFlow = detectInstallFlow(); previewIntro = 'HERE’S EVERY TAP'; }
+    else if (device === 'ios-inapp') { previewFlow = safariFlowFor(ua); previewIntro = 'THEN IN SAFARI'; }
+    else if (device === 'android-inapp') { previewFlow = 'android'; previewIntro = 'THEN IN CHROME'; }
+    else if (device === 'android' && !promptEvent && !installed) { previewFlow = 'android'; previewIntro = 'HERE’S EVERY TAP'; }
+  }
+
   const heroHref = device === 'ios-inapp' ? safari(HERO_PATH) : device === 'android-inapp' ? chrome('/hero/apply/?install=1') : HERO_PATH;
   const mobile = device && device !== 'desktop';
 
@@ -133,8 +145,35 @@ export default function SOSDownloadSmart() {
       : <button type="button" className="go" onClick={primary.onClick} disabled={installed}>{primary.label}</button>)}
     {primary && note && <p className="note">{note}</p>}
 
+    {previewFlow && <StepPreview flow={previewFlow} intro={previewIntro}/>}
+
     <a className="hero" href={heroHref} onClick={() => track('cta_click', { cta:'hero_apply', device })}>I&apos;m a SUPERHERO (service provider)</a>
 
     {mobile && <button type="button" className="copy" onClick={copyLink}>{copied ? 'Link copied ✓' : 'Not working? Copy the link'}</button>}
+  </div>;
+}
+
+// Looping preview: each step's exact button, pointed at, before they start.
+export function StepPreview({ flow, intro }) {
+  const steps = FLOWS[flow] || [];
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (steps.length < 2) return;
+    const t = setInterval(() => setI(n => (n + 1) % steps.length), 2800);
+    return () => clearInterval(t);
+  }, [steps.length]);
+  if (!steps.length) return null;
+  const step = steps[Math.min(i, steps.length - 1)];
+  return <div className="pv" onClick={() => setI(n => (n + 1) % steps.length)}>
+    <style jsx>{`
+      .pv{width:100%;text-align:left;padding:14px 14px 12px;border-radius:18px;background:linear-gradient(150deg,#121d2c,#05080d);border:1px solid rgba(255,59,66,.35);cursor:pointer}
+      .k{font:900 10px/1 Arial;letter-spacing:.16em;color:#ff6a70}
+      .h{margin:6px 0 0;font:800 17px/1.1 'Barlow Condensed','DM Sans',Arial,sans-serif;text-transform:uppercase;color:#F5F0E8;min-height:38px}
+      .d{display:flex;gap:6px;margin-top:10px}.d i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.18)}.d i.on{background:#ff3b42;width:22px;border-radius:6px}
+    `}</style>
+    <span className="k">{intro} · STEP {i + 1} OF {steps.length}</span>
+    <p className="h">{step.title}</p>
+    <SOSTapDemo key={flow + i} scene={step.scene} where={step.where} label={step.title}/>
+    <div className="d" aria-hidden="true">{steps.map((_, n) => <i key={n} className={n === i ? 'on' : ''}/>)}</div>
   </div>;
 }
