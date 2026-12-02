@@ -2,6 +2,7 @@
 
 import React,{useCallback,useEffect,useMemo,useRef,useState}from'react';
 import './sos-hero-command.css';
+import PasswordInput from './PasswordInput';
 
 const SB='https://cxdqkjvtpilvouwtbgdy.supabase.co';
 const SK='sb_publishable_x_QDbPwZuhbqB1bd58MLvg_ADSiFODN';
@@ -19,18 +20,18 @@ const statusLabel=s=>({requested:'Requested',matching:'Matching',assigned:'Accep
 const paymentReady=s=>['authorized','captured','released'].includes(s||'');
 const nextStatus={assigned:['en_route','Start route'],en_route:['on_site','I arrived'],on_site:['working','Start service']};
 
-function Brand(){return <div className="shc-brand"><div className="shc-mark">SOS</div><div><strong>HERO COMMAND</strong><span>SUPERHEROES ON STANDBY</span></div></div>}
+function Brand(){return <div className="shc-brand"><div className="shc-mark">SOS</div><div><strong>HERO COMMAND</strong><span>SUPERHEROS ON STANDBY</span></div></div>}
 function Button({children,onClick,disabled=false,tone='orange',className=''}){return <button type="button" className={`shc-button ${tone} ${className}`} disabled={disabled} onClick={onClick}>{children}</button>}
 
 function Login({onLogin,error,setError}){
   const[email,setEmail]=useState('');const[password,setPassword]=useState('');const[busy,setBusy]=useState(false);
   const submit=async e=>{e.preventDefault();if(busy)return;setBusy(true);setError('');try{const next=await request('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});localStorage.setItem('sos_session',JSON.stringify(next));await onLogin(next)}catch(e){setError(e.message.includes('Invalid login')?'Wrong email or password':e.message)}finally{setBusy(false)}};
-  return <main className="shc-auth"><section className="shc-auth-art"><a href="/" className="shc-back">← S.O.S. customer app</a><Brand/><div className="shc-auth-copy"><span>FIELD OPERATIONS</span><h1>Go on patrol.<br/>Own the mission.</h1><p>Hero Command is the live workspace for verified S.O.S. providers: offers, customer authorization, navigation, proof, completion, and payouts.</p></div><div className="shc-auth-steps"><div><b>01</b><span>Verified Hero access</span></div><div><b>02</b><span>Stripe payout ready</span></div><div><b>03</b><span>Patrol + accept missions</span></div></div></section><form className="shc-auth-card" onSubmit={submit}><div className="shc-auth-badge">VERIFIED HERO PORTAL</div><h2>Enter Hero Command</h2><p>Use the credentials attached to your approved Hero profile.</p><label>Email<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="hero@email.com"/></label><label>Password<input required type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Your password"/></label>{error&&<div className="shc-message error">{error}</div>}<button className="shc-primary" disabled={busy}>{busy?'Connecting…':'Enter Hero Command'}</button><small>Hero access is activated only after provider verification.</small></form></main>
+  return <main className="shc-auth"><section className="shc-auth-art"><a href="/" className="shc-back">← S.O.S. customer app</a><Brand/><div className="shc-auth-copy"><span>FIELD OPERATIONS</span><h1>Go on patrol.<br/>Own the mission.</h1><p>Hero Command is the live workspace for verified S.O.S. providers: offers, customer authorization, navigation, proof, completion, and payouts.</p></div><div className="shc-auth-steps"><div><b>01</b><span>Verified Hero access</span></div><div><b>02</b><span>Stripe payout ready</span></div><div><b>03</b><span>Patrol + accept missions</span></div></div></section><form className="shc-auth-card" onSubmit={submit}><div className="shc-auth-badge">VERIFIED HERO PORTAL</div><h2>Enter Hero Command</h2><p>Use the credentials attached to your approved Hero profile.</p><label>Email<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="hero@email.com"/></label><label>Password<PasswordInput required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Your password"/></label>{error&&<div className="shc-message error">{error}</div>}<button className="shc-primary" disabled={busy}>{busy?'Connecting…':'Enter Hero Command'}</button><small>Hero access is activated only after provider verification.</small></form></main>
 }
 
 function Readiness({hero,payout,onboard}){
   const checks=[['Hero verification',hero?.verification_status==='verified'],['Background',Boolean(hero?.background_cleared)],['Identity',Boolean(hero?.id_verified)],['License',Boolean(hero?.license_verified)],['Insurance',Boolean(hero?.insurance_verified)],['Test mission',Boolean(hero?.test_mission_passed)],['Payout account',Boolean(payout?.payout_ready)]];
-  return <section className="shc-readiness"><div className="shc-section-head"><div><span>LAUNCH READINESS</span><h2>Ready for patrol?</h2></div><b>{checks.filter(x=>x[1]).length}/{checks.length}</b></div><div className="shc-check-grid">{checks.map(([label,ok])=><div key={label} className={ok?'done':''}><i>{ok?'✓':'!'}</i><span>{label}</span></div>)}</div>{!payout?.payout_ready&&<Button onClick={onboard} className="full">Finish payout setup →</Button>}</section>
+  return <section className="shc-readiness"><div className="shc-section-head"><div><span>LAUNCH READINESS</span><h2>Ready for patrol?</h2></div><b>{checks.filter(x=>x[1]).length}/{checks.length}</b></div><div className="shc-check-grid">{checks.map(([label,ok])=><div key={label} className={ok?'done':''}><i>{ok?'✓':'!'}</i><span>{label}</span></div>)}</div>{!payout?.payout_ready&&(payout?.payout_method==='mailed_check'?<p className="shc-payout-note">Mailed check chosen. Waiting on your W-9 tax form: email it to help@superherosonstandby.com.</p>:<Button onClick={onboard} className="full">Finish payout setup →</Button>)}</section>
 }
 
 function OfferCard({offer,clock,busy,onAnswer}){

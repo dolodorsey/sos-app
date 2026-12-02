@@ -10,6 +10,7 @@ import '../components/sos-root-layout-rescue.css';
 import '../components/sos-current-media.css';
 import '../components/sos-ui-v3.css';
 import '../components/sos-ui-v3-desktop-fix.css';
+import '../components/sos-authority.css';
 import SOSAuthConfirmationGuard from '../components/SOSAuthConfirmationGuard';
 import SOSAuthRedirectSessionHost from '../components/SOSAuthRedirectSessionHost';
 import SOSPasswordRecoveryHost from '../components/SOSPasswordRecoveryHost';
@@ -22,31 +23,36 @@ import KHGTrackingHost from '../components/KHGTrackingHost';
 import SOSInstallAppPromptClient from '../components/SOSInstallAppPromptClient';
 import '../components/sos-responsive-contract.css';
 import '../components/sos-app-native-contract.css';
+import '../components/sos-launch.css';
+import '../components/sos-app-frame.css';
 
 export const metadata = {
-  title: 'S.O.S. — Superheroes On Standby | Roadside Mobility Network',
-  description: 'Request verified roadside help, see real Hero matching status, and track confirmed mission progress. S.O.S. is not 911.',
-  keywords: 'roadside assistance, towing, flat tire help, dead battery, vehicle lockout, mobile mechanic, roadside support Atlanta',
-  authors: [{ name: 'S.O.S. — Superheroes On Standby' }],
-  metadataBase: new URL('https://thesuperherosonstandby.com'),
+  title: 'S.O.S. — Superheros On Standby | Roadside Mobility Network',
+  description: 'Superheros On Standby connects customers with real roadside help and tracks Hero matching and mission progress. SUPERHEROS is the brand’s intentional spelling.',
+  keywords: 'SUPERHEROS, Superheros On Standby, S.O.S., SOS, roadside assistance, towing, flat tire help, dead battery, vehicle lockout, mobile mechanic, roadside support',
+  authors: [{ name: 'S.O.S. — Superheros On Standby' }],
+  metadataBase: new URL('https://superherosonstandby.com'),
+  alternates: { canonical: '/' },
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
       { url: '/favicon.png', type: 'image/png', sizes: '32x32' },
     ],
-    apple: '/sos-logo-192.svg',
+    apple: '/apple-touch-icon.png',
   },
   openGraph: {
-    title: 'S.O.S. — Superheroes On Standby',
-    description: 'Verified roadside assistance with real matching, assignment, payment, and mission tracking.',
+    title: 'S.O.S. — Superheros On Standby',
+    description: 'SUPERHEROS is the intentionally spelled S.O.S. brand term for real people who show up when help is needed.',
     type: 'website',
-    url: 'https://thesuperherosonstandby.com',
-    siteName: 'S.O.S. — Superheroes On Standby',
+    url: 'https://superherosonstandby.com',
+    siteName: 'S.O.S. — Superheros On Standby',
+    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'S.O.S. — Superheros On Standby' }],
   },
   twitter: {
-    card: 'summary',
-    title: 'S.O.S. — Superheroes On Standby',
-    description: 'Roadside mobility with honest live mission states.',
+    card: 'summary_large_image',
+    images: ['/og-image.jpg'],
+    title: 'S.O.S. — Superheros On Standby',
+    description: 'SUPERHEROS: real people who show up when help is needed.',
   },
 };
 
@@ -62,7 +68,13 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
-        <link rel="manifest" href="/manifest.json" />
+        <link id="sos-manifest" rel="manifest" href="/manifest.json" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){try{var p=location.pathname.toLowerCase();if(/^\\/(hero|provider|become-a-provider|launch-updates)(\\/|$)/.test(p)){document.getElementById('sos-manifest').setAttribute('href','/manifest-hero.json');}}catch(e){}})();",
+          }}
+        />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
         <script src="/sos-safety-guard.js" defer />

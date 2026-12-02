@@ -36,7 +36,8 @@ test('SOS iOS delivery uses Supabase-backed App Store distribution signing and T
   assert.match(fastlane,/CODE_SIGN_STYLE=Manual/)
   assert.match(fastlane,/provisioningProfiles/)
   assert.doesNotMatch(fastlane,/allowProvisioningUpdates/)
-  assert.match(workflow,/runs-on: macos-latest/)
+  assert.match(workflow,/runs-on: xcode-27/, "App Store Connect requires the iOS 27 SDK (ITMS-90725)")
+  assert.match(workflow,/show-sdk-version/, "build fails fast if the SDK is older than 27")
   assert.match(workflow,/id-token: write/)
   assert.match(workflow,/github-apple-release-credentials/)
   assert.match(workflow,/provisioning_profile_content_base64/)
@@ -44,4 +45,12 @@ test('SOS iOS delivery uses Supabase-backed App Store distribution signing and T
   assert.match(workflow,/npx cap sync ios/)
   assert.match(workflow,/bundle exec fastlane ios beta/)
   assert.match(gemfile,/fastlane", "2\.237\.0"/)
+})
+
+test('SOS App Store status can be checked on demand without a build', () => {
+  const workflow=read('.github/workflows/ios-testflight.yml')
+  assert.match(workflow,/status_only:\n\s+description:[^\n]*\n\s+type: boolean\n\s+default: false/)
+  assert.match(workflow,/if: github\.event_name != 'schedule' && !\(github\.event_name == 'workflow_dispatch' && \(inputs\.status_only \|\| inputs\.review_demo != 'no'\)\)/)
+  assert.match(workflow,/\n  store-status:\n/, 'store-status job runs on every trigger, including status-only dispatch')
+  assert.match(workflow,/cron: '23 \*\/6 \* \* \*'/)
 })
