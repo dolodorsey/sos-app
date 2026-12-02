@@ -95,7 +95,8 @@ export default function SOSInstallAppPrompt() {
     return () => window.removeEventListener('keydown', onKey);
   }, [show]);
 
-  if (installed) return null;
+  // Keep the guide up through the install so it can show the finish screen.
+  if (installed && !coach) return null;
   const pathNow=typeof window!=='undefined'?window.location.pathname.toLowerCase():'';
   const audience=audienceFor(pathNow);
   if (!audience) return null;

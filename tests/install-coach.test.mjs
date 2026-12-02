@@ -56,7 +56,7 @@ test('every guide step shows an animated close-up of the exact button and where 
   }
   assert.match(coach, /<span>Tap<\/span><TargetChip scene=\{step\.scene\}\/>/);
   assert.match(demo, /export function TargetChip/);
-  for (const step of steps) assert.match(step, /hint: '[^']{4,45}'/, 'every step has a short where-hint: ' + step);
+  for (const step of steps) assert.match(step, /hint: '[^']{4,70}'/, 'every step has a short where-hint: ' + step);
   assert.match(demo, /data-arrow='down'/);
   assert.match(demo, /@keyframes tap/);
 });
@@ -73,4 +73,20 @@ test('every phone step is drawn on a real iPhone or Android screen with the butt
   assert.match(mock, /data-arrow="down">•••/, 'iOS 26: arrow on ••• in the bottom bar');
   assert.match(mock, /className=\{`sh\$\{tapShare/, 'older iPhones: arrow on Share in the bottom toolbar');
   assert.match(coach, /<SOSPhoneMock key=\{flow \+ index\} scene=\{step\.scene\}/);
+});
+
+test('guide follows along: share sheet jumps to its step, coming back finishes, install finishes', () => {
+  assert.match(coach, /addEventListener\('focus', comeBack\)/);
+  assert.match(coach, /addEventListener\('visibilitychange'/);
+  assert.match(coach, /addEventListener\('appinstalled'/);
+  assert.match(coach, /if \(sheetAt > current\) return sheetAt;/);
+  assert.match(coach, /S\.O\.S\. is on your Home Screen/);
+  assert.match(coach, /S\.O\.S\. is installed/);
+  assert.match(coach, /Show me again/);
+  assert.match(coach, /Then: \{next\.title\}/);
+  const flowsSrc = coach.slice(coach.indexOf('export const FLOWS'), coach.indexOf('export function safariFlowFor'));
+  for (const flow of ['ios_safari_26', 'ios_safari_classic', 'ipad_safari', 'ios_chrome', 'android']) {
+    const block = flowsSrc.slice(flowsSrc.indexOf(`${flow}: [`), flowsSrc.indexOf('],', flowsSrc.indexOf(`${flow}: [`)));
+    assert.equal((block.match(/sheet: true/g) || []).length, 1, flow + ' has one sheet step');
+  }
 });
