@@ -49,7 +49,7 @@ export default function SOSCustomerCoverageStatusHost(){
     if(button.classList.contains('sos2-quick-soon'))continue;
     const strong=button.querySelector('strong');if(!strong)continue;
     const key=normalize(strong.textContent);
-    const tester=isTestAccountSession();const available=tester||(map.has(key)&&Boolean(map.get(key)));
+    const tester=typeof isTestAccountSession==='function'&&isTestAccountSession();const available=tester||(map.has(key)&&Boolean(map.get(key)));
     setData(button,'verifiedCoverage',available?'active':'activating');
     if(button.classList.contains(styles.unavailable)===available)button.classList.toggle(styles.unavailable,!available);
     let badge=button.querySelector(`.${styles.badge}`);
