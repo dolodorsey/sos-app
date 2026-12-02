@@ -107,3 +107,37 @@ export default function SOSTapDemo({ scene, where = 'none', label }) {
     <div className="stage" aria-label={label || ''}><Scene name={scene}/></div>
   </div>;
 }
+
+// Just the button itself, small, for the one-line instruction ("Tap [•••]").
+const CHIPS = {
+  safari26_bar: ['round', '•••'],
+  safari26_menu: ['row', 'share', 'Share'],
+  share_sheet: ['row', 'plus', 'Add to Home Screen'],
+  add26: ['blue', 'Add'],
+  add_classic: ['blue', 'Add'],
+  safari_classic_bar: ['icon', 'share'],
+  chrome_ios_bar: ['icon', 'share'],
+  android_bar: ['round', '⋮'],
+  android_menu: ['row', 'phone', 'Install app'],
+  android_dialog: ['btn', 'Install'],
+  inapp_menu: ['row', 'safari', 'Open in browser'],
+};
+
+export function TargetChip({ scene }) {
+  const c = CHIPS[scene];
+  if (!c) return null;
+  const [kind, a, b] = c;
+  return <span className={`chip chip-${kind}`}>
+    <style jsx>{`
+      .chip{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;font:700 15px/1 -apple-system,Arial,sans-serif;outline:2.5px solid #ff3b42;outline-offset:2px;border-radius:10px;animation:chipGlow 1.4s ease-in-out infinite}
+      .chip-round{width:34px;height:34px;justify-content:center;border-radius:50%;background:#3a3a3c;color:#fff;font-weight:900;letter-spacing:1px}
+      .chip-row{padding:8px 11px;background:#2c2c2e;color:#fff}
+      .chip-blue{padding:7px 10px;background:#1c1c1e;color:#0a84ff;font-weight:800}
+      .chip-icon{width:34px;height:34px;justify-content:center;background:#f2f2f7;color:#0a84ff}
+      .chip-btn{padding:8px 14px;border-radius:16px;background:#1a73e8;color:#fff}
+      @keyframes chipGlow{0%,100%{outline-color:#ff3b42}50%{outline-color:rgba(255,59,66,.3)}}
+      @media (prefers-reduced-motion: reduce){.chip{animation:none}}
+    `}</style>
+    {kind === 'row' ? <>{I[a]}{b}</> : kind === 'icon' ? I[a] : a}
+  </span>;
+}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import SOSTapDemo from './SOSTapDemo';
+import { TargetChip } from './SOSTapDemo';
 
 // Step-by-step "add S.O.S. to your Home Screen" coach.
 // The card moves to where the next tap happens and points at it with an
@@ -23,33 +23,33 @@ const Icon = ({ name }) => {
 // target: where the arrow points. place: where the card sits.
 export const FLOWS = {
   ios_safari_26: [
-    { icon: 'more', title: 'Tap the ••• button', body: 'Bottom right, next to the address bar.', target: 'bottom-right', place: 'top', scene: 'safari26_bar', where: 'bottom-right' },
-    { icon: 'share', title: 'Tap Share', body: 'It’s in the menu that just opened.', target: 'bottom-right-menu', place: 'top', scene: 'safari26_menu', where: 'bottom-right-menu' },
-    { icon: 'add', title: 'Tap “Add to Home Screen”', body: 'Scroll down the share sheet. If you don’t see it, tap “View More”.', target: 'none', place: 'top', scene: 'share_sheet', where: 'sheet' },
-    { icon: 'toggle', title: 'Keep “Open as Web App” on, then tap Add', body: 'Add is in the top right corner.', target: 'top-right', place: 'middle', scene: 'add26', where: 'top-right' },
+    { icon: 'more', title: 'Tap the ••• button', body: 'Bottom right, next to the address bar.', target: 'bottom-right', place: 'top', scene: 'safari26_bar', where: 'bottom-right', hint: 'Bottom right corner' },
+    { icon: 'share', title: 'Tap Share', body: 'It’s in the menu that just opened.', target: 'bottom-right-menu', place: 'top', scene: 'safari26_menu', where: 'bottom-right-menu', hint: 'In the menu that opened' },
+    { icon: 'add', title: 'Tap “Add to Home Screen”', body: 'Scroll down the share sheet. If you don’t see it, tap “View More”.', target: 'sheet', place: 'top', scene: 'share_sheet', where: 'sheet', hint: 'Scroll down to find it' },
+    { icon: 'toggle', title: 'Keep “Open as Web App” on, then tap Add', body: 'Add is in the top right corner.', target: 'top-right', place: 'middle', scene: 'add26', where: 'top-right', hint: 'Top right · keep “Open as Web App” on' },
   ],
   ios_safari_classic: [
-    { icon: 'share', title: 'Tap the Share button', body: 'Middle of the toolbar at the bottom of Safari.', target: 'bottom-center', place: 'top', scene: 'safari_classic_bar', where: 'bottom-center' },
-    { icon: 'add', title: 'Tap “Add to Home Screen”', body: 'Scroll down the share sheet to find it.', target: 'none', place: 'top', scene: 'share_sheet', where: 'sheet' },
-    { icon: 'check', title: 'Tap Add', body: 'Top right corner. S.O.S. lands on your Home Screen.', target: 'top-right', place: 'middle', scene: 'add_classic', where: 'top-right' },
+    { icon: 'share', title: 'Tap the Share button', body: 'Middle of the toolbar at the bottom of Safari.', target: 'bottom-center', place: 'top', scene: 'safari_classic_bar', where: 'bottom-center', hint: 'Bottom middle of the screen' },
+    { icon: 'add', title: 'Tap “Add to Home Screen”', body: 'Scroll down the share sheet to find it.', target: 'sheet', place: 'top', scene: 'share_sheet', where: 'sheet', hint: 'Scroll down to find it' },
+    { icon: 'check', title: 'Tap Add', body: 'Top right corner. S.O.S. lands on your Home Screen.', target: 'top-right', place: 'middle', scene: 'add_classic', where: 'top-right', hint: 'Top right corner' },
   ],
   ipad_safari: [
-    { icon: 'share', title: 'Tap the Share button', body: 'Top right of Safari, next to the address bar.', target: 'top-right', place: 'middle', scene: 'safari_classic_bar', where: 'top-right' },
-    { icon: 'add', title: 'Tap “Add to Home Screen”', body: 'Scroll down the share menu to find it.', target: 'top-right', place: 'middle', scene: 'share_sheet', where: 'top-right-menu' },
-    { icon: 'check', title: 'Tap Add', body: 'S.O.S. lands on your Home Screen.', target: 'top-right', place: 'middle', scene: 'add_classic', where: 'center' },
+    { icon: 'share', title: 'Tap the Share button', body: 'Top right of Safari, next to the address bar.', target: 'top-right', place: 'middle', scene: 'safari_classic_bar', where: 'top-right', hint: 'Top right of Safari' },
+    { icon: 'add', title: 'Tap “Add to Home Screen”', body: 'Scroll down the share menu to find it.', target: 'top-right', place: 'middle', scene: 'share_sheet', where: 'top-right-menu', hint: 'Scroll down to find it' },
+    { icon: 'check', title: 'Tap Add', body: 'S.O.S. lands on your Home Screen.', target: 'top-right', place: 'middle', scene: 'add_classic', where: 'center', hint: 'Top right of the pop-up' },
   ],
   ios_chrome: [
-    { icon: 'share', title: 'Tap the Share button', body: 'Top left, next to the address bar (square with an arrow).', target: 'top-left', place: 'top', scene: 'chrome_ios_bar', where: 'top-left' },
-    { icon: 'add', title: 'Tap “Add to Home Screen”', body: 'Scroll down the share sheet. If you don’t see it, tap “More”.', target: 'none', place: 'top', scene: 'share_sheet', where: 'sheet' },
-    { icon: 'check', title: 'Tap Add', body: 'Top right corner. S.O.S. lands on your Home Screen.', target: 'top-right', place: 'middle', scene: 'add_classic', where: 'top-right' },
+    { icon: 'share', title: 'Tap the Share button', body: 'Top left, next to the address bar (square with an arrow).', target: 'top-left', place: 'top', scene: 'chrome_ios_bar', where: 'top-left', hint: 'Top left, by the address bar' },
+    { icon: 'add', title: 'Tap “Add to Home Screen”', body: 'Scroll down the share sheet. If you don’t see it, tap “More”.', target: 'sheet', place: 'top', scene: 'share_sheet', where: 'sheet', hint: 'Scroll down to find it' },
+    { icon: 'check', title: 'Tap Add', body: 'Top right corner. S.O.S. lands on your Home Screen.', target: 'top-right', place: 'middle', scene: 'add_classic', where: 'top-right', hint: 'Top right corner' },
   ],
   ios_other: [
-    { icon: 'safari', title: 'Open this page in Safari', body: 'This app’s browser can’t add apps. Tap Open in Safari. Nothing happens? Tap ••• at the top and choose Open in browser.', target: 'none', place: 'middle', copy: true, safari: true, scene: 'inapp_menu', where: 'top-right-menu' },
+    { icon: 'safari', title: 'Open this page in Safari', body: 'This app’s browser can’t add apps. Tap Open in Safari. Nothing happens? Tap ••• at the top and choose Open in browser.', target: 'none', place: 'middle', copy: true, safari: true, scene: 'inapp_menu', where: 'top-right-menu', hint: 'Or tap ••• at the top → Open in browser' },
   ],
   android: [
-    { icon: 'menu', title: 'Tap the ⋮ menu', body: 'Top right corner of Chrome.', target: 'top-right', place: 'middle', scene: 'android_bar', where: 'top-right' },
-    { icon: 'add', title: 'Tap “Install app” or “Add to Home screen”', body: 'It’s in the menu that just opened.', target: 'top-right-menu', place: 'bottom', scene: 'android_menu', where: 'top-right-menu' },
-    { icon: 'check', title: 'Tap Install', body: 'S.O.S. lands with your other apps.', target: 'none', place: 'middle', scene: 'android_dialog', where: 'center' },
+    { icon: 'menu', title: 'Tap the ⋮ menu', body: 'Top right corner of Chrome.', target: 'top-right', place: 'middle', scene: 'android_bar', where: 'top-right', hint: 'Top right corner' },
+    { icon: 'add', title: 'Tap “Install app” or “Add to Home screen”', body: 'It’s in the menu that just opened.', target: 'top-right-menu', place: 'bottom', scene: 'android_menu', where: 'top-right-menu', hint: 'In the menu that opened' },
+    { icon: 'check', title: 'Tap Install', body: 'S.O.S. lands with your other apps.', target: 'none', place: 'middle', scene: 'android_dialog', where: 'center', hint: 'In the pop-up' },
   ],
 };
 
@@ -102,56 +102,59 @@ export default function SOSInstallCoach({ flow, onClose, onDone }) {
 
   return <div className={`sos-coach place-${step.place} target-${step.target}`} role="dialog" aria-modal="false" aria-label="Add S.O.S. to your Home Screen">
     <style jsx>{`
-      .sos-coach{position:fixed;inset:0;z-index:2147483001;pointer-events:none;background:linear-gradient(180deg,rgba(2,6,9,.18),rgba(2,6,9,.55));font-family:'DM Sans',Arial,sans-serif}
-      .card{pointer-events:auto;position:absolute;left:14px;right:14px;max-width:420px;margin:0 auto;padding:18px 18px 14px;border-radius:22px;
-        background:linear-gradient(150deg,#121d2c,#05080d);border:1.5px solid rgba(255,59,66,.55);box-shadow:0 22px 60px rgba(0,0,0,.6),0 0 0 6px rgba(227,0,11,.08);color:#f7f8fa;
-        transition:top .45s cubic-bezier(.2,.8,.2,1),bottom .45s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.2,.8,.2,1)}
-      .place-bottom .card{bottom:calc(92px + env(safe-area-inset-bottom));top:auto}
-      .place-top .card{top:calc(18px + env(safe-area-inset-top));bottom:auto}
-      .place-middle .card{top:max(calc(18px + env(safe-area-inset-top)),calc(50% - 170px));bottom:auto}
-      .head{display:flex;align-items:center;gap:12px}
-      .badge{flex:0 0 46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(227,0,11,.16);color:#ff6a70;border:1px solid rgba(255,59,66,.35)}
-      .kicker{font:900 10px/1 Arial;letter-spacing:.16em;color:#ff6a70}
-      h3{margin:5px 0 0;font:800 21px/1.05 'Barlow Condensed',Arial,sans-serif;text-transform:uppercase;letter-spacing:-.01em}
-      p{margin:8px 0 0;font-size:13px;line-height:1.45;color:rgba(235,241,248,.72)}
-      .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-      .dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.18)}.dots i.on{background:#ff3b42;width:22px;border-radius:6px}.dots i.done{background:#34d399}
-      .btns{display:flex;gap:8px}
-      button{min-height:40px;border-radius:12px;padding:0 14px;font:800 12px/1 Arial;cursor:pointer}
-      .ghost{border:1px solid rgba(255,255,255,.18);background:transparent;color:#dce3ec}
-      .go{border:0;background:linear-gradient(100deg,#ff6a70,#e3000b);color:#fff}
-      .link{display:inline-flex;align-items:center;min-height:40px;border-radius:12px;padding:0 14px;font:800 12px/1 Arial;text-decoration:none}
-      .x{position:absolute;right:10px;top:10px;min-height:0;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font-size:18px;line-height:1}
-      .arrow{position:absolute;pointer-events:none;color:#ff3b42;filter:drop-shadow(0 0 10px rgba(227,0,11,.8));transition:all .45s cubic-bezier(.2,.8,.2,1)}
-      .arrow svg{display:block;width:64px;height:64px}
-      .target-bottom-right .arrow{right:22px;bottom:calc(14px + env(safe-area-inset-bottom));animation:bounceDown 1s ease-in-out infinite}
-      .target-bottom-right-menu .arrow{right:40px;bottom:calc(150px + env(safe-area-inset-bottom));animation:bounceDown 1s ease-in-out infinite}
-      .target-bottom-center .arrow{left:calc(50% - 32px);bottom:calc(14px + env(safe-area-inset-bottom));animation:bounceDown 1s ease-in-out infinite}
-      .target-sheet .arrow{left:calc(50% - 32px);top:calc(50% - 10px);animation:bounceDown 1s ease-in-out infinite}
-      .target-top-right .arrow{right:16px;top:calc(8px + env(safe-area-inset-top));transform:rotate(180deg);animation:bounceUp 1s ease-in-out infinite}
-      .target-top-left .arrow{left:16px;top:calc(8px + env(safe-area-inset-top));transform:rotate(180deg);animation:bounceUp 1s ease-in-out infinite}
-      .target-top-right-menu .arrow{right:60px;top:calc(120px + env(safe-area-inset-top));transform:rotate(180deg);animation:bounceUp 1s ease-in-out infinite}
+      .sos-coach{position:fixed;inset:0;z-index:2147483001;pointer-events:none;background:rgba(2,6,9,.28);font-family:'DM Sans',Arial,sans-serif}
+      .bub{pointer-events:auto;position:absolute;width:max-content;max-width:min(300px,calc(100vw - 24px));padding:10px 12px 9px;border-radius:16px;background:#0b111a;border:2px solid #ff3b42;box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 0 5px rgba(227,0,11,.12);color:#fff;
+        transition:top .45s cubic-bezier(.2,.8,.2,1),bottom .45s cubic-bezier(.2,.8,.2,1),left .45s,right .45s}
+      .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+      .n{font:900 10px/1 Arial;letter-spacing:.14em;color:#ff6a70}
+      .x{pointer-events:auto;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:15px;line-height:24px;cursor:pointer}
+      .do{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font:900 22px/1 'Barlow Condensed',Arial,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+      .hint{margin:7px 0 0;font:600 12px/1.3 'DM Sans',Arial,sans-serif;color:rgba(235,241,248,.7)}
+      .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px}
+      .dots{display:flex;gap:5px}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.2)}.dots i.on{background:#ff3b42;width:18px;border-radius:5px}.dots i.done{background:#34d399}
+      .btns{display:flex;gap:6px}
+      button,.link{min-height:32px;border-radius:10px;padding:0 12px;font:800 12px/1 Arial;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+      .ghost{border:1px solid rgba(255,255,255,.2);background:transparent;color:#dce3ec}
+      .go{border:0;background:#e3000b;color:#fff}
+      .arrow{position:absolute;pointer-events:none;color:#ff3b42;filter:drop-shadow(0 0 12px rgba(227,0,11,.9))}
+      .arrow svg{display:block;width:58px;height:58px}
+      .up svg{transform:rotate(180deg)}
+      /* bubble sits next to the button; arrow points right at it */
+      .target-bottom-right .bub{right:10px;bottom:calc(74px + env(safe-area-inset-bottom))}
+      .target-bottom-right .arrow{right:14px;bottom:calc(6px + env(safe-area-inset-bottom));animation:bounceDown .9s ease-in-out infinite}
+      .target-bottom-center .bub{left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom))}
+      .target-bottom-center .arrow{left:calc(50% - 29px);bottom:calc(6px + env(safe-area-inset-bottom));animation:bounceDown .9s ease-in-out infinite}
+      .target-bottom-right-menu .bub{right:10px;top:calc(14px + env(safe-area-inset-top))}
+      .target-bottom-right-menu .arrow{right:40px;top:calc(158px + env(safe-area-inset-top));animation:bounceDown .9s ease-in-out infinite}
+      .target-sheet .bub{left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top))}
+      .target-sheet .arrow{left:calc(50% - 29px);top:calc(158px + env(safe-area-inset-top));animation:bounceDown .9s ease-in-out infinite}
+      .target-top-right .bub{right:10px;top:calc(72px + env(safe-area-inset-top))}
+      .target-top-right .arrow{right:14px;top:calc(6px + env(safe-area-inset-top));animation:bounceUp .9s ease-in-out infinite}
+      .target-top-left .bub{left:10px;top:calc(72px + env(safe-area-inset-top))}
+      .target-top-left .arrow{left:14px;top:calc(6px + env(safe-area-inset-top));animation:bounceUp .9s ease-in-out infinite}
+      .target-top-right-menu .bub{right:10px;bottom:calc(20px + env(safe-area-inset-bottom))}
+      .target-top-right-menu .arrow{right:50px;bottom:calc(150px + env(safe-area-inset-bottom));animation:bounceUp .9s ease-in-out infinite}
+      .target-none .bub{left:50%;transform:translateX(-50%);top:38%}
       .target-none .arrow{display:none}
-      .place-top.target-top-right .card{top:calc(86px + env(safe-area-inset-top))}
-      .place-top.target-top-left .card{top:calc(86px + env(safe-area-inset-top))}
-      @keyframes bounceDown{0%,100%{translate:0 0}50%{translate:0 10px}}
-      @keyframes bounceUp{0%,100%{translate:0 0}50%{translate:0 -10px}}
-      @media (prefers-reduced-motion: reduce){.arrow{animation:none!important}.card{transition:none}}
+      @keyframes bounceDown{0%,100%{translate:0 0}50%{translate:0 9px}}
+      @keyframes bounceUp{0%,100%{translate:0 0}50%{translate:0 -9px}}
+      @media (prefers-reduced-motion: reduce){.arrow{animation:none!important}.bub{transition:none}}
     `}</style>
-    <div className="arrow" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 6v40" stroke="currentColor" strokeWidth="7" strokeLinecap="round"/><path d="M14 30l18 20 18-20" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/></svg></div>
-    <div className="card">
-      <button className="x" onClick={onClose} aria-label="Close install guide">×</button>
-      <div className="head"><span className="badge"><Icon name={step.icon}/></span><div><span className="kicker">STEP {index + 1} OF {steps.length}</span><h3>{step.title}</h3></div></div>
-      <p>{step.body}</p>
-      {step.scene && <SOSTapDemo key={flow + index} scene={step.scene} where={step.where} label={step.title}/>}
-      {step.copy && <div className="btns" style={{ margin: '10px 0 12px' }}>{step.safari && <a className="go link" href={'x-safari-' + location.href}>Open in Safari</a>}<button className={step.safari ? 'ghost' : 'go'} onClick={copyLink}>{copied ? 'Link copied ✓' : 'Copy link'}</button></div>}
-      <div className="row">
+    <div className={`arrow ${/^top-(left|right)$|top-right-menu/.test(step.target) ? 'up' : 'down'}`} aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 6v40" stroke="currentColor" strokeWidth="8" strokeLinecap="round"/><path d="M13 29l19 21 19-21" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"/></svg></div>
+    <div className="bub">
+      <div className="top"><span className="n">STEP {index + 1} OF {steps.length}</span><button className="x" onClick={onClose} aria-label="Close install guide">×</button></div>
+      {step.safari
+        ? <div className="do"><a className="go link" href={'x-safari-' + location.href}>Open in Safari</a><button className="ghost" onClick={copyLink}>{copied ? 'Copied ✓' : 'Copy link'}</button></div>
+        : <div className="do"><span>Tap</span><TargetChip scene={step.scene}/></div>}
+      {step.hint && <p className="hint">{step.hint}</p>}
+      {steps.length > 1 && <div className="foot">
         <div className="dots" aria-hidden="true">{dots}</div>
         <div className="btns">
           {index > 0 && <button className="ghost" onClick={() => setIndex(index - 1)}>Back</button>}
           {last ? <button className="go" onClick={onDone}>Done</button> : <button className="go" onClick={() => setIndex(index + 1)}>Next</button>}
         </div>
-      </div>
+      </div>}
+      <span className="sr" style={{position:'absolute',width:1,height:1,overflow:'hidden',clip:'rect(0 0 0 0)'}}>{step.title}. {step.body}</span>
     </div>
   </div>;
 }

@@ -54,7 +54,9 @@ test('every guide step shows an animated close-up of the exact button and where 
     assert.match(demo, new RegExp(`case '${scene}':`), 'missing scene ' + scene);
     assert.match(demo, new RegExp(`'${where}': \\{|  ${where}: \\{`), 'missing spot ' + where);
   }
-  assert.match(coach, /<SOSTapDemo key=\{flow \+ index\}/);
+  assert.match(coach, /<span>Tap<\/span><TargetChip scene=\{step\.scene\}\/>/);
+  assert.match(demo, /export function TargetChip/);
+  for (const step of steps) assert.match(step, /hint: '[^']{4,45}'/, 'every step has a short where-hint: ' + step);
   assert.match(demo, /data-arrow='down'/);
   assert.match(demo, /@keyframes tap/);
 });
