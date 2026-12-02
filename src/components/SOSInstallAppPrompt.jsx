@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import SOSInstallCoach, { detectInstallFlow } from './SOSInstallCoach';
 
 
+function forceCoach(){try{return new URLSearchParams(location.search).get('coach')==='1'}catch{return false}}
 function forceInstall(){try{return new URLSearchParams(location.search).get('install')==='1'}catch{return false}}
 function InstallQr({provider}){
   const [qr,setQr]=useState('');
@@ -19,7 +20,7 @@ function InstallQr({provider}){
 const DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
 const providerRoutes = ['/hero', '/provider', '/become-a-provider', '/launch-updates'];
 // Internal tools never get the install prompt.
-const excludedRoutes = ['/ops', '/admin'];
+const excludedRoutes = ['/ops', '/admin', '/download', '/get'];
 const routeMatch = (path, prefixes) => prefixes.some(prefix => path === prefix || path.startsWith(prefix + '/'));
 const audienceFor = path => routeMatch(path, excludedRoutes) ? null : routeMatch(path, providerRoutes) ? 'provider' : 'customer';
 const signedIn = () => { try { return Boolean(JSON.parse(localStorage.getItem('sos_session'))?.access_token); } catch { return false; } };
@@ -75,7 +76,9 @@ export default function SOSInstallAppPrompt() {
     addEventListener('appinstalled', installedHandler);
 
     let timer = 0;
-    if (forceInstall()) timer = window.setTimeout(() => setShow(true), 120);
+    // From the download page (coach=1) on iPhone: skip the sheet, go straight to the pointing guide.
+    if (forceInstall() && forceCoach() && isApple) timer = window.setTimeout(() => { setCoach(detectInstallFlow()); track('cta_click', { cta:'install_coach_start', flow:'download_page' }); }, 300);
+    else if (forceInstall()) timer = window.setTimeout(() => setShow(true), 120);
     else if (eligible && isApple) timer = window.setTimeout(autoShow, 4200);
 
     return () => {
