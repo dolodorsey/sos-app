@@ -27,6 +27,14 @@ test('card moves and points at each tap target', () => {
   assert.match(coach, /addEventListener\('blur'/);
 });
 
+test('on iPhone the install button opens the share sheet and starts at View More', () => {
+  assert.match(prompt, /if \(canShareSheet\(flow\)\) \{\n\s+setCoachStart\(shareSheetStep\(flow\)\);\n\s+setCoach\(flow\);\n\s+openShareSheet\(flow\);/);
+  assert.match(prompt, /navigator\.share\(\{ title: 'S\.O\.S\. — Superheros On Standby', url: shareUrl\(\) \}\)/);
+  assert.match(coach, /SHARE_FLOWS = \['ios_safari_26', 'ios_safari_classic', 'ipad_safari', 'ios_chrome'\]/);
+  assert.match(coach, /Open Share for me/);
+  assert.match(coach, /Open Share again/);
+});
+
 test('install prompt uses native install when available, otherwise the coach', () => {
   assert.match(prompt, /if \(promptEvent\) \{/);
   assert.match(prompt, /setCoach\(flow\)/);

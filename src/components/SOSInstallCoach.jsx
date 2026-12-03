@@ -55,6 +55,16 @@ const FLOWS = {
   ],
 };
 
+// First step that happens inside the share sheet (View More / Add to Home Screen).
+export function shareSheetStep(flow) {
+  const steps = FLOWS[flow] || [];
+  const i = steps.findIndex(step => step.icon === 'viewmore' || step.icon === 'add');
+  return i < 0 ? 0 : i;
+}
+
+// Flows where a button tap can open the share sheet for them.
+export const SHARE_FLOWS = ['ios_safari_26', 'ios_safari_classic', 'ipad_safari', 'ios_chrome'];
+
 export function detectInstallFlow() {
   if (typeof navigator === 'undefined') return 'android';
   const ua = navigator.userAgent || '';
@@ -70,13 +80,16 @@ export function detectInstallFlow() {
   return 'android';
 }
 
-export default function SOSInstallCoach({ flow, onClose, onDone }) {
+export default function SOSInstallCoach({ flow, onClose, onDone, startAt = 0, onOpenShare = null }) {
   const steps = FLOWS[flow] || FLOWS.android;
-  const [index, setIndex] = useState(0);
+  const sheetStart = shareSheetStep(flow);
+  const [index, setIndex] = useState(Math.min(startAt, steps.length - 1));
   const [copied, setCopied] = useState(false);
   const step = steps[index];
   const last = index === steps.length - 1;
-  const advanced = useRef(-1);
+  // Starting inside the share sheet: the sheet opening must not skip us past this step.
+  const advanced = useRef(startAt > 0 ? startAt : -1);
+  const openShare = () => { advanced.current = sheetStart; setIndex(sheetStart); onOpenShare(); };
 
   // When the browser's own menu / share sheet takes focus, move ahead to the next tap.
   useEffect(() => {
@@ -139,6 +152,7 @@ export default function SOSInstallCoach({ flow, onClose, onDone }) {
       <div className="head"><span className="badge"><Icon name={step.icon}/></span><div><span className="kicker">STEP {index + 1} OF {steps.length}</span><h3>{step.title}</h3></div></div>
       <p>{step.body}</p>
       {step.copy && <div className="btns" style={{ marginBottom: 12 }}><button className="go" onClick={copyLink}>{copied ? 'Link copied ✓' : 'Copy link'}</button></div>}
+      {onOpenShare && !last && <div className="btns" style={{ marginBottom: 12 }}><button className={index < sheetStart ? 'go' : 'ghost'} data-sos-open-share onClick={openShare}>{index < sheetStart ? 'Open Share for me' : 'Open Share again'}</button></div>}
       <div className="row">
         <div className="dots" aria-hidden="true">{dots}</div>
         <div className="btns">
