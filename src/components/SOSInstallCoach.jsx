@@ -26,7 +26,8 @@ export const FLOWS = {
   ios_safari_26: [
     { icon: 'more', title: 'Tap the ••• button', body: 'Bottom right, next to the address bar.', target: 'bottom-right', place: 'top', scene: 'safari26_bar', where: 'bottom-right', hint: 'Bottom right corner' },
     { icon: 'share', title: 'Tap Share', body: 'It’s in the menu that just opened.', target: 'bottom-right-menu', place: 'top', scene: 'safari26_menu', where: 'bottom-right-menu', hint: 'In the menu that opened' },
-    { icon: 'add', title: 'Tap “Add to Home Screen”', body: 'Scroll down the share sheet. If you don’t see it, tap “View More”.', target: 'sheet', place: 'top', scene: 'share_sheet', where: 'sheet', sheet: true, hint: 'Scroll down to find it. Still in the ••• menu? Tap Share first.' },
+    { icon: 'viewmore', title: 'Tap “View More”', body: 'In the share sheet: the round button at the end of the Copy row.', target: 'sheet', place: 'top', scene: 'share_more', where: 'sheet', sheet: true, hint: 'End of the Copy row' },
+    { icon: 'add', title: 'Scroll down, tap “Add to Home Screen”', body: 'Swipe up on the list that opened until you see it.', target: 'sheet', place: 'top', scene: 'share_sheet', where: 'sheet', hint: 'Scroll down to find it. Still in the ••• menu? Tap Share first.' },
     { icon: 'toggle', title: 'Keep “Open as Web App” on, then tap Add', body: 'Add is in the top right corner.', target: 'top-right', place: 'middle', scene: 'add26', where: 'top-right', hint: 'Top right · keep “Open as Web App” on' },
   ],
   ios_safari_classic: [
@@ -41,7 +42,8 @@ export const FLOWS = {
   ],
   ios_chrome: [
     { icon: 'share', title: 'Tap the Share button', body: 'Top left, next to the address bar (square with an arrow).', target: 'top-left', place: 'top', scene: 'chrome_ios_bar', where: 'top-left', hint: 'Top left, by the address bar' },
-    { icon: 'add', title: 'Tap “Add to Home Screen”', body: 'Scroll down the share sheet. If you don’t see it, tap “More”.', target: 'sheet', place: 'top', scene: 'share_sheet', where: 'sheet', sheet: true, hint: 'Scroll down to find it' },
+    { icon: 'viewmore', title: 'Tap “View More”', body: 'In the share sheet: the round button at the end of the Copy row.', target: 'sheet', place: 'top', scene: 'share_more', where: 'sheet', sheet: true, hint: 'End of the Copy row' },
+    { icon: 'add', title: 'Scroll down, tap “Add to Home Screen”', body: 'Swipe up on the list, past Print, until you see it.', target: 'sheet', place: 'top', scene: 'share_sheet', where: 'sheet', hint: 'Scroll down, past Print' },
     { icon: 'check', title: 'Tap Add', body: 'Top right corner. S.O.S. lands on your Home Screen.', target: 'top-right', place: 'middle', scene: 'add_classic', where: 'top-right', hint: 'Top right corner' },
   ],
   ios_other: [
@@ -53,6 +55,15 @@ export const FLOWS = {
     { icon: 'check', title: 'Tap Install', body: 'S.O.S. lands with your other apps.', target: 'none', place: 'middle', scene: 'android_dialog', where: 'center', sheet: true, hint: 'In the pop-up' },
   ],
 };
+
+// First step that happens inside the share sheet.
+export function shareSheetStep(flow) {
+  const i = (FLOWS[flow] || []).findIndex(step => step.sheet);
+  return i < 0 ? 0 : i;
+}
+
+// Flows where a button tap can open the share sheet for them.
+export const SHARE_FLOWS = ['ios_safari_26', 'ios_safari_classic', 'ipad_safari', 'ios_chrome'];
 
 // Which Safari steps to preview for an iPhone, even from inside Instagram or Facebook.
 export function safariFlowFor(ua) {
@@ -80,15 +91,18 @@ function track(type, metadata = {}) {
   try { void window.khgTrack?.(type, { app:'sos', surface:'install_coach', ...metadata }); } catch {}
 }
 
-export default function SOSInstallCoach({ flow, onClose, onDone }) {
+export default function SOSInstallCoach({ flow, onClose, onDone, startAt = 0, onOpenShare = null }) {
   const steps = FLOWS[flow] || FLOWS.android;
-  const [index, setIndex] = useState(0);
+  const sheetStart = shareSheetStep(flow);
+  const [index, setIndex] = useState(Math.min(startAt, steps.length - 1));
   const [copied, setCopied] = useState(false);
   const step = steps[index];
   const last = index === steps.length - 1;
   const [done, setDone] = useState(false);
   const away = useRef(0);
-  const lock = useRef(0);
+  // Opened the share sheet for them: the sheet taking focus must not move the guide past View More.
+  const lock = useRef(startAt > 0 ? Date.now() : 0);
+  const openShare = () => { lock.current = Date.now(); setIndex(sheetStart); onOpenShare(); };
 
   // Follow along: watch what the phone does and move the guide with it.
   // - Safari's share sheet / Add screen / Android's install pop-up takes focus
@@ -179,6 +193,7 @@ export default function SOSInstallCoach({ flow, onClose, onDone }) {
       button,.link{min-height:32px;border-radius:10px;padding:0 12px;font:800 12px/1 Arial;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
       .ghost{border:1px solid rgba(255,255,255,.2);background:transparent;color:#dce3ec}
       .go{border:0;background:#e3000b;color:#fff}
+      .share{margin-top:9px;min-height:40px;font-size:14px}
       .arrow{position:absolute;pointer-events:none;color:#ff3b42;filter:drop-shadow(0 0 12px rgba(227,0,11,.9))}
       .arrow svg{display:block;width:58px;height:58px}
       .up svg{transform:rotate(180deg)}
@@ -214,6 +229,7 @@ export default function SOSInstallCoach({ flow, onClose, onDone }) {
         : <div className="do"><span>Tap</span><TargetChip scene={step.scene}/></div>}
       {step.hint && <p className="hint">{step.hint}</p>}
       {next && <p className="then">Then: {next.title}</p>}
+      {onOpenShare && !last && <button className={index < sheetStart ? 'go share' : 'ghost share'} data-sos-open-share onClick={openShare}>{index < sheetStart ? 'Open Share for me' : 'Open Share again'}</button>}
       </div>
       </div>
       {steps.length > 1 && <div className="foot">

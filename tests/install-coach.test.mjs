@@ -10,6 +10,13 @@ test('install coach has a pointed, step-by-step flow per browser', () => {
   assert.match(coach, /Tap the ••• button/);
   assert.match(coach, /Open as Web App/);
   assert.match(coach, /View More/);
+  // iPhone share sheets hide "Add to Home Screen" behind View More: it must be its own step.
+  for (const flow of ['ios_safari_26', 'ios_chrome']) {
+    const block = coach.slice(coach.indexOf(`${flow}: [`), coach.indexOf('],', coach.indexOf(`${flow}: [`)));
+    assert.match(block, /title: 'Tap “View More”'[^\n]*scene: 'share_more'[^\n]*sheet: true/, `${flow} has a View More step (the share-sheet step)`);
+    assert.match(block, /title: 'Scroll down, tap “Add to Home Screen”'/, `${flow} has a scroll-down step`);
+    assert.ok(block.indexOf('View More”\'') < block.indexOf('Scroll down, tap'), `${flow}: View More comes before scrolling`);
+  }
   assert.match(coach, /version >= 26 \? 'ios_safari_26' : 'ios_safari_classic'/);
 });
 
@@ -18,6 +25,25 @@ test('card moves and points at each tap target', () => {
   assert.match(coach, /transition:top \.45s/);
   for (const target of ['bottom-right', 'bottom-center', 'top-right', 'sheet']) assert.match(coach, new RegExp(`\\.target-${target} \\.arrow`));
   assert.match(coach, /addEventListener\('blur'/);
+});
+
+test('on iPhone the install button opens the share sheet and starts at View More', () => {
+  assert.match(prompt, /if \(canShareSheet\(flow\)\) \{\n\s+setCoachStart\(shareSheetStep\(flow\)\);\n\s+setCoach\(flow\);\n\s+openShareSheet\(flow\);/);
+  assert.match(prompt, /navigator\.share\(\{ title: 'S\.O\.S\. — Superheros On Standby', url: shareUrl\(\) \}\)/);
+  assert.match(coach, /SHARE_FLOWS = \['ios_safari_26', 'ios_safari_classic', 'ipad_safari', 'ios_chrome'\]/);
+  assert.match(coach, /Open Share for me/);
+  assert.match(coach, /Open Share again/);
+  // Opening the sheet for them must not let the sheet's blur skip past View More.
+  assert.match(coach, /const lock = useRef\(startAt > 0 \? Date\.now\(\) : 0\);/);
+  assert.match(coach, /const openShare = \(\) => \{ lock\.current = Date\.now\(\); setIndex\(sheetStart\); onOpenShare\(\); \};/);
+});
+
+test('View More has its own phone picture and tap chip', () => {
+  const mock = readFileSync(new URL('../src/components/SOSPhoneMock.jsx', import.meta.url), 'utf8');
+  const demo = readFileSync(new URL('../src/components/SOSTapDemo.jsx', import.meta.url), 'utf8');
+  assert.match(mock, /share_more: \(\) => <><Page dim\/><ShareSheetMore\/><\/>/);
+  assert.match(mock, /className="circ t" data-arrow="down">\{ic\.more\}<\/i><b>View More<\/b>/);
+  assert.match(demo, /share_more: \['row', 'more', 'View More'\]/);
 });
 
 test('install prompt uses native install when available, otherwise the coach', () => {

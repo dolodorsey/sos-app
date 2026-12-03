@@ -13,6 +13,7 @@ const I = {
   tabs: <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2"><rect x="7" y="7" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg>,
   phone: <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 9v6M9 12h6"/></svg>,
   safari: <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>,
+  more: <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>,
   lock: <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="2.4"/></svg>,
 };
 
@@ -24,6 +25,7 @@ function Scene({ name }) {
   switch (name) {
     case 'safari26_bar': return <div className="bar dark bottom"><span className="ico">‹</span><span className="pill">{I.lock} {URL_TEXT}</span><span className="t round" data-arrow="down">•••</span></div>;
     case 'safari26_menu': return <div className="menu"><div className="row t" data-arrow="left">{I.share}<b>Share</b></div><div className="row">{I.book}Add to Bookmarks</div><div className="row">{I.star}Add to Favorites</div></div>;
+    case 'share_more': return <div className="menu sheet"><div className="row">{I.copy}Copy</div><div className="row t" data-arrow="left">{I.more}<b>View More</b></div><small className="hint">Round button at the end of the Copy row</small></div>;
     case 'share_sheet': return <div className="menu sheet"><div className="row">{I.copy}Copy</div><div className="row">{I.star}Add to Favorites</div><div className="row t" data-arrow="left">{I.plus}<b>Add to Home Screen</b></div><small className="hint">Scroll down if you don&apos;t see it</small></div>;
     case 'add26': return <div className="addsheet"><div className="hdr"><span className="blue">Cancel</span><b>Add to Home Screen</b><span className="blue strong t" data-arrow="up">Add</span></div><div className="row soft"><img src="/sos-app-icon-192.png" alt="" width="22" height="22"/>S.O.S.</div><div className="row soft">Open as Web App<span className="toggle"/></div></div>;
     case 'safari_classic_bar': return <div className="bar light bottom"><span className="ico gray">‹</span><span className="ico gray">›</span><span className="ico blue t" data-arrow="down">{I.share}</span><span className="ico blue">{I.book}</span><span className="ico blue">{I.tabs}</span></div>;
@@ -112,6 +114,7 @@ export default function SOSTapDemo({ scene, where = 'none', label }) {
 const CHIPS = {
   safari26_bar: ['round', '•••'],
   safari26_menu: ['row', 'share', 'Share'],
+  share_more: ['row', 'more', 'View More'],
   share_sheet: ['row', 'plus', 'Add to Home Screen'],
   add26: ['blue', 'Add'],
   add_classic: ['blue', 'Add'],

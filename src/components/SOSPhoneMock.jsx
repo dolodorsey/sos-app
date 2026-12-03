@@ -15,6 +15,7 @@ const ic = {
   find: <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>,
   list: <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="7" cy="12" r="3"/><path d="M14 9h6M14 15h6"/></svg>,
   phone: <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 9v6M9 12h6"/></svg>,
+  more: <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>,
   compass: <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>,
 };
 const URL_TEXT = 'superherosonstandby.com';
@@ -48,6 +49,13 @@ const ShareSheet = () => <div className="sheet">
   </div>
 </div>;
 
+// The share sheet as it first opens (iPhone Chrome, newer Safari): Add to Home Screen is hidden behind View More.
+const ShareSheetMore = () => <div className="sheet">
+  <div className="sh-head"><span className="appic"/><div><b>S.O.S.</b><small>{URL_TEXT}</small></div></div>
+  <div className="apps"><i className="a1"/><i className="a2"/><i className="a3"/><i className="a4"/></div>
+  <div className="acts"><span><i>{ic.copy}</i>Copy</span><span><i>{ic.phone}</i>Send</span><span><i>{ic.list}</i>Reading List</span><span><i className="circ t" data-arrow="down">{ic.more}</i><b>View More</b></span></div>
+</div>;
+
 const AddSheet = ({ web }) => <div className="addsheet">
   <div className="hdr"><span className="blue">Cancel</span><b>Add to Home Screen</b><span className="blue strong t" data-arrow="down-left">Add</span></div>
   <div className="appline"><span className="appic big"/><div><b>S.O.S.</b><small>{URL_TEXT}</small></div></div>
@@ -62,6 +70,7 @@ export const SCREENS = {
     <div className="row">Add to Favorites{ic.star}</div>
     <div className="row">Find on Page{ic.find}</div>
   </div><Bar26/></>,
+  share_more: () => <><Page dim/><ShareSheetMore/></>,
   share_sheet: () => <><Page dim/><ShareSheet/></>,
   add26: () => <><Page dim/><AddSheet web/></>,
   safari_classic_bar: () => <><Page/><BarClassic tapShare/></>,
@@ -122,6 +131,10 @@ export default function SOSPhoneMock({ scene, width = 150 }) {
       .scr :global(.apps){display:flex;justify-content:space-around;padding:9px 0}
       .scr :global(.apps i){width:28px;height:28px;border-radius:50%}
       .scr :global(.a1){background:#0a84ff}.scr :global(.a2){background:#30d158}.scr :global(.a3){background:#409cff}.scr :global(.a4){background:#ffd60a}
+      .scr :global(.acts){display:flex;justify-content:space-between;gap:4px;padding:10px 2px 0}
+      .scr :global(.acts span){flex:1;display:grid;justify-items:center;gap:4px;font-size:7px;color:rgba(255,255,255,.8);text-align:center}
+      .scr :global(.acts i){width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#3a3a3c;color:#fff}
+      .scr :global(.acts b){color:#fff}
       .scr :global(.rows){border-radius:10px;background:#2c2c2e;overflow:visible}
       .scr :global(.addsheet){position:absolute;z-index:4;left:0;right:0;top:34px;bottom:0;border-radius:14px 14px 0 0;background:#1c1c1e;padding:0 10px}
       .scr :global(.hdr){display:flex;align-items:center;justify-content:space-between;gap:4px;padding:12px 0 10px;font-size:8px}
