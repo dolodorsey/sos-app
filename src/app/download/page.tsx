@@ -1,22 +1,13 @@
+import SOSDownloadSmart from "../../components/SOSDownloadSmart";
+
 export const metadata = {
   title: "Get the S.O.S. app",
-  description: "Add S.O.S. to your phone's Home Screen. No App Store needed.",
+  description: "Get S.O.S. on your phone in one tap. Roadside help in Atlanta.",
 };
 
-// Until S.O.S. is live on the App Store, the app is the installable web app.
-// Each button opens the right side of the app with ?install=1, which opens the
-// install sheet and walks the visitor through Add to Home Screen.
-const button = {
-  padding: "18px 32px",
-  borderRadius: "12px",
-  fontWeight: 800,
-  fontSize: "1.05rem",
-  textDecoration: "none",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: "10px",
-};
+// One link for everyone. SOSDownloadSmart reads the phone and browser and shows
+// the one button that does the next step; it switches iPhones to the App Store
+// by itself once Apple approves S.O.S.
 
 export default function DownloadPage() {
   return (
@@ -44,26 +35,7 @@ export default function DownloadPage() {
         </p>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "16px", width: "100%", maxWidth: "320px" }}>
-        <a href="/app/?install=1" style={{ ...button, background: "#E53E3E", color: "#080808" }}>
-          Add S.O.S. to my phone
-        </a>
-        <a href="/hero/apply/?install=1" style={{ ...button, background: "transparent", color: "#F5F0E8", fontWeight: 600, fontSize: "1rem", border: "1px solid rgba(245,240,232,0.2)" }}>
-          I&apos;m a SUPERHERO (service provider)
-        </a>
-      </div>
-
-      <div style={{ marginTop: "40px", maxWidth: "300px" }}>
-        <p style={{ color: "rgba(245,240,232,0.4)", fontSize: "0.8rem", lineHeight: 1.6 }}>
-          <strong style={{ color: "rgba(245,240,232,0.7)" }}>iPhone:</strong> open this page in Safari, tap Share, then Add to Home Screen.
-        </p>
-        <p style={{ color: "rgba(245,240,232,0.4)", fontSize: "0.8rem", lineHeight: 1.6, marginTop: "8px" }}>
-          <strong style={{ color: "rgba(245,240,232,0.7)" }}>Android:</strong> open this page in Chrome, tap Install app.
-        </p>
-        <p style={{ color: "rgba(245,240,232,0.4)", fontSize: "0.8rem", lineHeight: 1.6, marginTop: "8px" }}>
-          Opened from Instagram or Facebook? Tap ••• and choose Open in browser first.
-        </p>
-      </div>
+      <SOSDownloadSmart />
 
       <p style={{ marginTop: "48px", color: "rgba(245,240,232,0.25)", fontSize: "0.75rem" }}>
         S.O.S. is roadside assistance, not an emergency service. In an emergency, call 911.
