@@ -7,40 +7,31 @@
 
 export const SERVICE_QUESTIONS = {
   fuel: [
-    { key: 'fuelType', label: 'What kind of fuel?', type: 'choice', required: true, options: ['Regular 87', 'Mid-grade 89', 'Premium 91–93', 'Diesel'] },
-    { key: 'fuelAmount', label: 'How much fuel?', type: 'choice', options: ['1 gallon', '2 gallons', '3 gallons', '5 gallons'] },
-    { key: 'ranOut', label: 'Did it run completely out?', type: 'choice', options: ['Yes, engine won’t start', 'No, running on empty'] },
+    { key: 'fuelType', label: 'What kind of fuel?', type: 'choice', required: true, options: ['Regular', 'Premium', 'Diesel'] },
+    { key: 'fuelAmount', label: 'How many gallons?', type: 'choice', options: ['1', '2', '5'] },
   ],
   tow: [
-    { key: 'towReason', label: 'Why does it need a tow?', type: 'choice', required: true, options: ['Won’t start', 'Accident', 'Flat with no spare', 'Overheated', 'Stuck (ditch, mud, snow)', 'Other'] },
-    { key: 'rolls', label: 'Can it roll and steer?', type: 'choice', options: ['Yes', 'No, wheels locked or damaged', 'Not sure'] },
-    { key: 'driveType', label: 'Drive type', type: 'choice', options: ['Front-wheel drive', 'Rear-wheel drive', 'All-wheel / 4x4', 'Not sure'] },
-    { key: 'keys', label: 'Keys with the vehicle?', type: 'choice', options: ['Yes', 'No'] },
-    { key: 'towTo', label: 'Where should it be towed?', type: 'text', required: true, wide: true, placeholder: 'Shop name or full address' },
+    { key: 'towReason', label: 'What happened?', type: 'choice', required: true, options: ['Won’t start', 'Accident', 'Other'] },
+    { key: 'towTo', label: 'Where should we tow it?', type: 'text', required: true, wide: true, placeholder: 'Shop name or address' },
   ],
   jump: [
-    { key: 'symptom', label: 'What happens when you try to start it?', type: 'choice', required: true, options: ['Clicking', 'Nothing at all', 'Cranks slowly', 'Dash lights only', 'Not sure'] },
-    { key: 'engine', label: 'Engine type', type: 'choice', options: ['Gas', 'Diesel', 'Hybrid'] },
-    { key: 'battery', label: 'Where is the battery?', type: 'choice', options: ['Under the hood', 'Trunk or under a seat', 'Not sure'] },
+    { key: 'symptom', label: 'What happens when you start it?', type: 'choice', required: true, options: ['Clicking', 'Nothing', 'Not sure'] },
   ],
   flat: [
-    { key: 'whichTire', label: 'Which tire?', type: 'choice', required: true, options: ['Front driver', 'Front passenger', 'Rear driver', 'Rear passenger', 'More than one'] },
-    { key: 'spare', label: 'Do you have a spare?', type: 'choice', required: true, options: ['Yes, full-size', 'Yes, small donut', 'No spare', 'Not sure'] },
-    { key: 'wheelLock', label: 'Wheel locks?', type: 'choice', options: ['Yes, I have the lock key', 'Yes, key is missing', 'No locks', 'Not sure'] },
-    { key: 'tireSize', label: 'Tire size (optional)', type: 'text', placeholder: 'On the tire wall, like 225/55R17' },
+    { key: 'whichTire', label: 'Which tire?', type: 'choice', required: true, options: ['Front', 'Back', 'Not sure'] },
+    { key: 'spare', label: 'Do you have a spare?', type: 'choice', required: true, options: ['Yes', 'No', 'Not sure'] },
   ],
   lockout: [
-    { key: 'keysWhere', label: 'Where are the keys?', type: 'choice', required: true, options: ['Locked inside', 'Locked in the trunk', 'Lost', 'Key fob is dead', 'Key broke'] },
-    { key: 'running', label: 'Is the engine running?', type: 'choice', options: ['Yes', 'No'] },
-    { key: 'inside', label: 'Anyone inside?', type: 'choice', required: true, options: ['No one', 'Child inside', 'Pet inside'] },
+    { key: 'keysWhere', label: 'Where are the keys?', type: 'choice', required: true, options: ['Locked inside', 'Lost', 'Not sure'] },
+    { key: 'inside', label: 'Anyone inside?', type: 'choice', required: true, options: ['No', 'Child', 'Pet'] },
   ],
 };
 
 // Shown with the answer it belongs to. A child or pet locked in a car is a 911 call first.
 export const QUESTION_ALERTS = {
   inside: {
-    'Child inside': 'A child is locked in the car: call 911 now. S.O.S. is still on the way.',
-    'Pet inside': 'If it’s hot or cold out, call 911 now. S.O.S. is still on the way.',
+    Child: 'A child is locked inside: call 911 now. S.O.S. is still on the way.',
+    Pet: 'If it’s hot or cold out, call 911 now. S.O.S. is still on the way.',
   },
 };
 

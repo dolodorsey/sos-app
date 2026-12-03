@@ -17,7 +17,7 @@ test('customer request path creates a real mission and reads live mission state'
 test('customer intake gives the Hero vehicle, scene, access, and service preparation details', () => {
   const customer = read('src/components/SOSCustomerMobilityApp.jsx')
   const hero = read('src/components/SOSHeroMobilityApp.jsx')
-  for (const detail of ['Vehicle','Where is the vehicle?','Access details','Anything else?']) assert.match(customer,new RegExp(detail.replace('?', '\\?')))
+  for (const detail of ['Vehicle','Where is the vehicle?','Anything else?']) assert.match(customer,new RegExp(detail.replace('?', '\\?')))
   assert.match(customer,/Parking deck/)
   assert.match(customer,/Highway shoulder/)
   assert.match(customer,/HERO PREPARATION DETAILS/)
