@@ -8,7 +8,7 @@ function forceCoach(){try{return new URLSearchParams(location.search).get('coach
 function forceInstall(){try{return new URLSearchParams(location.search).get('install')==='1'}catch{return false}}
 function InstallQr({provider}){
   const [qr,setQr]=useState('');
-  useEffect(()=>{if(typeof window==='undefined'||window.innerWidth<760)return;try{const u=new URL(location.href);u.hash='';u.search='';u.searchParams.set('install','1');setQr('https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/app-install-qr?url='+encodeURIComponent(u.toString()))}catch{}},[]);
+  useEffect(()=>{if(typeof window==='undefined'||window.innerWidth<760)return;try{setQr('https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/app-install-qr?url='+encodeURIComponent(location.origin+'/download/'))}catch{}},[]);
   if(!qr)return null;
   return <aside aria-label="Scan to install app" style={{position:'fixed',right:22,bottom:22,zIndex:2147483002,width:188,padding:12,borderRadius:20,background:'rgba(7,8,11,.97)',border:'1px solid rgba(255,255,255,.16)',boxShadow:'0 24px 70px rgba(0,0,0,.48)',color:'#fff',fontFamily:'Arial,sans-serif'}}>
     <img src={qr} alt="QR code to install this app" width="164" height="164" style={{display:'block',width:'100%',height:'auto',borderRadius:12,background:'#fff',padding:6}}/>
@@ -88,9 +88,9 @@ export default function SOSInstallAppPrompt() {
     addEventListener('appinstalled', installedHandler);
 
     let timer = 0;
-    // From the download page (coach=1) on iPhone: skip the sheet, go straight to the pointing guide.
-    if (forceInstall() && forceCoach() && isApple) timer = window.setTimeout(() => { setCoach(detectInstallFlow()); track('cta_click', { cta:'install_coach_start', flow:'download_page' }); }, 300);
-    else if (forceInstall()) timer = window.setTimeout(() => setShow(true), 120);
+    // From the download page (install=1, with or without coach=1): show the install pop-up.
+    // Its button is the tap that opens the share sheet and starts the guide at View More.
+    if (forceInstall()) timer = window.setTimeout(() => { setShow(true); if (forceCoach()) track('cta_click', { cta:'install_popup_from_download', apple:isApple }); }, 120);
     else if (eligible && isApple) timer = window.setTimeout(autoShow, 4200);
 
     return () => {
