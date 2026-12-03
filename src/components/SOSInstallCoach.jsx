@@ -15,6 +15,7 @@ const Icon = ({ name }) => {
   if (name === 'add') return <svg {...common}><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>;
   if (name === 'menu') return <svg {...common}><circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/></svg>;
   if (name === 'toggle') return <svg {...common}><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="17" cy="12" r="3" fill="currentColor"/></svg>;
+  if (name === 'viewmore') return <svg {...common}><circle cx="12" cy="12" r="9"/><path d="M8 10.5l4 4 4-4"/></svg>;
   if (name === 'safari') return <svg {...common}><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>;
   return <svg {...common}><path d="M5 12l5 5L20 7"/></svg>;
 };
@@ -23,8 +24,9 @@ const Icon = ({ name }) => {
 const FLOWS = {
   ios_safari_26: [
     { icon: 'more', title: 'Tap the ••• button', body: 'Bottom right, next to the address bar.', target: 'bottom-right', place: 'bottom' },
-    { icon: 'share', title: 'Tap Share', body: 'It’s in the menu that just opened.', target: 'bottom-right-menu', place: 'top' },
-    { icon: 'add', title: 'Tap “Add to Home Screen”', body: 'Scroll down the share sheet. If you don’t see it, tap “View More”.', target: 'sheet', place: 'top' },
+    { icon: 'share', title: 'Tap Share', body: 'It’s in the menu that just opened. Then tap “View More” and scroll down to “Add to Home Screen”.', target: 'bottom-right-menu', place: 'top' },
+    { icon: 'viewmore', title: 'Tap “View More”', body: 'In the share sheet: the round ⌄ button at the right end of the Copy row.', target: 'sheet-viewmore', place: 'bottom' },
+    { icon: 'add', title: 'Scroll down, tap “Add to Home Screen”', body: 'Swipe up on the list that opened until you see it.', target: 'sheet', place: 'bottom' },
     { icon: 'toggle', title: 'Keep “Open as Web App” on, then tap Add', body: 'Add is in the top right corner.', target: 'top-right', place: 'middle' },
   ],
   ios_safari_classic: [
@@ -38,8 +40,9 @@ const FLOWS = {
     { icon: 'check', title: 'Tap Add', body: 'S.O.S. lands on your Home Screen.', target: 'top-right', place: 'middle' },
   ],
   ios_chrome: [
-    { icon: 'share', title: 'Tap the Share button', body: 'Top left, next to the address bar (square with an arrow).', target: 'top-left', place: 'top' },
-    { icon: 'add', title: 'Tap “Add to Home Screen”', body: 'Scroll down the share sheet. If you don’t see it, tap “More”.', target: 'sheet', place: 'top' },
+    { icon: 'share', title: 'Tap the Share button', body: 'Top left, next to the address bar (square with an arrow). Then tap “View More” and scroll down to “Add to Home Screen”.', target: 'top-left', place: 'top' },
+    { icon: 'viewmore', title: 'Tap “View More”', body: 'In the share sheet: the round ⌄ button at the right end of the Copy row.', target: 'sheet-viewmore', place: 'bottom' },
+    { icon: 'add', title: 'Scroll down, tap “Add to Home Screen”', body: 'Swipe up on the list, past Print, until you see it.', target: 'sheet', place: 'bottom' },
     { icon: 'check', title: 'Tap Add', body: 'Top right corner. S.O.S. lands on your Home Screen.', target: 'top-right', place: 'middle' },
   ],
   ios_other: [
@@ -118,6 +121,7 @@ export default function SOSInstallCoach({ flow, onClose, onDone }) {
       .target-bottom-right .arrow{right:22px;bottom:calc(14px + env(safe-area-inset-bottom));animation:bounceDown 1s ease-in-out infinite}
       .target-bottom-right-menu .arrow{right:40px;bottom:calc(150px + env(safe-area-inset-bottom));animation:bounceDown 1s ease-in-out infinite}
       .target-bottom-center .arrow{left:calc(50% - 32px);bottom:calc(14px + env(safe-area-inset-bottom));animation:bounceDown 1s ease-in-out infinite}
+      .target-sheet-viewmore .arrow{right:calc(17% - 32px);top:calc(61% - 76px);animation:bounceDown 1s ease-in-out infinite}
       .target-sheet .arrow{left:calc(50% - 32px);top:calc(50% - 10px);animation:bounceDown 1s ease-in-out infinite}
       .target-top-right .arrow{right:16px;top:calc(8px + env(safe-area-inset-top));transform:rotate(180deg);animation:bounceUp 1s ease-in-out infinite}
       .target-top-left .arrow{left:16px;top:calc(8px + env(safe-area-inset-top));transform:rotate(180deg);animation:bounceUp 1s ease-in-out infinite}

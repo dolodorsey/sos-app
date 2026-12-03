@@ -10,13 +10,20 @@ test('install coach has a pointed, step-by-step flow per browser', () => {
   assert.match(coach, /Tap the ••• button/);
   assert.match(coach, /Open as Web App/);
   assert.match(coach, /View More/);
+  // iPhone share sheets hide "Add to Home Screen" behind View More: it must be its own step.
+  for (const flow of ['ios_safari_26', 'ios_chrome']) {
+    const block = coach.slice(coach.indexOf(`${flow}: [`), coach.indexOf('],', coach.indexOf(`${flow}: [`)));
+    assert.match(block, /title: 'Tap “View More”'[^\n]*target: 'sheet-viewmore'/, `${flow} has a View More step`);
+    assert.match(block, /title: 'Scroll down, tap “Add to Home Screen”'/, `${flow} has a scroll-down step`);
+    assert.ok(block.indexOf('View More”\'') < block.indexOf('Scroll down, tap'), `${flow}: View More comes before scrolling`);
+  }
   assert.match(coach, /version >= 26 \? 'ios_safari_26' : 'ios_safari_classic'/);
 });
 
 test('card moves and points at each tap target', () => {
   assert.match(coach, /className=\{`sos-coach place-\$\{step\.place\} target-\$\{step\.target\}`\}/);
   assert.match(coach, /transition:top \.45s/);
-  for (const target of ['bottom-right', 'bottom-center', 'top-right', 'sheet']) assert.match(coach, new RegExp(`\\.target-${target} \\.arrow`));
+  for (const target of ['bottom-right', 'bottom-center', 'top-right', 'sheet', 'sheet-viewmore']) assert.match(coach, new RegExp(`\\.target-${target} \\.arrow`));
   assert.match(coach, /addEventListener\('blur'/);
 });
 

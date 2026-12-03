@@ -55,7 +55,7 @@ export default function DownloadPage() {
 
       <div style={{ marginTop: "40px", maxWidth: "300px" }}>
         <p style={{ color: "rgba(245,240,232,0.4)", fontSize: "0.8rem", lineHeight: 1.6 }}>
-          <strong style={{ color: "rgba(245,240,232,0.7)" }}>iPhone:</strong> open this page in Safari, tap Share, then Add to Home Screen.
+          <strong style={{ color: "rgba(245,240,232,0.7)" }}>iPhone:</strong> open this page in Safari, tap Share, tap View More, then scroll down to Add to Home Screen.
         </p>
         <p style={{ color: "rgba(245,240,232,0.4)", fontSize: "0.8rem", lineHeight: 1.6, marginTop: "8px" }}>
           <strong style={{ color: "rgba(245,240,232,0.7)" }}>Android:</strong> open this page in Chrome, tap Install app.

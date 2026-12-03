@@ -12,7 +12,7 @@ function InstallQr({provider}){
   return <aside aria-label="Scan to install app" style={{position:'fixed',right:22,bottom:22,zIndex:2147483002,width:188,padding:12,borderRadius:20,background:'rgba(7,8,11,.97)',border:'1px solid rgba(255,255,255,.16)',boxShadow:'0 24px 70px rgba(0,0,0,.48)',color:'#fff',fontFamily:'Arial,sans-serif'}}>
     <img src={qr} alt="QR code to install this app" width="164" height="164" style={{display:'block',width:'100%',height:'auto',borderRadius:12,background:'#fff',padding:6}}/>
     <strong style={{display:'block',marginTop:10,fontSize:10,letterSpacing:'.14em'}}>{provider?'PROVIDERS — SCAN TO GET S.O.S.':'SCAN TO GET THE S.O.S. APP'}</strong>
-    <small style={{display:'block',marginTop:5,color:'rgba(255,255,255,.62)',fontSize:9,lineHeight:1.45}}>iPhone: ••• → Share → Add to Home Screen → Add. Android: ⋮ → Install app.</small>
+    <small style={{display:'block',marginTop:5,color:'rgba(255,255,255,.62)',fontSize:9,lineHeight:1.45}}>iPhone: ••• → Share → View More → scroll down → Add to Home Screen → Add. Android: ⋮ → Install app.</small>
   </aside>
 }
 
