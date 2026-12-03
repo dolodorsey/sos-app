@@ -28,7 +28,7 @@ test('install prompt uses native install when available, otherwise the coach', (
 
 test('install guide runs for customers as well as providers, never on internal tools', () => {
   assert.match(prompt, /const audienceFor = path => routeMatch\(path, excludedRoutes\) \? null : routeMatch\(path, providerRoutes\) \? 'provider' : 'customer'/);
-  assert.match(prompt, /excludedRoutes = \['\/ops', '\/admin'\]/);
+  assert.match(prompt, /excludedRoutes = \['\/ops', '\/admin', '\/download', '\/get'\]/);
   assert.match(prompt, /ATLANTA ROADSIDE HELP/);
   assert.match(prompt, /if \(!show && !provider && signedIn\(\)\) return null;/);
 });
@@ -39,4 +39,54 @@ test('no fluff: coverage banner only appears when coverage cannot be checked; no
   assert.match(cov, /if\(!loaded\)return null;/);
   assert.match(cov, /covered===0&&rows\.length===0&&inSlot\(/);
   assert.doesNotMatch(sub, /Browse all \{services\.length\} services/);
+});
+
+test('every guide step shows an animated close-up of the exact button and where it is', () => {
+  const demo = readFileSync(new URL('../src/components/SOSTapDemo.jsx', import.meta.url), 'utf8');
+  const flowsSrc = coach.slice(coach.indexOf('export const FLOWS'), coach.indexOf('export function safariFlowFor'));
+  const steps = flowsSrc.match(/\{ icon: [^\n]+\}/g);
+  assert.ok(steps.length >= 15);
+  for (const step of steps) {
+    const scene = (step.match(/scene: '([a-z0-9_]+)'/) || [])[1];
+    const where = (step.match(/where: '([a-z-]+)'/) || [])[1];
+    assert.ok(scene, 'step without a close-up: ' + step);
+    assert.ok(where, 'step without a location: ' + step);
+    assert.match(demo, new RegExp(`case '${scene}':`), 'missing scene ' + scene);
+    assert.match(demo, new RegExp(`'${where}': \\{|  ${where}: \\{`), 'missing spot ' + where);
+  }
+  assert.match(coach, /<span>Tap<\/span><TargetChip scene=\{step\.scene\}\/>/);
+  assert.match(demo, /export function TargetChip/);
+  for (const step of steps) assert.match(step, /hint: '[^']{4,70}'/, 'every step has a short where-hint: ' + step);
+  assert.match(demo, /data-arrow='down'/);
+  assert.match(demo, /@keyframes tap/);
+});
+
+
+test('every phone step is drawn on a real iPhone or Android screen with the button marked', () => {
+  const mock = readFileSync(new URL('../src/components/SOSPhoneMock.jsx', import.meta.url), 'utf8');
+  const flowsSrc = coach.slice(coach.indexOf('export const FLOWS'), coach.indexOf('export function safariFlowFor'));
+  for (const scene of new Set(flowsSrc.match(/scene: '([a-z0-9_]+)'/g).map(x => x.slice(8, -1)))) {
+    assert.match(mock, new RegExp(`  ${scene}: \\(\\) =>`), 'no phone screen for ' + scene);
+  }
+  assert.match(mock, /className="island"/, 'iPhone has the Dynamic Island');
+  assert.match(mock, /className="punch"/, 'Android has a camera hole');
+  assert.match(mock, /data-arrow="down">•••/, 'iOS 26: arrow on ••• in the bottom bar');
+  assert.match(mock, /className=\{`sh\$\{tapShare/, 'older iPhones: arrow on Share in the bottom toolbar');
+  assert.match(coach, /<SOSPhoneMock key=\{flow \+ index\} scene=\{step\.scene\}/);
+});
+
+test('guide follows along: share sheet jumps to its step, coming back finishes, install finishes', () => {
+  assert.match(coach, /addEventListener\('focus', comeBack\)/);
+  assert.match(coach, /addEventListener\('visibilitychange'/);
+  assert.match(coach, /addEventListener\('appinstalled'/);
+  assert.match(coach, /if \(sheetAt > current\) return sheetAt;/);
+  assert.match(coach, /S\.O\.S\. is on your Home Screen/);
+  assert.match(coach, /S\.O\.S\. is installed/);
+  assert.match(coach, /Show me again/);
+  assert.match(coach, /Then: \{next\.title\}/);
+  const flowsSrc = coach.slice(coach.indexOf('export const FLOWS'), coach.indexOf('export function safariFlowFor'));
+  for (const flow of ['ios_safari_26', 'ios_safari_classic', 'ipad_safari', 'ios_chrome', 'android']) {
+    const block = flowsSrc.slice(flowsSrc.indexOf(`${flow}: [`), flowsSrc.indexOf('],', flowsSrc.indexOf(`${flow}: [`)));
+    assert.equal((block.match(/sheet: true/g) || []).length, 1, flow + ' has one sheet step');
+  }
 });
