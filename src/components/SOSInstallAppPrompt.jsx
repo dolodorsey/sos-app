@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import SOSInstallCoach, { detectInstallFlow } from './SOSInstallCoach';
+import SOSInstallCoach, { detectInstallFlow, shareSheetStep, SHARE_FLOWS } from './SOSInstallCoach';
 
 
+function forceCoach(){try{return new URLSearchParams(location.search).get('coach')==='1'}catch{return false}}
 function forceInstall(){try{return new URLSearchParams(location.search).get('install')==='1'}catch{return false}}
 function InstallQr({provider}){
   const [qr,setQr]=useState('');
@@ -12,14 +13,16 @@ function InstallQr({provider}){
   return <aside aria-label="Scan to install app" style={{position:'fixed',right:22,bottom:22,zIndex:2147483002,width:188,padding:12,borderRadius:20,background:'rgba(7,8,11,.97)',border:'1px solid rgba(255,255,255,.16)',boxShadow:'0 24px 70px rgba(0,0,0,.48)',color:'#fff',fontFamily:'Arial,sans-serif'}}>
     <img src={qr} alt="QR code to install this app" width="164" height="164" style={{display:'block',width:'100%',height:'auto',borderRadius:12,background:'#fff',padding:6}}/>
     <strong style={{display:'block',marginTop:10,fontSize:10,letterSpacing:'.14em'}}>{provider?'PROVIDERS — SCAN TO GET S.O.S.':'SCAN TO GET THE S.O.S. APP'}</strong>
-    <small style={{display:'block',marginTop:5,color:'rgba(255,255,255,.62)',fontSize:9,lineHeight:1.45}}>iPhone: ••• → Share → Add to Home Screen → Add. Android: ⋮ → Install app.</small>
+    <small style={{display:'block',marginTop:5,color:'rgba(255,255,255,.62)',fontSize:9,lineHeight:1.45}}>iPhone: ••• → Share → View More → scroll down → Add to Home Screen → Add. Android: ⋮ → Install app.</small>
   </aside>
 }
 
 const DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
+const canShareSheet = flow => SHARE_FLOWS.includes(flow) && typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+const shareUrl = () => { try { return location.origin + location.pathname; } catch { return 'https://superherosonstandby.com/'; } };
 const providerRoutes = ['/hero', '/provider', '/become-a-provider', '/launch-updates'];
 // Internal tools never get the install prompt.
-const excludedRoutes = ['/ops', '/admin'];
+const excludedRoutes = ['/ops', '/admin', '/download', '/get'];
 const routeMatch = (path, prefixes) => prefixes.some(prefix => path === prefix || path.startsWith(prefix + '/'));
 const audienceFor = path => routeMatch(path, excludedRoutes) ? null : routeMatch(path, providerRoutes) ? 'provider' : 'customer';
 const signedIn = () => { try { return Boolean(JSON.parse(localStorage.getItem('sos_session'))?.access_token); } catch { return false; } };
@@ -39,6 +42,16 @@ export default function SOSInstallAppPrompt() {
   const [apple, setApple] = useState(false);
   const [installed, setInstalled] = useState(false);
   const [coach, setCoach] = useState(null);
+  const [coachStart, setCoachStart] = useState(0);
+  // Must run inside the tap (no await before it) or Safari blocks the share sheet.
+  const openShareSheet = flow => {
+    try {
+      navigator.share({ title: 'S.O.S. — Superheros On Standby', url: shareUrl() }).catch(error => {
+        if (error?.name === 'AbortError') return; // they closed the sheet
+        setCoachStart(0); track('cta_click', { cta:'install_share_sheet_failed', flow, error:String(error?.name || error) });
+      });
+    } catch (error) { setCoachStart(0); }
+  };
 
   useEffect(() => {
     const native = Boolean(window.Capacitor?.isNativePlatform?.());
@@ -75,7 +88,9 @@ export default function SOSInstallAppPrompt() {
     addEventListener('appinstalled', installedHandler);
 
     let timer = 0;
-    if (forceInstall()) timer = window.setTimeout(() => setShow(true), 120);
+    // From the download page (coach=1) on iPhone: skip the sheet, go straight to the pointing guide.
+    if (forceInstall() && forceCoach() && isApple) timer = window.setTimeout(() => { setCoach(detectInstallFlow()); track('cta_click', { cta:'install_coach_start', flow:'download_page' }); }, 300);
+    else if (forceInstall()) timer = window.setTimeout(() => setShow(true), 120);
     else if (eligible && isApple) timer = window.setTimeout(autoShow, 4200);
 
     return () => {
@@ -92,12 +107,13 @@ export default function SOSInstallAppPrompt() {
     return () => window.removeEventListener('keydown', onKey);
   }, [show]);
 
-  if (installed) return null;
+  // Keep the guide up through the install so it can show the finish screen.
+  if (installed && !coach) return null;
   const pathNow=typeof window!=='undefined'?window.location.pathname.toLowerCase():'';
   const audience=audienceFor(pathNow);
   if (!audience) return null;
   const provider=audience==='provider';
-  if (coach) return <SOSInstallCoach flow={coach} onClose={()=>{setCoach(null);track('cta_click',{cta:'install_coach_close'})}} onDone={()=>{setCoach(null);set('sos:pwa-dismissed',String(Date.now()));track('cta_click',{cta:'install_coach_done',flow:coach})}}/>;
+  if (coach) return <SOSInstallCoach flow={coach} key={coach + coachStart} startAt={coachStart} onOpenShare={canShareSheet(coach) ? () => openShareSheet(coach) : null} onClose={()=>{setCoach(null);track('cta_click',{cta:'install_coach_close'})}} onDone={()=>{setCoach(null);set('sos:pwa-dismissed',String(Date.now()));track('cta_click',{cta:'install_coach_done',flow:coach})}}/>;
   if (!show && !provider && signedIn()) return null;
   if (!show) return <button aria-label={provider?'Get S.O.S. provider app':'Get the S.O.S. app'} onClick={()=>{setSteps(false);setShow(true);track('cta_click',{cta:`${audience}_persistent_get_app`})}} style={{position:'fixed',right:16,bottom:'calc(16px + env(safe-area-inset-bottom))',zIndex:2147482500,display:'flex',alignItems:'center',gap:9,border:'1px solid rgba(227,0,11,.55)',borderRadius:999,padding:'7px 15px 7px 7px',background:'rgba(10,16,24,.92)',backdropFilter:'blur(10px)',WebkitBackdropFilter:'blur(10px)',color:'#ffffff',font:"800 11.5px/1 'DM Sans',system-ui,sans-serif",letterSpacing:'.04em',boxShadow:'0 12px 32px rgba(0,0,0,.45)',cursor:'pointer'}}><img src="/sos-app-icon-192.png" alt="" width="26" height="26" style={{width:26,height:26,borderRadius:7}}/><span>{provider?'SERVICE PROVIDERS · GET S.O.S.':'GET THE S.O.S. APP'}</span></button>;
 
@@ -118,6 +134,16 @@ export default function SOSInstallAppPrompt() {
     // No one-tap install available: walk them through it, pointing at each button.
     const flow = detectInstallFlow();
     setShow(false);
+    // iPhone/iPad: Apple allows no install button, but a tap can open the share sheet,
+    // so open it now and start the guide at "Tap View More".
+    if (canShareSheet(flow)) {
+      setCoachStart(shareSheetStep(flow));
+      setCoach(flow);
+      openShareSheet(flow);
+      track('cta_click', { cta:'install_coach_start', flow, share_sheet:true });
+      return;
+    }
+    setCoachStart(0);
     setCoach(flow);
     track('cta_click', { cta:'install_coach_start', flow });
   };
