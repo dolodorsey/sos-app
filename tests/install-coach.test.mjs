@@ -116,3 +116,10 @@ test('guide follows along: share sheet jumps to its step, coming back finishes, 
     assert.equal((block.match(/sheet: true/g) || []).length, 1, flow + ' has one sheet step');
   }
 });
+
+test('download page and app both show the install pop-up, and its QR goes to the download page', () => {
+  // Coming from the download page: the pop-up shows (its button opens the share sheet); no auto-start that skips it.
+  assert.match(prompt, /if \(forceInstall\(\)\) timer = window\.setTimeout\(\(\) => \{ setShow\(true\);/);
+  assert.doesNotMatch(prompt, /forceCoach\(\) && isApple\) timer = window\.setTimeout\(\(\) => \{ setCoach/);
+  assert.match(prompt, /app-install-qr\?url='\+encodeURIComponent\(location\.origin\+'\/download\/'\)/);
+});
