@@ -161,29 +161,29 @@ export default function SOSInstallAppPrompt() {
   return <div className="sos-pwa-install" role="dialog" aria-modal="true" aria-label="Install S.O.S." onClick={close} onKeyDown={event=>{if(event.key==='Escape')close()}}>
     <InstallQr provider={provider}/>
     <style jsx>{`
-      .sos-pwa-install{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,6,9,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:sosPwaFade .2s ease both}
-      .sos-pwa-sheet{position:relative;width:100%;max-width:460px;max-height:calc(100dvh - 24px);overflow:auto;padding:10px 20px calc(18px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:linear-gradient(180deg,#121c29 0%,#0a1018 60%);border:1px solid rgba(255,255,255,.08);border-bottom:0;box-shadow:0 -24px 70px rgba(0,0,0,.55);color:#f4f6f9;font-family:'DM Sans',system-ui,-apple-system,sans-serif;animation:sosPwaUp .32s cubic-bezier(.2,.8,.2,1) both}
-      .sos-pwa-handle{display:block;width:40px;height:5px;margin:0 auto 14px;border-radius:99px;background:rgba(255,255,255,.22)}
-      .sos-pwa-x{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#c9d1db;font-size:20px;line-height:34px;cursor:pointer}
-      .sos-pwa-app{display:flex;align-items:center;gap:14px;padding-right:40px}
-      .sos-pwa-app img{width:64px;height:64px;border-radius:15px;flex:none;box-shadow:0 8px 24px rgba(227,0,11,.28),0 0 0 1px rgba(255,255,255,.1)}
-      .sos-pwa-app strong{display:block;font:800 19px/1.1 'DM Sans',system-ui,sans-serif;letter-spacing:-.01em}
-      .sos-pwa-app span{display:block;margin-top:2px;color:#aab5c2;font-size:13px}
-      .sos-pwa-app small{display:block;margin-top:6px;color:#7f8c9b;font-size:11.5px;font-weight:600}
-      .sos-pwa-kicker{margin:20px 0 0;color:#ff5a61;font:800 11px/1 'DM Sans',system-ui,sans-serif;letter-spacing:.14em}
-      .sos-pwa-sheet h2{margin:7px 0 14px;font:800 30px/1 'Barlow Condensed','DM Sans',Arial,sans-serif;letter-spacing:.005em;text-transform:uppercase}
-      .sos-pwa-points{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:4px}
-      .sos-pwa-points li{display:flex;gap:13px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}
+      .sos-pwa-install{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:rgba(2,6,9,.42);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);animation:sosPwaFade .2s ease both}
+      .sos-pwa-sheet{position:relative;width:100%;max-width:372px;max-height:calc(100dvh - 40px);overflow:auto;padding:16px 16px 12px;border-radius:24px;background:linear-gradient(180deg,#121c29 0%,#0a1018 60%);border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 60px rgba(0,0,0,.6);color:#f4f6f9;font-family:'DM Sans',system-ui,-apple-system,sans-serif;animation:sosPwaUp .32s cubic-bezier(.2,.8,.2,1) both}
+      .sos-pwa-handle{display:none}
+      .sos-pwa-x{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#c9d1db;font-size:19px;line-height:32px;cursor:pointer}
+      .sos-pwa-app{display:flex;align-items:center;gap:12px;padding-right:36px}
+      .sos-pwa-app img{width:50px;height:50px;border-radius:12px;flex:none;box-shadow:0 8px 24px rgba(227,0,11,.28),0 0 0 1px rgba(255,255,255,.1)}
+      .sos-pwa-app strong{display:block;font:800 17px/1.1 'DM Sans',system-ui,sans-serif;letter-spacing:-.01em}
+      .sos-pwa-app span{display:block;margin-top:2px;color:#aab5c2;font-size:12.5px}
+      .sos-pwa-app small{display:block;margin-top:4px;color:#7f8c9b;font-size:11px;font-weight:600}
+      .sos-pwa-kicker{margin:14px 0 0;color:#ff5a61;font:800 11px/1 'DM Sans',system-ui,sans-serif;letter-spacing:.14em}
+      .sos-pwa-sheet h2{margin:6px 0 8px;font:800 24px/1 'Barlow Condensed','DM Sans',Arial,sans-serif;letter-spacing:.005em;text-transform:uppercase}
+      .sos-pwa-points{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:0}
+      .sos-pwa-points li{display:flex;gap:11px;align-items:flex-start;padding:7px 0;border-top:1px solid rgba(255,255,255,.07)}
       .sos-pwa-points li:first-child{border-top:0}
-      .sos-pwa-ico{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:rgba(227,0,11,.13);color:#ff5a61}
-      .sos-pwa-points b{display:block;font-size:15px;font-weight:700;line-height:1.25}
-      .sos-pwa-points p{margin:3px 0 0;color:#9aa6b4;font-size:13.5px;line-height:1.4}
-      .sos-pwa-go{width:100%;min-height:54px;border:0;border-radius:16px;background:#e3000b;color:#fff;font:800 16px/1 'DM Sans',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 12px 30px rgba(227,0,11,.32)}
+      .sos-pwa-ico{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(227,0,11,.13);color:#ff5a61}
+      .sos-pwa-points b{display:block;font-size:14px;font-weight:700;line-height:1.25}
+      .sos-pwa-points p{margin:2px 0 0;color:#9aa6b4;font-size:12.5px;line-height:1.35}
+      .sos-pwa-go{width:100%;min-height:48px;border:0;border-radius:14px;background:#e3000b;color:#fff;font:800 15px/1 'DM Sans',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 12px 30px rgba(227,0,11,.32)}
       .sos-pwa-go:active{transform:scale(.985)}
-      .sos-pwa-later{display:block;width:100%;margin-top:6px;min-height:46px;border:0;background:transparent;color:#aab5c2;font:600 14px/1 'DM Sans',system-ui,sans-serif;cursor:pointer}
-      .sos-pwa-safety{margin:6px 0 0;text-align:center;color:#6f7c8b;font-size:11.5px;line-height:1.45}
+      .sos-pwa-later{display:block;width:100%;margin-top:2px;min-height:42px;border:0;background:transparent;color:#aab5c2;font:600 14px/1 'DM Sans',system-ui,sans-serif;cursor:pointer}
+      .sos-pwa-safety{margin:2px 0 0;text-align:center;color:#6f7c8b;font-size:11px;line-height:1.4}
       .sos-pwa-x:focus-visible,.sos-pwa-go:focus-visible,.sos-pwa-later:focus-visible{outline:2px solid #ff5a61;outline-offset:3px}
-      @media(min-width:720px){.sos-pwa-install{align-items:center}.sos-pwa-sheet{border-radius:28px;border-bottom:1px solid rgba(255,255,255,.08);padding:14px 26px 24px}}
+      @media(min-width:720px){.sos-pwa-install{align-items:center}.sos-pwa-sheet{max-width:390px;padding:18px 20px 14px}}
       @keyframes sosPwaFade{from{opacity:0}to{opacity:1}}
       @keyframes sosPwaUp{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
       @media(prefers-reduced-motion:reduce){.sos-pwa-install,.sos-pwa-sheet{animation:none}}
@@ -192,7 +192,7 @@ export default function SOSInstallAppPrompt() {
       <span className="sos-pwa-handle" aria-hidden="true"/>
       <button type="button" className="sos-pwa-x" onClick={close} aria-label="Close">×</button>
       <header className="sos-pwa-app">
-        <img src="/sos-app-icon-192.png" alt="" width="64" height="64"/>
+        <img src="/sos-app-icon-192.png" alt="" width="50" height="50"/>
         <div>
           <strong>S.O.S.</strong>
           <span>{provider ? 'SUPERHERO portal' : 'Superheros On Standby'}</span>
@@ -212,7 +212,7 @@ export default function SOSInstallAppPrompt() {
 }
 
 function PointIcon({ name }) {
-  const c = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true };
+  const c = { width: 17, height: 17, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true };
   if (name === 'tow') return <svg {...c}><path d="M3 16V9h9l3 4h4a2 2 0 0 1 2 2v1"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M12 9V5l-3-1"/></svg>;
   if (name === 'pin') return <svg {...c}><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>;
   if (name === 'doc') return <svg {...c}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>;
