@@ -15,7 +15,9 @@ test('Hero sign-up: side of town, top-5 launch services, Tow/Lockout proof', () 
   assert.match(page, /Other services you can provide/)
   assert.match(page, /form\.launch\.length>0/, 'must pick at least one launch service')
   assert.match(page, /form\.zones\.length/, 'side of town required')
-  assert.match(page, /REQUIRED FOR TOW \/ LOCKOUT/)
+  const reqs = read('src/lib/sosHeroRequirements.js')
+  assert.match(reqs, /const TRADE = \['tow', 'lockout'\]/)
+  assert.match(reqs, /key: 'trade_proof'/)
 })
 
 test('Hero sign-up collects business + schedule and a narrow background-check consent', () => {

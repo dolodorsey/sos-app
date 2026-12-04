@@ -27,6 +27,12 @@ export const SERVICE_QUESTIONS = {
   ],
 };
 
+// Always shown on that service's request form (not a question).
+// Lockout: Heroes only open a vehicle after an ownership check (Hero safety rules, Dec 3, 2026).
+export const SERVICE_NOTES = {
+  lockout: 'Have your ID ready. Your Hero checks it against the registration, insurance card or rental agreement before opening the car.',
+};
+
 // Shown with the answer it belongs to. A child or pet locked in a car is a 911 call first.
 export const QUESTION_ALERTS = {
   inside: {
@@ -49,6 +55,7 @@ export function serviceKey(service) {
 }
 
 export const questionsFor = service => SERVICE_QUESTIONS[serviceKey(service)] || [];
+export const noteFor = service => SERVICE_NOTES[serviceKey(service)] || '';
 
 // First required question that is still blank, or null when the request can be sent.
 export function missingAnswer(service, answers = {}) {
