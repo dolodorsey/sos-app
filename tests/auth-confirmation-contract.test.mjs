@@ -28,3 +28,13 @@ test('SOS confirmation guard supports resend and same-email sign-in after confir
  assert.match(guard,/I confirmed — sign in/)
  assert.match(guard,/Do not create a second account/)
 })
+
+test('a shown password still signs up; missing details never open the Confirm screen',()=>{
+ const guard=read('src/components/SOSAuthConfirmationGuard.jsx')
+ const pw=read('src/components/PasswordInput.jsx')
+ assert.match(pw,/data-password-field/,'password box keeps its wrapper marker')
+ assert.match(guard,/\[data-password-field\] input/,'finds the password even after Show turns it into a text box')
+ assert.match(guard,/!inPasswordField\(input\)/,'the shown password is never read as the name')
+ assert.doesNotMatch(guard,/setError\('Enter a valid email and an 8\+ character password\.'\);setOpen\(true\)/,'bad input does not open the Confirm screen')
+ assert.match(guard,/reportValidity\(\)/,'points at the box that needs fixing')
+})

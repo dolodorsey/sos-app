@@ -12,10 +12,12 @@ test('Hero application supports verified-email cross-device resume', async () =>
 
 test('Hero onboarding remains gated through credentials, review and activation', async () => {
   const page = await readFile(new URL('../src/app/hero/apply/page.jsx', import.meta.url), 'utf8');
-  assert.match(page, /Driver license/);
-  assert.match(page, /\['selfie','Selfie'/);
-  assert.match(page, /capture=\{capture\|\|undefined\}/);
-  assert.match(page, /Insurance/);
+  assert.match(page, /heroDocsFor\(launchIds\)/);
+  const reqs = await readFile(new URL('../src/lib/sosHeroRequirements.js', import.meta.url), 'utf8');
+  assert.match(reqs, /key: 'selfie', types: \['selfie', 'other'\], title: 'Selfie'/);
+  assert.match(reqs, /capture: 'user'/);
+  assert.match(page, /capture=\{d\.capture\|\|undefined\}/);
+  assert.match(reqs, /Auto insurance card/);
   assert.match(page, /Operations review/);
   assert.match(page, /Activation/);
   assert.match(page, /not 911/i);

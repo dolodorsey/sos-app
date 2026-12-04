@@ -20,9 +20,14 @@ export default function SOSAuthConfirmationGuard(){
    const allowed=isCustomer||(path.startsWith('/hero/claim')&&createMode);
    if(!allowed||!createMode)return;
    event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();if(busy)return;
-   const inputs=[...form.querySelectorAll('input')];const emailInput=inputs.find(input=>input.type==='email');const passwordInput=inputs.find(input=>input.type==='password');const nameInput=inputs.find(input=>input.type!=='email'&&input.type!=='password'&&input.type!=='hidden');
+   // The password box has a Show button that turns it into a plain text box, so find it by its
+   // wrapper too, and never mistake it for the name box.
+   const inputs=[...form.querySelectorAll('input')];const inPasswordField=input=>Boolean(input.closest('[data-password-field]'));
+   const emailInput=inputs.find(input=>input.type==='email');const passwordInput=form.querySelector('[data-password-field] input')||inputs.find(input=>input.type==='password');
+   const nameInput=inputs.find(input=>input.type!=='email'&&input.type!=='password'&&input.type!=='hidden'&&!inPasswordField(input));
    const nextEmail=(emailInput?.value||'').trim().toLowerCase(),password=passwordInput?.value||'',fullName=(nameInput?.value||'').trim();
-   if(!nextEmail||password.length<8){setError('Enter a valid email and an 8+ character password.');setOpen(true);return}
+   // Something missing: point at that box on the form. No account was made, so never show "Confirm your account".
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail)||password.length<8){const bad=!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail)?emailInput:passwordInput;if(bad){bad.setCustomValidity(bad===emailInput?'Enter a valid email.':'Use at least 8 characters.');bad.reportValidity();bad.focus();bad.addEventListener('input',()=>bad.setCustomValidity(''),{once:true})}return}
    setBusy(true);setError('');setNotice('');
    try{
     const redirect=`https://superherosonstandby.com${path.startsWith('/hero/claim')?'/hero/claim':'/app'}`;

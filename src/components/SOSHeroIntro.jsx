@@ -115,7 +115,10 @@ export default function SOSHeroIntro({
   };
 
   return createPortal(
-    <div className={`${styles.overlay} ${phase === 'leaving' ? styles.leaving : ''}`} role="dialog" aria-modal="true" aria-label={label} data-hero-intro data-intro-mode={mode} style={{"--intro-aspect": aspect}}>
+    <div className={`${styles.overlay} ${phase === 'leaving' ? styles.leaving : ''}`} role="dialog" aria-modal="true" aria-label={label} data-hero-intro data-intro-mode={mode} style={{"--intro-aspect": aspect}} onClick={close}>
+      {/* A card over the dimmed site, so it reads as a pop-up, not a new page. Tap outside to close. */}
+      <div className={styles.card} onClick={e => e.stopPropagation()}>
+      <button type="button" className={styles.x} onClick={close} aria-label="Close intro">×</button>
       <video
         ref={video}
         className={styles.video}
@@ -143,6 +146,7 @@ export default function SOSHeroIntro({
         <button type="button" className={styles.skip} onClick={close}>
           Skip
         </button>
+      </div>
       </div>
     </div>,
     document.body
