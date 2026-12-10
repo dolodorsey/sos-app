@@ -25,3 +25,17 @@ test('server auto-link only claims an unlinked application whose email matches a
   assert.match(mig, /source_auth_id is null and lower\(email\) = em/);
   assert.match(mig, /revoke all on function private\.sos_hero_claim_application\(uuid\) from public, anon, authenticated/);
 });
+
+const guard = readFileSync(new URL('../supabase/migrations/20261210040000_sos_hero_upload_guard.sql', import.meta.url), 'utf8');
+
+test('storage guard saves every Hero upload to its application without trusting other accounts', () => {
+  assert.match(guard, /after insert on storage\.objects/);
+  assert.match(guard, /new\.bucket_id = 'marketplace-verification' and new\.name like 'applications\/%'/);
+  assert.match(guard, /if p_owner is null or p_owner <> uid::text then return false; end if;/);
+  assert.match(guard, /elsif a\.source_auth_id <> uid then\s+return false;/);
+  assert.match(guard, /email_confirmed_at is not null and lower\(u\.email\) = lower\(a\.email\)/);
+});
+
+test('storage guard can never block an upload', () => {
+  assert.match(guard, /exception when others then\s+raise warning/);
+});
