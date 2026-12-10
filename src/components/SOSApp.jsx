@@ -16,6 +16,7 @@ const tapLight=()=>tap('Light');
 
 const SB='https://cxdqkjvtpilvouwtbgdy.supabase.co';
 const SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN4ZHFranZ0cGlsdm91d3RiZ2R5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE0OTg4MzgsImV4cCI6MjA4NzA3NDgzOH0.pIOX5kzkY6X-lpQjrGkQN7BWSMQSUFVVIvyZ2RA31-4';
+import{isExistingAccount,sendSetPasswordLink,EXISTING_ACCOUNT_MESSAGE}from'../lib/sosAuthEmail';
 const getSosUserId=async(authId,token)=>{
   const d=await fetch(`${SB}/rest/v1/sos_users?auth_id=eq.${authId}&select=id,role,first_name,last_name,referral_code`,{headers:{apikey:SK,Authorization:`Bearer ${token}`}}).then(r=>r.json());
   const u=d?.[0];
@@ -197,7 +198,8 @@ function SOSAppInner(){
     try{
       if(authMode==='signup'){
         if(!name.trim()){setErr('Enter your name');setLoading(false);return;}
-        await sbAuth('signup',{email,password:pw,data:{full_name:name.trim(),role:authRole,app:'sos'}});
+        const created=await sbAuth('signup',{email,password:pw,data:{full_name:name.trim(),role:authRole,app:'sos'}});
+        if(isExistingAccount(created)){await sendSetPasswordLink(email,authRole==='hero'?'hero':'app');setErr(EXISTING_ACCOUNT_MESSAGE);setLoading(false);return;}
       }
       const d=await sbAuth('token?grant_type=password',{email,password:pw});
       localStorage.setItem('sos_session',JSON.stringify(d));setSession(d);
