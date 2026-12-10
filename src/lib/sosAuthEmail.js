@@ -18,9 +18,11 @@ export const isExistingAccount = (signupResponse) => {
   return Array.isArray(user?.identities) && user.identities.length === 0;
 };
 
-// Emails a set-password link. portal 'hero' lands on the Hero side after the reset.
+// Emails a set-password link. The link opens the site-wide "Choose a new password" window
+// (SOSAuthRedirectSessionHost + SOSPasswordRecoveryHost, mounted on every page), the same
+// path the "Forgot password?" button already uses. Heroes land back on their application.
 export const sendSetPasswordLink = async (email, portal = 'app') => {
-  const redirect = `https://superherosonstandby.com/auth/reset?portal=${portal === 'hero' ? 'hero' : 'app'}`;
+  const redirect = portal === 'hero' ? 'https://superherosonstandby.com/hero/apply' : 'https://superherosonstandby.com/app';
   const r = await fetch(`${SB}/auth/v1/recover?redirect_to=${encodeURIComponent(redirect)}`, {
     method: 'POST',
     headers: { apikey: SK, 'Content-Type': 'application/json' },
