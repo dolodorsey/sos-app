@@ -39,3 +39,31 @@ test('storage guard saves every Hero upload to its application without trusting 
 test('storage guard can never block an upload', () => {
   assert.match(guard, /exception when others then\s+raise warning/);
 });
+
+const proc = readFileSync(new URL('../supabase/migrations/20261210050000_sos_hero_process_end_to_end.sql', import.meta.url), 'utf8');
+
+test('one current file per document type: a new upload replaces the older one', () => {
+  assert.match(proc, /after insert on public\.sos_hero_application_documents/);
+  assert.match(proc, /d\.document_type = new\.document_type\s+and d\.id <> new\.id/);
+});
+
+test('conditional approval asks for the documents the application actually collects', () => {
+  assert.match(proc, /Accept the driver license, selfie, and insurance before conditional approval/);
+});
+
+test('conditional approval creates the go-live checklist from the accepted application files', () => {
+  assert.match(proc, /perform private\.sos_hero_seed_verification_from_application\(a\.id, h\.id\);/);
+  assert.match(proc, /'identity',\s+array\['drivers_license','government_id','selfie','other'\], true/);
+  assert.match(proc, /'equipment',\s+array\['equipment_photo'\],\s+false/);
+});
+
+test('background, test mission and payout stay manual gates', () => {
+  assert.doesNotMatch(proc, /\('background'/);
+  assert.doesNotMatch(proc, /\('test_mission'/);
+  assert.doesNotMatch(proc, /\('payout_account'/);
+});
+
+test('every check review recalculates, and a fully verified Hero is approved', () => {
+  assert.match(proc, /'perform private\.sos_recompute_hero_verification\(p_hero_id\);'/);
+  assert.match(proc, /if v_overall='verified' then\s+update public\.sos_hero_applications set status='approved'/);
+});
