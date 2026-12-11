@@ -14,6 +14,12 @@ This is the mandatory source-of-truth entry point for coding, marketing, CRM, so
 - Historical provider/audit evidence may preserve old provider values, but no retired identity may be used for current publishing, scheduling, routing, tagging, reporting, engagement, DMs, comments or approvals.
 - Before social publish, the provider-returned live username must match `superheros.onstandby`.
 
+## Customer identity — non-negotiable
+
+- Founder directive (December 6, 2026): S.O.S. customers are **CIVILIANS** (singular **CIVILIAN**), never Citizens/Citizen in customer-facing app copy.
+- Use Civilian/Civilians in UI, onboarding, notifications, support and customer-facing materials. Preserve existing `citizen` role values, database columns, RPCs and API contracts until a separately tested migration is approved.
+- Canonical database configuration: `public.sos_system_config`, key `customer_terminology`.
+
 ## Brand authority — canonical definition
 
 Use this definition consistently unless a specific channel requires a shorter version:
