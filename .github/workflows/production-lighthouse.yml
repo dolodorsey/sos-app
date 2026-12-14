@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Audit production customer surfaces
-        uses: treosh/lighthouse-ci-action@12.6.2
+        uses: treosh/lighthouse-ci-action@13.8.0
         with:
           urls: |
             https://superherosonstandby.com/
