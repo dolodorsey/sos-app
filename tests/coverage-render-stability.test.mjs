@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const source=fs.readFileSync('src/components/SOSCustomerCoverageStatusHost.jsx','utf8');
 test('coverage badge text is changed only when needed',async()=>{
- assert.match(source,/setText\(badge,tester\?'Test Hero coverage':available\?'Verified coverage':'Coverage activating'\)/,'Badge must be written through the idempotent setText helper');
+ assert.match(source,/setText\(badge,tester\?'Test Hero coverage':available\?'Available now':'Coverage activating'\)/,'Badge must be written through the idempotent setText helper');
  assert.match(source,/setData\(button,'verifiedCoverage',available\?'active':'activating'\)/,'Coverage attribute must be written through the idempotent setData helper');
  const {setText,setData}=await import('../src/lib/domObserver.js');
  let text='',writes=0;const badge={get textContent(){return text},set textContent(v){text=v;writes++}};
- setText(badge,'Verified coverage');setText(badge,'Verified coverage');assert.equal(writes,1);
+ setText(badge,'Available now');setText(badge,'Available now');assert.equal(writes,1);
  setText(badge,'Coverage activating');setText(badge,'Coverage activating');assert.equal(writes,2);
  let dataWrites=0;const store={};const el={dataset:new Proxy(store,{set(t,k,v){t[k]=v;dataWrites++;return true}})};
  setData(el,'verifiedCoverage','active');setData(el,'verifiedCoverage','active');assert.equal(dataWrites,1);

@@ -1,0 +1,36 @@
+# Secret Leak Gate: reviewed exceptions (SOS-SECURITY-001 / SOS-SEC-001, Dec 15 2026).
+# Every entry below was triaged with values redacted. None is a service-role, Stripe, webhook or GitHub
+# credential. Fingerprints are pinned to commit+file+rule+line, so any NEW copy of these values in a new
+# commit still fails the gate and must be reviewed. Never add an entry here without the same triage.
+# Register: S.O.S. project doc claude/sos-security-001-register.md
+
+# A-D: Supabase legacy anon JWT (role=anon), public by design; safety comes from RLS + grants
+14635f99e1c5b84141d9ec9ada74889710c13b8f:src/components/SOSHeroMobilityApp.jsx:jwt:6
+29cfaaf4f32f23cf6ee6669b24d18ea448575263:src/app/become-a-hero/page.jsx:jwt:6
+421018811cb62da523322b12b487e2037c78a198:src/components/SOSApp.jsx:jwt:6
+421018811cb62da523322b12b487e2037c78a198:src/lib/supabase.js:jwt:4
+4778a00ed59bba697c6d139e9e9ef763d2e1bea7:src/components/SOSCustomerMobilityApp.jsx:jwt:8
+4778a00ed59bba697c6d139e9e9ef763d2e1bea7:src/lib/sosMissionClient.js:jwt:2
+665823fdfa3cdf83f1a55ecfea260a7eb8045afb:src/lib/sosMissionClient.js:jwt:2
+69a01fe4c7810a434f6a50cbf46f1a20ace2ac89:src/lib/sosMissionClient.js:jwt:2
+6c57f71d6e877246509b6721b3bc113bba4066cc:src/components/SOSCustomerMobilityApp.jsx:jwt:8
+6dedefd13d7fc4baf217ab8ed5f4c30b2d430d01:src/components/SOSApp.jsx:jwt:6
+6dedefd13d7fc4baf217ab8ed5f4c30b2d430d01:src/lib/supabase.js:jwt:4
+77f06b80250b3b43b7325ef40f0c209bd6bdd8e7:src/components/SOSApp.jsx:jwt:10
+82771b23ae0e19b1557d9aa5eea3536e2dc4a56a:src/components/SOSMembershipHost.jsx:jwt:6
+aabec1efb1b1ecacbedbe40efdbdd7b855fe6d0c:src/lib/sosMissionClient.js:jwt:2
+de16a30a63e79e2ef15ebbbbbc8b297e0dee540a:src/app/apply/page.jsx:jwt:13
+e9af805981b2993d972a7405e88f983c661fef29:src/components/SOSHeroMobilityApp.jsx:jwt:6
+ef8c4f519c8c341530b0b3c975a813adacf4d1a6:src/app/apply/page.jsx:jwt:14
+
+# E: Supabase sb_publishable_ key, public by design
+6378d9a90aa69a6c8339ea2c863c70555e920fa1:src/lib/sosMissionClient.js:generic-api-key:2
+a48df4463767ee63532dc02df3d82d83941cfed9:src/app/_a2p/a2p-pages.mjs:generic-api-key:6
+
+# F: localStorage key NAME, not a credential (false positive)
+22260545baf8bc5244638abcacef79b65cab779e:src/components/NotNineOneOneGate.jsx:generic-api-key:12
+
+# G: Next.js per-build preview/server-actions key in a March 31 build artifact, untracked since; regenerated every build
+1cad5614348c9933be74692df402c8a3eacf338d:.next/prerender-manifest.json:generic-api-key:1
+1cad5614348c9933be74692df402c8a3eacf338d:.next/prerender-manifest.json:generic-api-key:1
+1cad5614348c9933be74692df402c8a3eacf338d:.next/server/server-reference-manifest.json:generic-api-key:1
