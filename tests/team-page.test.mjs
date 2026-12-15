@@ -21,3 +21,11 @@ test('teammate page is laid out like the Focus board', () => {
   for (const t of ['"today"', '"calls"', '"tasks"', '"social"', '"close"', '"info"']) assert.ok(page.includes(`[${t},`), t)
   assert.match(page, /fonts\/Geist-SemiBold\.woff2/)
 })
+
+test('call list is split into one tab per group of targets', () => {
+  assert.match(page, /function callGroups\(\)/)
+  assert.match(page, /data-gtab=/)
+  assert.match(page, /n\.category \|\| "Other contacts"/, 'seat targets are grouped by their category')
+  assert.match(page, /\(me\.calls \|\| \[\]\)\.forEach/, 'each named call list is its own tab')
+  assert.doesNotMatch(page, /"All (lists|groups|targets)"/, 'no All view')
+})
