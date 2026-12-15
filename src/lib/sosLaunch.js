@@ -20,8 +20,8 @@ export const LAUNCH_SERVICES = [
   { id: 'tow', name: 'Towing', short: 'Tow', price: 75 },
   { id: 'fuel', name: 'Fuel Delivery', short: 'Gas', price: 55 },
   { id: 'jump', name: 'Jump Start', short: 'Jump', price: 45 },
-  { id: 'flat', name: 'Flat Tire Help', short: 'Flat Tire', price: 55 },
-  { id: 'lockout', name: 'Lockout', short: 'Lockout', price: 50 },
+  { id: 'flat', name: 'Flat Tire Help', short: 'Flat Tire', price: 65 },
+  { id: 'lockout', name: 'Lockout', short: 'Lockout', price: 75 },
 ];
 
 export const SHIELD_ENABLED = false;

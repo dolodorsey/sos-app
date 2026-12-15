@@ -62,9 +62,6 @@ export function shareSheetStep(flow) {
   return i < 0 ? 0 : i;
 }
 
-// Flows where a button tap can open the share sheet for them.
-export const SHARE_FLOWS = ['ios_safari_26', 'ios_safari_classic', 'ipad_safari', 'ios_chrome'];
-
 // Which Safari steps to preview for an iPhone, even from inside Instagram or Facebook.
 export function safariFlowFor(ua) {
   if (/ipad/i.test(ua)) return 'ipad_safari';
@@ -91,18 +88,15 @@ function track(type, metadata = {}) {
   try { void window.khgTrack?.(type, { app:'sos', surface:'install_coach', ...metadata }); } catch {}
 }
 
-export default function SOSInstallCoach({ flow, onClose, onDone, startAt = 0, onOpenShare = null }) {
+export default function SOSInstallCoach({ flow, onClose, onDone, startAt = 0 }) {
   const steps = FLOWS[flow] || FLOWS.android;
-  const sheetStart = shareSheetStep(flow);
   const [index, setIndex] = useState(Math.min(startAt, steps.length - 1));
   const [copied, setCopied] = useState(false);
   const step = steps[index];
   const last = index === steps.length - 1;
   const [done, setDone] = useState(false);
   const away = useRef(0);
-  // Opened the share sheet for them: the sheet taking focus must not move the guide past View More.
-  const lock = useRef(startAt > 0 ? Date.now() : 0);
-  const openShare = () => { lock.current = Date.now(); setIndex(sheetStart); onOpenShare(); };
+  const lock = useRef(0);
 
   // Follow along: watch what the phone does and move the guide with it.
   // - Safari's share sheet / Add screen / Android's install pop-up takes focus
@@ -229,7 +223,6 @@ export default function SOSInstallCoach({ flow, onClose, onDone, startAt = 0, on
         : <div className="do"><span>Tap</span><TargetChip scene={step.scene}/></div>}
       {step.hint && <p className="hint">{step.hint}</p>}
       {next && <p className="then">Then: {next.title}</p>}
-      {onOpenShare && !last && <button className={index < sheetStart ? 'go share' : 'ghost share'} data-sos-open-share onClick={openShare}>{index < sheetStart ? 'Open Share for me' : 'Open Share again'}</button>}
       </div>
       </div>
       {steps.length > 1 && <div className="foot">
