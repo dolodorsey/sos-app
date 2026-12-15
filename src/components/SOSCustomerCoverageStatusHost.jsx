@@ -54,7 +54,7 @@ export default function SOSCustomerCoverageStatusHost(){
     if(button.classList.contains(styles.unavailable)===available)button.classList.toggle(styles.unavailable,!available);
     let badge=button.querySelector(`.${styles.badge}`);
     if(!badge){badge=document.createElement('span');badge.className=styles.badge;button.appendChild(badge)}
-    setText(badge,tester?'Test Hero coverage':available?'Verified coverage':'Coverage activating');
+    setText(badge,tester?'Test Hero coverage':available?'Available now':'Coverage activating');
    }
   };
   const stop=observeBody(apply);
