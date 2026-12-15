@@ -12,9 +12,9 @@ const HERO_APPLY='/become-a-hero/';
 const DOWNLOAD='/download/';
 
 const QUICK=[
-  {name:'Flat Tire',emoji:'\u{1F6DE}',price:55,eta:'Availability varies',desc:'Spare install or patch'},
+  {name:'Flat Tire',emoji:'\u{1F6DE}',price:65,eta:'Availability varies',desc:'Spare install or patch'},
   {name:'Jump Start',emoji:'\u{1F50B}',price:45,eta:'Availability varies',desc:'Battery boost on site'},
-  {name:'Lockout',emoji:'\u{1F511}',price:50,eta:'Availability varies',desc:'Non-destructive unlock'},
+  {name:'Lockout',emoji:'\u{1F511}',price:75,eta:'Availability varies',desc:'Non-destructive unlock'},
   {name:'Towing',emoji:'\u{1F69B}',price:75,eta:'Availability varies',desc:'Secure tow, your call'},
   {name:'Fuel',emoji:'⛽',price:55,eta:'Availability varies',desc:'Gas, diesel or EV'},
   {name:'Battery',emoji:'\u{1F50B}',price:95,eta:'Availability varies',desc:'Delivered & installed'},

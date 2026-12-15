@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import SOSInstallCoach, { detectInstallFlow, shareSheetStep, SHARE_FLOWS } from './SOSInstallCoach';
+import SOSInstallCoach, { detectInstallFlow } from './SOSInstallCoach';
 
 
 function forceCoach(){try{return new URLSearchParams(location.search).get('coach')==='1'}catch{return false}}
@@ -18,8 +18,6 @@ function InstallQr({provider}){
 }
 
 const DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
-const canShareSheet = flow => SHARE_FLOWS.includes(flow) && typeof navigator !== 'undefined' && typeof navigator.share === 'function';
-const shareUrl = () => { try { return location.origin + location.pathname; } catch { return 'https://superherosonstandby.com/'; } };
 const providerRoutes = ['/hero', '/provider', '/become-a-provider', '/launch-updates'];
 // Internal tools never get the install prompt.
 const excludedRoutes = ['/ops', '/admin', '/download', '/get'];
@@ -43,16 +41,6 @@ export default function SOSInstallAppPrompt() {
   const [installed, setInstalled] = useState(false);
   const [coach, setCoach] = useState(null);
   const [coachStart, setCoachStart] = useState(0);
-  // Must run inside the tap (no await before it) or Safari blocks the share sheet.
-  const openShareSheet = flow => {
-    try {
-      navigator.share({ title: 'S.O.S. — Superheros On Standby', url: shareUrl() }).catch(error => {
-        if (error?.name === 'AbortError') return; // they closed the sheet
-        setCoachStart(0); track('cta_click', { cta:'install_share_sheet_failed', flow, error:String(error?.name || error) });
-      });
-    } catch (error) { setCoachStart(0); }
-  };
-
   useEffect(() => {
     const native = Boolean(window.Capacitor?.isNativePlatform?.());
     if (native || isStandalone()) { setInstalled(true); return; }
@@ -88,9 +76,13 @@ export default function SOSInstallAppPrompt() {
     addEventListener('appinstalled', installedHandler);
 
     let timer = 0;
+    // Drop ?install=1&coach=1 from the address so the Home Screen icon opens the clean app page.
+    const forced = forceInstall();
+    const coachParam = forceCoach();
+    if (forced) { try { const u = new URL(location.href); u.searchParams.delete('install'); u.searchParams.delete('coach'); history.replaceState(history.state, '', u.pathname + (u.search || '') + u.hash); } catch {} }
     // From the download page (install=1, with or without coach=1): show the install pop-up.
-    // Its button is the tap that opens the share sheet and starts the guide at View More.
-    if (forceInstall()) timer = window.setTimeout(() => { setShow(true); if (forceCoach()) track('cta_click', { cta:'install_popup_from_download', apple:isApple }); }, 120);
+    // Its button starts the guide at Safari's own Share button (the only share sheet with Add to Home Screen).
+    if (forced) timer = window.setTimeout(() => { setShow(true); if (coachParam) track('cta_click', { cta:'install_popup_from_download', apple:isApple }); }, 120);
     else if (eligible && isApple) timer = window.setTimeout(autoShow, 4200);
 
     return () => {
@@ -113,7 +105,7 @@ export default function SOSInstallAppPrompt() {
   const audience=audienceFor(pathNow);
   if (!audience) return null;
   const provider=audience==='provider';
-  if (coach) return <SOSInstallCoach flow={coach} key={coach + coachStart} startAt={coachStart} onOpenShare={canShareSheet(coach) ? () => openShareSheet(coach) : null} onClose={()=>{setCoach(null);track('cta_click',{cta:'install_coach_close'})}} onDone={()=>{setCoach(null);set('sos:pwa-dismissed',String(Date.now()));track('cta_click',{cta:'install_coach_done',flow:coach})}}/>;
+  if (coach) return <SOSInstallCoach flow={coach} key={coach + coachStart} startAt={coachStart} onClose={()=>{setCoach(null);track('cta_click',{cta:'install_coach_close'})}} onDone={()=>{setCoach(null);set('sos:pwa-dismissed',String(Date.now()));track('cta_click',{cta:'install_coach_done',flow:coach})}}/>;
   if (!show && !provider && signedIn()) return null;
   if (!show) return <button aria-label={provider?'Get S.O.S. provider app':'Get the S.O.S. app'} onClick={()=>{setSteps(false);setShow(true);track('cta_click',{cta:`${audience}_persistent_get_app`})}} style={{position:'fixed',right:16,bottom:'calc(16px + env(safe-area-inset-bottom))',zIndex:2147482500,display:'flex',alignItems:'center',gap:9,border:'1px solid rgba(227,0,11,.55)',borderRadius:999,padding:'7px 15px 7px 7px',background:'rgba(10,16,24,.92)',backdropFilter:'blur(10px)',WebkitBackdropFilter:'blur(10px)',color:'#ffffff',font:"800 11.5px/1 'DM Sans',system-ui,sans-serif",letterSpacing:'.04em',boxShadow:'0 12px 32px rgba(0,0,0,.45)',cursor:'pointer'}}><img src="/sos-app-icon-192.png" alt="" width="26" height="26" style={{width:26,height:26,borderRadius:7}}/><span>{provider?'SERVICE PROVIDERS · GET S.O.S.':'GET THE S.O.S. APP'}</span></button>;
 
@@ -134,15 +126,9 @@ export default function SOSInstallAppPrompt() {
     // No one-tap install available: walk them through it, pointing at each button.
     const flow = detectInstallFlow();
     setShow(false);
-    // iPhone/iPad: Apple allows no install button, but a tap can open the share sheet,
-    // so open it now and start the guide at "Tap View More".
-    if (canShareSheet(flow)) {
-      setCoachStart(shareSheetStep(flow));
-      setCoach(flow);
-      openShareSheet(flow);
-      track('cta_click', { cta:'install_coach_start', flow, share_sheet:true });
-      return;
-    }
+    // iPhone/iPad: Apple allows no install button. Add to Home Screen lives only in
+    // Safari's own Share sheet (a share sheet a page opens doesn't have it), so the
+    // guide starts by pointing at Safari's Share button, then View More.
     setCoachStart(0);
     setCoach(flow);
     track('cta_click', { cta:'install_coach_start', flow });
