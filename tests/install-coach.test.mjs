@@ -27,15 +27,15 @@ test('card moves and points at each tap target', () => {
   assert.match(coach, /addEventListener\('blur'/);
 });
 
-test('on iPhone the install button opens the share sheet and starts at View More', () => {
-  assert.match(prompt, /if \(canShareSheet\(flow\)\) \{\n\s+setCoachStart\(shareSheetStep\(flow\)\);\n\s+setCoach\(flow\);\n\s+openShareSheet\(flow\);/);
-  assert.match(prompt, /navigator\.share\(\{ title: 'S\.O\.S\. — Superheros On Standby', url: shareUrl\(\) \}\)/);
-  assert.match(coach, /SHARE_FLOWS = \['ios_safari_26', 'ios_safari_classic', 'ipad_safari', 'ios_chrome'\]/);
-  assert.match(coach, /Open Share for me/);
-  assert.match(coach, /Open Share again/);
-  // Opening the sheet for them must not let the sheet's blur skip past View More.
-  assert.match(coach, /const lock = useRef\(startAt > 0 \? Date\.now\(\) : 0\);/);
-  assert.match(coach, /const openShare = \(\) => \{ lock\.current = Date\.now\(\); setIndex\(sheetStart\); onOpenShare\(\); \};/);
+test('on iPhone the install button points at Safari\'s own Share button, never a page-opened share sheet', () => {
+  // A share sheet opened by the page has no Add to Home Screen. The guide must start at Safari's Share.
+  assert.doesNotMatch(prompt, /navigator\.share/);
+  assert.doesNotMatch(coach, /Open Share for me/);
+  assert.match(prompt, /setCoachStart\(0\);\n\s+setCoach\(flow\);/);
+  const ios26 = coach.slice(coach.indexOf('ios_safari_26: ['), coach.indexOf('],', coach.indexOf('ios_safari_26: [')));
+  assert.ok(ios26.indexOf("title: 'Tap Share'") < ios26.indexOf('View More'), 'Share comes before View More');
+  // The Home Screen icon opens the clean page, not the install link.
+  assert.match(prompt, /u\.searchParams\.delete\('install'\); u\.searchParams\.delete\('coach'\);/);
 });
 
 test('View More has its own phone picture and tap chip', () => {
@@ -119,7 +119,7 @@ test('guide follows along: share sheet jumps to its step, coming back finishes, 
 
 test('download page and app both show the install pop-up, and its QR goes to the download page', () => {
   // Coming from the download page: the pop-up shows (its button opens the share sheet); no auto-start that skips it.
-  assert.match(prompt, /if \(forceInstall\(\)\) timer = window\.setTimeout\(\(\) => \{ setShow\(true\);/);
+  assert.match(prompt, /if \(forced\) timer = window\.setTimeout\(\(\) => \{ setShow\(true\);/);
   assert.doesNotMatch(prompt, /forceCoach\(\) && isApple\) timer = window\.setTimeout\(\(\) => \{ setCoach/);
   assert.match(prompt, /app-install-qr\?url='\+encodeURIComponent\(location\.origin\+'\/download\/'\)/);
 });

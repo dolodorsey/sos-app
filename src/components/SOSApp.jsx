@@ -58,12 +58,12 @@ const F=(d='row',a='center',j='center',g=0)=>({display:'flex',flexDirection:d,al
 const CATS=[
   {id:'er',name:'Emergency Roadside',icon:'\u{1F6A8}',color:'#E3000B',services:[
     {name:'Towing',desc:'Secure tow to destination',price:75,eta:'5-10 min'},
-    {name:'Flat Tire Help',desc:'Spare install or patch',price:55,eta:'5-10 min'},
+    {name:'Flat Tire Help',desc:'Spare install or patch',price:65,eta:'5-10 min'},
     {name:'Tire Concierge',desc:'Buy, pickup & install',price:85,eta:'10-20 min'},
     {name:'Jump Start',desc:'Battery boost',price:45,eta:'5-10 min'},
     {name:'Battery Replace',desc:'Deliver & install',price:95,eta:'10-20 min'},
     {name:'Fuel Delivery',desc:'Gas, diesel, EV',price:55,eta:'5-10 min'},
-    {name:'Lockout',desc:'Non-destructive unlock',price:50,eta:'5-10 min'},
+    {name:'Lockout',desc:'Non-destructive unlock',price:75,eta:'5-10 min'},
     {name:'Winch Out & Recovery',desc:'Get you unstuck',price:95,eta:'10-20 min'},
   ]},
   {id:'mm',name:'Mobile Maintenance',icon:'\u{1F527}',color:'#14b8a6',services:[
@@ -118,8 +118,8 @@ const QUICK=[
   {name:'Towing',emoji:'\u{1F69B}',price:75,eta:'5-10 min',desc:'Secure tow'},
   {name:'Fuel Delivery',emoji:'\u26FD',price:55,eta:'5-10 min',desc:'Gas or diesel'},
   {name:'Jump Start',emoji:'\u{1F50B}',price:45,eta:'5-10 min',desc:'Battery boost'},
-  {name:'Flat Tire Help',emoji:'\u{1F6DE}',price:55,eta:'5-10 min',desc:'Spare install or patch'},
-  {name:'Lockout',emoji:'\u{1F511}',price:50,eta:'5-10 min',desc:'Non-destructive unlock'},
+  {name:'Flat Tire Help',emoji:'\u{1F6DE}',price:65,eta:'5-10 min',desc:'Spare install or patch'},
+  {name:'Lockout',emoji:'\u{1F511}',price:75,eta:'5-10 min',desc:'Non-destructive unlock'},
 ];
 
 /* The full not-911 disclaimer is an App Store compliance requirement for NATIVE
