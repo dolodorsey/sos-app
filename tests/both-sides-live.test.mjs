@@ -37,3 +37,12 @@ test('admin has a live marketplace page linked from admin home', () => {
   assert.match(page, /sos_ops_set_hero_standby/);
   assert.match(read('../src/components/SOSOperationsCommand.jsx'), /href="\/ops\/marketplace"/);
 });
+
+test('dispatch is sequential: one offer at a time, closest first, 2 minutes each, decline hands off instantly', () => {
+  const sql = readFileSync(new URL('../supabase/migrations/20261215100000_sos_sequential_closest_first_two_minute_offers.sql', import.meta.url), 'utf8');
+  assert.match(sql, /order by ranked_hero\.distance_miles asc, ranked_hero\.match_score desc\n    limit 1/);
+  assert.match(sql, /sos_offer_mission_to_hero\(p_mission_id,v_candidate\.hero_id,v_candidate\.eta_minutes,120,null\)/);
+  assert.match(sql, /replace\(d, 'limit 3', 'limit 1'\)/);
+  assert.match(sql, /c\.eta_minutes,120,null/);
+  assert.match(sql, /perform private\.sos_dispatch_one_mission\(v_mission_id\)/);
+});
