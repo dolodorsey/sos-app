@@ -16,7 +16,7 @@ test('Atlanta launch offers exactly tow, gas, jump, flat tire and lockout', () =
 });
 
 test('launch prices stay at the approved pay-per-service rates', () => {
-  assert.deepEqual(Object.fromEntries(LAUNCH_SERVICES.map(s => [s.id, s.price])), { tow: 75, fuel: 55, jump: 45, flat: 55, lockout: 50 });
+  assert.deepEqual(Object.fromEntries(LAUNCH_SERVICES.map(s => [s.id, s.price])), { tow: 75, fuel: 55, jump: 45, flat: 65, lockout: 75 });
   assert.equal(launchServiceId('Flat Tire'), 'flat');
   assert.equal(launchServiceId('Fuel Delivery'), 'fuel');
 });
