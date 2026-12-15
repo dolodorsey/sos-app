@@ -76,7 +76,7 @@ export default function MarketplaceOpsPage(){
    </section>
 
    <section className={m.card}>
-    <span className={m.kicker}>CUSTOMER REQUESTS · CLOSEST HEROES GET THE OFFER FIRST · UPDATES EVERY 15 SECONDS</span>
+    <span className={m.kicker}>CUSTOMER REQUESTS · ONE OFFER AT A TIME, CLOSEST SUPERHERO FIRST, 2 MINUTES TO ANSWER · UPDATES EVERY 15 SECONDS</span>
     {missions.length===0&&<p className={m.empty}>No customer requests yet.</p>}
     <div className={m.list}>{missions.map(x=><article key={x.id} className={m.item}>
      <div className={m.itemHead}><div><b>{x.service}{x.is_test?' · TEST':''}</b><small>{x.address||'—'}</small></div><span className={`${m.pill} ${['requested','matching'].includes(x.status)?m.pillHot:''}`}>{pretty(x.status)}</span></div>
