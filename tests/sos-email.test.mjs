@@ -40,3 +40,24 @@ test('migration is default-off, no marketing enqueue, no anon table/RPC access',
  for(const key of ['mission_requested','application_received','payment_captured','refund_update','civilian_welcome'])assert.ok(sql.includes("'"+key+"'")&&templates[key]);
  assert.match(sql,/skip locked/i);assert.match(sql,/hashtextextended/);
 });
+
+test('signed webhook validates exact raw payload, freshness and routing',async()=>{
+ const {createHmac}=await import('node:crypto');
+ const {verifyProviderSignature,isSOSProviderEvent,EMAIL_FLOW_TAG}=await import('../supabase/functions/_shared/sos-email.mjs');
+ const bytes=Buffer.from('synthetic-test-key-not-a-credential-123');
+ const secret='whsec_'+bytes.toString('base64'),id='msg_test_001',ts='1797410000';
+ const event={type:'email.delivered',data:{email_id:'abc123456',from:'SOS <info@sosatl.com>',tags:{brand:'sos',flow:EMAIL_FLOW_TAG}}};
+ const raw=JSON.stringify(event),signature='v1,'+createHmac('sha256',bytes).update(id+'.'+ts+'.'+raw).digest('base64');
+ assert.equal(await verifyProviderSignature(secret,id,ts,signature,raw,Number(ts)),true);
+ assert.equal(await verifyProviderSignature(secret,id,ts,signature,raw+' ',Number(ts)),false);
+ assert.equal(await verifyProviderSignature(secret,id,ts,signature,raw,Number(ts)+301),false);
+ assert.equal(isSOSProviderEvent(event),true);
+ assert.equal(isSOSProviderEvent({...event,data:{...event.data,from:'Other <a@other.example>'}}),false);
+ assert.equal(isSOSProviderEvent({...event,data:{...event.data,tags:{brand:'sos'}}}),false);
+});
+test('webhook body is byte-bounded before JSON parsing',async()=>{
+ const {boundedRawBody}=await import('../supabase/functions/_shared/sos-email.mjs');
+ assert.equal(await boundedRawBody(new Request('https://example.invalid',{method:'POST',body:'abc'}),3),'abc');
+ await assert.rejects(()=>boundedRawBody(new Request('https://example.invalid',{method:'POST',body:'abcd'}),3),/body_limit/);
+ await assert.rejects(()=>boundedRawBody(new Request('https://example.invalid',{method:'POST',body:'😀😀'}),7),/body_limit/);
+});

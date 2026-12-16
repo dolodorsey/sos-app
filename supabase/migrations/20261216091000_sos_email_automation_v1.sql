@@ -148,8 +148,8 @@ declare dest text;
 begin
   if p_event_type not in ('email.sent','email.delivered','email.delivery_delayed','email.bounced','email.complained','email.failed','email.suppressed') or length(p_event_id)>200 then return false; end if;
   select o.email into dest from public.sos_email_outbox_v1 o where o.provider_email_id=p_provider_id for update;
-  -- Ignore unrelated brands/events; provider ID receipt must already exist.
-  if not found then return true; end if;
+  -- Only authenticated, flow-tagged S.O.S. events reach this RPC. Retry an early receipt until its provider ID exists.
+  if not found then return false; end if;
   insert into public.sos_email_delivery_event_v1(event_id,provider_email_id,type) values(p_event_id,p_provider_id,p_event_type) on conflict(event_id) do nothing;
   if not found then return true; end if;
   if p_event_type in ('email.bounced','email.complained','email.suppressed') then

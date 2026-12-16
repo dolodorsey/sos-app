@@ -79,3 +79,31 @@ export function constantTimeEqual(a,b){
   for(let i=0;i<Math.max(x.length,y.length);i++)d|=(x[i]??0)^(y[i]??0);
   return d===0;
 }
+
+// Provider tags are internal routing rules, not personal data. Only this flow is handled here.
+export const EMAIL_FLOW_TAG = 'sos_app_email_v1';
+export function isSOSProviderEvent(event) {
+  const data=event?.data;
+  if (!data || typeof data.from !== 'string' || data.tags?.flow!==EMAIL_FLOW_TAG || data.tags?.brand!=='sos') return false;
+  const match=data.from.trim().match(/<([^<>]+)>$/);
+  return (match?match[1]:data.from.trim()).toLowerCase()==='info@sosatl.com';
+}
+export async function boundedRawBody(req,limit=65536) {
+  const reader=req.body?.getReader(); if(!reader) throw new Error('missing_body');
+  let size=0; const chunks=[];
+  try{
+    while(true){const item=await reader.read();if(item.done)break;size+=item.value.length;
+      if(size>limit){await reader.cancel();throw new Error('body_limit');}chunks.push(item.value);}
+  }finally{reader.releaseLock();}
+  const body=new Uint8Array(size);let offset=0;for(const chunk of chunks){body.set(chunk,offset);offset+=chunk.length;}
+  return new TextDecoder('utf-8',{fatal:true}).decode(body);
+}
+export async function verifyProviderSignature(secret,id,timestamp,sig,raw,nowSeconds=Date.now()/1000) {
+  if(typeof secret!=='string'||!secret.startsWith('whsec_')||!id||id.length>200||!/^\d{1,12}$/.test(timestamp)||Math.abs(nowSeconds-Number(timestamp))>300||typeof sig!=='string'||sig.length>4096)return false;
+  try{
+    const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(secret.slice(6)),c=>c.charCodeAt(0)),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+    const signed=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(id+'.'+timestamp+'.'+raw));
+    const expected=btoa(String.fromCharCode(...new Uint8Array(signed)));
+    return sig.split(' ').some(s=>s.startsWith('v1,')&&constantTimeEqual(s.slice(3),expected));
+  }catch{return false;}
+}
