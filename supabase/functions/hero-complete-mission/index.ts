@@ -21,9 +21,17 @@ Deno.serve(async(req)=>{
 
   const{data:sosUser}=await admin.from('sos_users').select('id,role,status').eq('auth_id',authData.user.id).single()
   if(!sosUser||sosUser.role!=='hero'||sosUser.status!=='active')return json(req,{error:'Active Hero account required'},403)
-  const{data:hero}=await admin.from('sos_heroes').select('id,stripe_connect_id,stripe_connect_api_version,stripe_transfer_status').eq('user_id',sosUser.id).single()
+  const{data:hero}=await admin.from('sos_heroes').select('id,stripe_connect_id,stripe_connect_api_version,stripe_transfer_status,standby_activated_at').eq('user_id',sosUser.id).single()
   if(!hero)return json(req,{error:'Hero profile not found'},404)
-  if(!hero.stripe_connect_id||hero.stripe_connect_api_version!=='v2'||hero.stripe_transfer_status!=='active')return json(req,{error:'Hero payout account must be transfer-ready before a paid mission can be completed'},409)
+  // Payout readiness never blocks completion: the customer's money is already captured
+  // on the platform. A Hero without Stripe transfers gets payment_status 'transfer_pending',
+  // which auto-retries once they connect Stripe, or ops settles by mailed check / manually.
+  const transferReady=Boolean(hero.stripe_connect_id&&hero.stripe_connect_api_version==='v2'&&hero.stripe_transfer_status==='active')
+  if(!transferReady){
+    const{data:payoutProfile}=await admin.from('sos_hero_payout_profiles').select('payout_preference,tax_form_status').eq('hero_id',hero.id).maybeSingle()
+    const mailedCheck=payoutProfile?.payout_preference==='mailed_check'&&payoutProfile?.tax_form_status==='received'
+    if(!mailedCheck&&!hero.standby_activated_at)return json(req,{error:'Hero payout setup is required before a paid mission can be completed'},409)
+  }
 
   const input=await req.json().catch(()=>({})) as Record<string,unknown>
   const missionId=String(input.mission_id||''),notes=String(input.notes||'').trim().slice(0,2000),lat=Number(input.lat),lng=Number(input.lng)
@@ -71,6 +79,7 @@ Deno.serve(async(req)=>{
 
   let release:{released:boolean,transfer_id?:string,warning?:string}={released:false}
   try{
+    if(!transferReady)throw new Error('Hero is not transfer-ready; payout waits for Stripe setup or ops settlement')
     if(!chargeId&&!fromPlatform)throw new Error('Captured charge ID unavailable')
     const transfer=await stripe.transfers.create({amount:Math.round(Number(payment.hero_payout)*100),currency:payment.currency||'usd',destination:hero.stripe_connect_id,...(fromPlatform?{}:{source_transaction:chargeId}),transfer_group:`sos_mission_${missionId}`,metadata:{mission_id:missionId,hero_id:hero.id}},{idempotencyKey:`sos-release-${missionId}`})
     await admin.from('sos_payments').update({payment_status:'released',escrow_status:'released_to_hero',stripe_transfer_id:transfer.id,released_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',payment.id)
