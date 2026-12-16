@@ -4,11 +4,11 @@ import styles from './GetSOS.module.css';
 const API='https://cxdqkjvtpilvouwtbgdy.supabase.co/functions/v1/sos-email-intake';
 const PUBLIC_KEY='sb_publishable_x_QDbPwZuhbqB1bd58MLvg_ADSiFODN';
 const OPTIONS=[
- {id:'download',title:'Get the S.O.S. app',copy:'Send the smart app download link to your email.',path:'/download/'},
- {id:'civilian',title:'Register as a Civilian',copy:'Get the registration link before you need roadside assistance.',path:'/app/'},
- {id:'superhero',title:'Become a Superhero',copy:'Receive the secure roadside provider application link.',path:'/hero/apply/'},
- {id:'team',title:'Join our team',copy:'Receive the team inquiry link. This is not a job offer.',path:'/connect/'},
- {id:'partner',title:'Become a partner',copy:'Connect with S.O.S. about a business or community partnership.',path:'/connect/'}
+ {id:'download',title:'Get the S.O.S. app',copy:'Get the download link for your phone.',path:'/download/'},
+ {id:'civilian',title:'Register as a Civillian',copy:'Create your account before you need roadside assistance.',path:'/app/'},
+ {id:'superhero',title:'Join the Superheros',copy:'Start your secure provider application.',path:'/hero/apply/'},
+ {id:'team',title:'Join our team',copy:'Get the team inquiry link. This is not a job offer.',path:'/connect/'},
+ {id:'partner',title:'Become a partner',copy:'Explore a business or community partnership.',path:'/connect/'}
 ];
 const safeTag=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,64}$/.test(x)?x.toLowerCase():'';
 export default function GetSOSForm(){
@@ -26,7 +26,7 @@ export default function GetSOSForm(){
    const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);
    try{
      const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',apikey:PUBLIC_KEY},body:JSON.stringify({email:email.trim(),intent,requested,marketing_opt_in:optin,honey,...tracking}),signal:ctl.signal});
-     if(r.status===202){setPhase('recorded');setEmail('');setMessage('Request received. We will process it if eligible. You can continue directly below.');return;}
+     if(r.status===202){setPhase('recorded');setEmail('');setMessage('Request received. You can also continue below.');return;}
      setPhase('error');setMessage(r.status===429?'Too many recent requests. Please try later, or continue directly below.':'Email delivery is temporarily unavailable. Continue directly below.');
    }catch{setPhase('error');setMessage('Could not reach S.O.S. right now. Continue directly below.');}
    finally{clearTimeout(timer);}
@@ -39,7 +39,7 @@ export default function GetSOSForm(){
        <div><div className={styles.brand}>SUPERHEROS ON STANDBY</div><p className={styles.location}>Atlanta · Roadside assistance</p></div>
      </header>
      <h1 className={styles.heading}>Get your S.O.S. link.</h1>
-     <p className={styles.subtitle}>Choose what you need. We can email you the link, or you can continue directly.</p>
+     <p className={styles.subtitle}>Choose what you need. Get your link by email, or continue now.</p>
      <fieldset className={styles.options} aria-label="Choose your next step" disabled={phase==='busy'}>
        <legend>Choose your next step</legend>
        {OPTIONS.map(o=><label className={styles.option} data-selected={intent===o.id} key={o.id}><input type="radio" name="intent" value={o.id} checked={intent===o.id} onChange={()=>select(o.id)}/><span><strong>{o.title}</strong><small>{o.copy}</small></span></label>)}
@@ -48,7 +48,7 @@ export default function GetSOSForm(){
        <label htmlFor="sos-email">Email address</label>
        <input id="sos-email" className={styles.email} type="email" name="email" autoComplete="email" inputMode="email" maxLength={254} required value={email} disabled={phase==='busy'||phase==='recorded'} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/>
        <div className={styles.trap} aria-hidden="true"><label htmlFor="sos-website">Website</label><input id="sos-website" tabIndex={-1} autoComplete="off" value={honey} onChange={e=>setHoney(e.target.value)}/></div>
-       <label className={styles.check}><input type="checkbox" checked={requested} disabled={phase==='busy'||phase==='recorded'} onChange={e=>setRequested(e.target.checked)} required/><span>This is my email address. Send me the S.O.S. link I selected.</span></label>
+       <label className={styles.check}><input type="checkbox" checked={requested} disabled={phase==='busy'||phase==='recorded'} onChange={e=>setRequested(e.target.checked)} required/><span>This is my email address. Email me the link I selected.</span></label>
        <label className={styles.check}><input type="checkbox" checked={optin} disabled={phase==='busy'||phase==='recorded'} onChange={e=>setOptin(e.target.checked)}/><span>Optional: I'd like S.O.S. news and offers. I can unsubscribe anytime.</span></label>
        <button className={styles.send} disabled={phase==='busy'||phase==='recorded'||!requested} type="submit">{phase==='busy'?'Requesting link…':phase==='recorded'?'Request received':'Email me the link'}</button>
        <p className={styles.message} aria-live="polite" role={phase==='error'?'alert':'status'}>{message}</p>
