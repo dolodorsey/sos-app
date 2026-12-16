@@ -123,3 +123,16 @@ test('download page and app both show the install pop-up, and its QR goes to the
   assert.doesNotMatch(prompt, /forceCoach\(\) && isApple\) timer = window\.setTimeout\(\(\) => \{ setCoach/);
   assert.match(prompt, /app-install-qr\?url='\+encodeURIComponent\(location\.origin\+'\/download\/'\)/);
 });
+
+test('install pop-up never covers Hero uploads', async () => {
+  const { readFileSync } = await import('node:fs')
+  const prompt = readFileSync(new URL('../src/components/SOSInstallAppPrompt.jsx', import.meta.url), 'utf8')
+  const apply = readFileSync(new URL('../src/app/hero/apply/page.jsx', import.meta.url), 'utf8')
+  const css = readFileSync(new URL('../src/components/sos-ui-v3.css', import.meta.url), 'utf8')
+  const assert = (await import('node:assert/strict')).default
+  assert.match(prompt, /contains\('sos-hero-setup-open'\)/, 'auto pop-up skips the Hero setup and upload screens')
+  assert.match(prompt, /audienceFor\(path\) === 'provider' && signedIn\(\)\) return;/, 'no auto pop-up for signed-in providers')
+  assert.match(prompt, /MutationObserver/, 'an open pop-up closes when a work sheet opens')
+  assert.match(apply, /root\.classList\.add\('sos-hero-setup-open'\)/, 'upload-and-sign step marks the page busy')
+  assert.match(css, /html\.sos-hero-setup-open \[aria-label="Get S\.O\.S\. provider app"\]/, 'floating button steps aside on every page')
+})
