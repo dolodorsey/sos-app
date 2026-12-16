@@ -35,7 +35,7 @@ begin
   update public.sos_email_runtime_v1 set send_enabled=false,intake_enabled=false;
 end $$;
 do $$
-declare a uuid:=gen_random_uuid();u uuid:=gen_random_uuid();h_auth uuid:=gen_random_uuid();h_user uuid:=gen_random_uuid();h uuid:=gen_random_uuid();app uuid:=gen_random_uuid();mission uuid:=gen_random_uuid();pay uuid:=gen_random_uuid();member uuid:=gen_random_uuid();support uuid:=gen_random_uuid(); got text;
+declare a uuid:=gen_random_uuid();u uuid:=gen_random_uuid();h_auth uuid:=gen_random_uuid();h_user uuid:=gen_random_uuid();h uuid:=gen_random_uuid();app uuid:=gen_random_uuid();mission uuid:=gen_random_uuid();pay uuid:=gen_random_uuid();pay_delayed uuid:=gen_random_uuid();member uuid:=gen_random_uuid();support uuid:=gen_random_uuid(); got text;
 begin
  update public.sos_email_runtime_v1 set app_events_enabled=true;
  insert into auth.users values(a,'civilian@example.invalid',null),(h_auth,'hero@example.invalid',now());
@@ -52,6 +52,20 @@ begin
  update public.sos_payments set payment_status='captured',captured_at=now() where id=pay;
  update public.sos_payments set payment_status='refunded',refunded_at=now(),refund_amount=25 where id=pay;
  update public.sos_payments set escrow_status='released_to_hero',released_at=now() where id=pay;
+ -- A provider may set status and its confirmation timestamp in separate updates.
+ insert into public.sos_payments values(pay_delayed,u,h,null,'authorized',null,null,'authorized_hold',null);
+ update public.sos_payments set payment_status='refunded',refund_amount=25 where id=pay_delayed;
+ if exists(select 1 from public.sos_email_outbox_v1 where entity_ref=pay_delayed and template_key='refund_update') then raise exception 'Refund sent before confirmation timestamp';end if;
+ update public.sos_payments set refunded_at=now() where id=pay_delayed;
+ if (select count(*) from public.sos_email_outbox_v1 where entity_ref=pay_delayed and template_key='refund_update')<>1 then raise exception 'Delayed refund confirmation missed';end if;
+ update public.sos_payments set refunded_at=now()+interval '1 second' where id=pay_delayed;
+ if (select count(*) from public.sos_email_outbox_v1 where entity_ref=pay_delayed and template_key='refund_update')<>1 then raise exception 'Refund timestamp correction duplicated email';end if;
+ update public.sos_payments set escrow_status='released_to_hero' where id=pay_delayed;
+ if exists(select 1 from public.sos_email_outbox_v1 where entity_ref=pay_delayed and template_key='payout_update') then raise exception 'Payout sent before confirmation timestamp';end if;
+ update public.sos_payments set released_at=now() where id=pay_delayed;
+ if (select count(*) from public.sos_email_outbox_v1 where entity_ref=pay_delayed and template_key='payout_update')<>1 then raise exception 'Delayed payout confirmation missed';end if;
+ update public.sos_payments set released_at=now()+interval '1 second' where id=pay_delayed;
+ if (select count(*) from public.sos_email_outbox_v1 where entity_ref=pay_delayed and template_key='payout_update')<>1 then raise exception 'Payout timestamp correction duplicated email';end if;
  insert into public.sos_subscriptions values(member,u,'active','shield');
  insert into public.sos_support_tickets values(support,u,null);
  update public.sos_support_tickets set resolved_at=now() where id=support;
