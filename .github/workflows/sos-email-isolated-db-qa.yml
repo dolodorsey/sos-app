@@ -1,0 +1,36 @@
+name: SOS Email Isolated DB QA
+on:
+  pull_request:
+    paths:
+      - 'supabase/migrations/20261216091000_sos_email_automation_v1.sql'
+      - 'supabase/functions/sos-email-*/**'
+      - 'supabase/functions/_shared/sos-email.mjs'
+      - 'ops/sos-email/qa/**'
+      - '.github/workflows/sos-email-isolated-db-qa.yml'
+permissions:
+  contents: read
+jobs:
+  disposable-database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local_fixture_only
+          POSTGRES_DB: sos_email_fixture
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sos_email_fixture"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Execute fixture and migration on disposable postgres service
+        env:
+          SERVICE_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec -i "$SERVICE_CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres -d sos_email_fixture < ops/sos-email/qa/schema-fixture.sql
+          docker exec -i "$SERVICE_CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres -d sos_email_fixture < supabase/migrations/20261216091000_sos_email_automation_v1.sql
+          docker exec -i "$SERVICE_CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres -d sos_email_fixture < ops/sos-email/qa/acceptance.sql
