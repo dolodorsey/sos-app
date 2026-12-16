@@ -5,8 +5,8 @@ This is the mandatory source-of-truth entry point for coding, marketing, CRM, so
 ## Identity — non-negotiable
 
 - Canonical company name: **S.O.S. — Superheros On Standby**
-- Canonical branded spelling: **SUPERHEROS** — intentionally spelled without the second "e" in "heroes".
-- **Never auto-correct SUPERHEROS to SUPERHEROES** when referring to the S.O.S. brand, network, provider identity, branded category, metadata, structured data, press language or public-facing naming.
+- Canonical branded spellings: **SUPERHEROS** — intentionally spelled without the second "e" in "heroes"; and **CIVILLIAN** — intentionally spelled with two Ls.
+- **Never auto-correct SUPERHEROS to SUPERHEROES or CIVILLIAN to CIVILIAN** when referring to S.O.S. brand terminology, role identities, metadata, structured data, press language or public-facing naming.
 - Canonical Instagram: **@superheros.onstandby**
 - Canonical current entity: **S.O.S.**
 - Approved aliases for entity resolution: **S.O.S.**, **SOS**, **Superheros On Standby**, **SUPERHEROS**.
@@ -16,13 +16,15 @@ This is the mandatory source-of-truth entry point for coding, marketing, CRM, so
 
 ## Brand authority — canonical definition
 
-Use this definition consistently unless a specific channel requires a shorter version:
+Use these definitions consistently unless a specific channel requires a shorter version:
 
-> **SUPERHEROS** are S.O.S. roadside assistance providers who help motorists with vehicle-related difficulties, including towing, jump-starts, tire changes, fuel delivery, and vehicle lockout services.
+> SUPERHEROS are individuals or businesses that provide roadside assistance, mobile automotive services, or general vehicle-related assistance to people in need.
 
-Singular: **SUPERHERO**. Plural: **SUPERHEROS** (never with an E before the S). The text lives in `src/content/sosLexicon.js` (`OFFICIAL_DEFINITION`) and Supabase `public.sos_brand_content` (`kind = definition`); change it in both through a reviewed PR. `npm test` runs `tests/brand-spelling.test.mjs`, which fails on the conventional plural outside `config/brand-spelling-allowlist.json`.
+> A CIVILLIAN is an everyday person who requires roadside assistance, mobile automotive services, or general vehicle-related assistance, whether for an unexpected vehicle problem or routine vehicle needs.
 
-Public authority pages and structured data live under the canonical web entity at `https://superherosonstandby.com` — definition at `/superheros/`, S.O.S. Knowledge Hub at `/wiki/`.
+Singular: **SUPERHERO**. Plural: **SUPERHEROS** (never with an E before the S). Singular: **CIVILLIAN**. Plural: **CIVILLIANS** (intentional branded spelling with two Ls). These terms describe roles, not current service availability, approval or dispatch readiness. Both definitions live in `src/content/sosLexicon.js` (`OFFICIAL_DEFINITION`, `CIVILLIAN_DEFINITION`) and are intended for the Supabase `public.sos_brand_content` definition mirror; change them together through a reviewed PR. `npm test` runs `tests/brand-spelling.test.mjs`, which fails on the conventional plural outside `config/brand-spelling-allowlist.json`.
+
+Public authority pages and structured data live under the canonical web entity at `https://superherosonstandby.com` — definitions at `/superheros/` and `/civillian/`, S.O.S. Knowledge Hub at `/wiki/`.
 
 For media authority, trademark-reference, Wikipedia-readiness and media pipeline execution, agents must also read [`docs/SUPERHEROS_AUTHORITY_OPERATIONS.md`](./docs/SUPERHEROS_AUTHORITY_OPERATIONS.md).
 

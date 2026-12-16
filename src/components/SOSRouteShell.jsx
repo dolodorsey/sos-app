@@ -10,6 +10,7 @@ const APP_FRAME_ROUTES = new Set(['/', '/app']);
 const normalizePath = (value) => (value || '/').replace(/\/index\.html$/, '/').replace(/\/+$/, '') || '/';
 const AUTHORITY_ROUTES = new Set([
   '/superheros',
+  '/civillian',
   '/why-superheros',
   '/about-superheros-on-standby',
   '/superheros-network',
