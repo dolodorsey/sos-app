@@ -25,8 +25,18 @@ Deno.serve(async(req)=>{
   if(!mission||!citizen||citizen.status!=='active'||mission.citizen_id!==citizen.id)return json(req,{error:'Mission not found'},404)
   if(!mission.hero_id||mission.pricing_status!=='confirmed'||!mission.final_price)return json(req,{error:'Assignment and confirmed final price are required'},409)
   if(!['assigned','en_route','on_site','working'].includes(mission.status))return json(req,{error:'Mission is not eligible for payment authorization'},409)
-  const{data:hero}=await admin.from('sos_heroes').select('stripe_connect_id,stripe_connect_api_version,stripe_transfer_status').eq('id',mission.hero_id).single()
-  if(!hero?.stripe_connect_id||hero.stripe_connect_api_version!=='v2'||hero.stripe_transfer_status!=='active')return json(req,{error:'Hero payout account is not transfer-ready'},409)
+  // Payout readiness never blocks the customer's escrow: the charge is held on the
+  // platform (manual capture + transfer_group) and paid out later by Stripe transfer,
+  // mailed check (ops queue), or manual ops settlement for standby Heroes.
+  const{data:hero}=await admin.from('sos_heroes').select('stripe_connect_id,stripe_connect_api_version,stripe_transfer_status,standby_activated_at').eq('id',mission.hero_id).single()
+  const transferReady=Boolean(hero?.stripe_connect_id&&hero?.stripe_connect_api_version==='v2'&&hero?.stripe_transfer_status==='active')
+  let payoutPath=transferReady?'stripe_transfer':''
+  if(hero&&!payoutPath){
+    const{data:payoutProfile}=await admin.from('sos_hero_payout_profiles').select('payout_preference,tax_form_status').eq('hero_id',mission.hero_id).maybeSingle()
+    if(payoutProfile?.payout_preference==='mailed_check'&&payoutProfile?.tax_form_status==='received')payoutPath='mailed_check'
+    else if(hero.standby_activated_at)payoutPath='ops_manual'
+  }
+  if(!hero||!payoutPath)return json(req,{error:'Hero payout account is not ready'},409)
 
   const serviceAmount=Math.round(Number(mission.final_price)*100)/100
   const taxAmount=Math.max(0,Math.round(Number(mission.tax_amount||0)*100)/100)
