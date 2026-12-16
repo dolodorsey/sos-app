@@ -262,8 +262,8 @@ begin
  addr:=private.sos_email_verified_address_v1(new.citizen_id);
  if new.captured_at is not null and (tg_op='INSERT' or old.captured_at is distinct from new.captured_at) then perform private.sos_email_enqueue_v1('payment:'||new.id||':captured','payment_captured',addr,'payment',new.id); end if;
  if new.payment_status='failed' and (tg_op='INSERT' or old.payment_status is distinct from new.payment_status) then perform private.sos_email_enqueue_v1('payment:'||new.id||':failed','payment_failed',addr,'payment',new.id); end if;
- if new.payment_status in ('partially_refunded','refunded') and new.refunded_at is not null and (tg_op='INSERT' or old.payment_status is distinct from new.payment_status or old.refund_amount is distinct from new.refund_amount) then perform private.sos_email_enqueue_v1('payment:'||new.id||':refund:'||new.payment_status||':'||coalesce(new.refund_amount::text,'0'),'refund_update',addr,'payment',new.id); end if;
- if new.escrow_status='released_to_hero' and new.released_at is not null and (tg_op='INSERT' or old.escrow_status is distinct from new.escrow_status) then
+ if new.payment_status in ('partially_refunded','refunded') and new.refunded_at is not null and (tg_op='INSERT' or old.payment_status is distinct from new.payment_status or old.refund_amount is distinct from new.refund_amount or old.refunded_at is null) then perform private.sos_email_enqueue_v1('payment:'||new.id||':refund:'||new.payment_status||':'||coalesce(new.refund_amount::text,'0'),'refund_update',addr,'payment',new.id); end if;
+ if new.escrow_status='released_to_hero' and new.released_at is not null and (tg_op='INSERT' or old.escrow_status is distinct from new.escrow_status or old.released_at is null) then
    select private.sos_email_verified_address_v1(h.user_id) into hero_addr from public.sos_heroes h where h.id=new.hero_id and not coalesce(h.is_demo,false);
    perform private.sos_email_enqueue_v1('payment:'||new.id||':payout','payout_update',hero_addr,'payment',new.id);
  end if;
@@ -271,7 +271,7 @@ begin
 exception when others then raise warning 'S.O.S. payment email queue error SQLSTATE %',SQLSTATE; return new;
 end $$;
 revoke all on function private.sos_email_payment_v1() from public,anon,authenticated;
-create trigger sos_email_payment_v1 after insert or update of payment_status,escrow_status,captured_at,refunded_at,refund_amount on public.sos_payments for each row execute function private.sos_email_payment_v1();
+create trigger sos_email_payment_v1 after insert or update of payment_status,escrow_status,captured_at,refunded_at,refund_amount,released_at on public.sos_payments for each row execute function private.sos_email_payment_v1();
 
 create or replace function private.sos_email_other_v1()
 returns trigger language plpgsql security definer set search_path='' as $$
