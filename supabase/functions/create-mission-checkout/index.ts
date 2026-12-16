@@ -20,16 +20,25 @@ Deno.serve(async(req)=>{
   const{mission_id,success_url,cancel_url}=await req.json().catch(()=>({}))
   if(typeof mission_id!=='string'||!mission_id)return json(req,{error:'mission_id is required'},400)
   const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}})
-  const{data:mission}=await admin.from('sos_missions').select('id,citizen_id,hero_id,status,final_price,tax_amount,tip_amount,pricing_status,requested_service_name').eq('id',mission_id).single()
+  const{data:mission}=await admin.from('sos_missions').select('id,citizen_id,hero_id,status,final_price,tax_amount,tax_rate_percent,tip_amount,pricing_status,requested_service_name').eq('id',mission_id).single()
   const{data:citizen}=await admin.from('sos_users').select('id,email,status').eq('auth_id',user.id).single()
   if(!mission||!citizen||citizen.status!=='active'||mission.citizen_id!==citizen.id)return json(req,{error:'Mission not found'},404)
   if(!mission.hero_id||mission.pricing_status!=='confirmed'||!mission.final_price)return json(req,{error:'Assignment and confirmed final price are required'},409)
   if(!['assigned','en_route','on_site','working'].includes(mission.status))return json(req,{error:'Mission is not eligible for payment authorization'},409)
-  const{data:hero}=await admin.from('sos_heroes').select('stripe_connect_id,stripe_connect_api_version,stripe_transfer_status').eq('id',mission.hero_id).single()
-  if(!hero?.stripe_connect_id||hero.stripe_connect_api_version!=='v2'||hero.stripe_transfer_status!=='active')return json(req,{error:'Hero payout account is not transfer-ready'},409)
+  // Payout readiness never blocks the customer's escrow: the charge is held on the
+  // platform (manual capture + transfer_group) and paid out later by Stripe transfer,
+  // mailed check (ops queue), or manual ops settlement for standby Heroes.
+  const{data:hero}=await admin.from('sos_heroes').select('stripe_connect_id,stripe_connect_api_version,stripe_transfer_status,standby_activated_at').eq('id',mission.hero_id).single()
+  const transferReady=Boolean(hero?.stripe_connect_id&&hero?.stripe_connect_api_version==='v2'&&hero?.stripe_transfer_status==='active')
+  let payoutPath=transferReady?'stripe_transfer':''
+  if(hero&&!payoutPath){
+    const{data:payoutProfile}=await admin.from('sos_hero_payout_profiles').select('payout_preference,tax_form_status').eq('hero_id',mission.hero_id).maybeSingle()
+    if(payoutProfile?.payout_preference==='mailed_check'&&payoutProfile?.tax_form_status==='received')payoutPath='mailed_check'
+    else if(hero.standby_activated_at)payoutPath='ops_manual'
+  }
+  if(!hero||!payoutPath)return json(req,{error:'Hero payout account is not ready'},409)
 
   const serviceAmount=Math.round(Number(mission.final_price)*100)/100
-  const taxAmount=Math.max(0,Math.round(Number(mission.tax_amount||0)*100)/100)
   const tipAmount=Math.max(0,Math.round(Number(mission.tip_amount||0)*100)/100)
   if(!Number.isFinite(serviceAmount)||serviceAmount<0.5)return json(req,{error:'Mission total is invalid'},409)
   // Rewards: promo codes and referral credits. One credit per job; S.O.S. funds the discount and the Hero is paid in full.
@@ -38,7 +47,15 @@ Deno.serve(async(req)=>{
    if(creditError)console.warn('S.O.S. reward lookup failed; charging full price',creditError.message)
    else if(credit?.credit_id&&Number(credit.discount)>0){promoDiscount=Math.min(serviceAmount,Math.round(Number(credit.discount)*100)/100);promoCreditId=String(credit.credit_id);promoLabel=String(credit.label||'S.O.S. reward')}}
   const releaseCredit=async()=>{if(promoCreditId){try{await admin.rpc('sos_release_mission_credit',{p_mission_id:mission_id})}catch{}}}
-  const chargeCents=Math.round((serviceAmount-promoDiscount+taxAmount+tipAmount)*100)
+  // Tax applies to what the customer actually pays. A promo discount reduces the taxable amount.
+  const taxableAmount=Math.max(0,serviceAmount-promoDiscount)
+  const taxRate=Math.max(0,Number(mission.tax_rate_percent||0))
+  const storedTax=Math.max(0,Math.round(Number(mission.tax_amount||0)*100)/100)
+  const taxAmount=promoDiscount>0
+    ? (taxRate>0?Math.round(taxableAmount*taxRate)/100:(serviceAmount>0?Math.round(storedTax*(taxableAmount/serviceAmount)*100)/100:0))
+    : storedTax
+  if(promoDiscount>0&&taxAmount!==storedTax)await admin.from('sos_missions').update({tax_amount:taxAmount,updated_at:new Date().toISOString()}).eq('id',mission_id)
+  const chargeCents=Math.round((taxableAmount+taxAmount+tipAmount)*100)
   if(!Number.isSafeInteger(chargeCents)||chargeCents<0)return json(req,{error:'Mission total is invalid'},409)
   if(chargeCents<50&&!promoCreditId)return json(req,{error:'Mission total is invalid'},409)
 
