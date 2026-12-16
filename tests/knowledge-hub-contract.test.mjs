@@ -85,3 +85,9 @@ test('every hub page carries the brand-material disclosure', () => {
 test('GDOT HERO disambiguation is present', () => {
   assert.match(allText(), /not affiliated with GDOT/);
 });
+
+ test('Repository naming contract matches both official definitions', () => {
+  const contract = readFileSync(resolve(root, 'AGENTS.md'), 'utf8');
+  assert.ok(contract.includes(OFFICIAL));
+  assert.ok(contract.includes(CIVILLIAN));
+});

@@ -8,8 +8,8 @@ const URL = `${SITE}/civillian/`;
 export const metadata = {
   title: TITLE, description: DESCRIPTION,
   alternates: { canonical: '/civillian/' },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: URL, type: 'article', siteName: 'S.O.S. — Superheros On Standby' },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: URL, type: 'article', siteName: 'S.O.S. — Superheros On Standby', images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'S.O.S. — Superheros On Standby' }] },
+  twitter: { card: 'summary_large_image', images: ['/og-image.jpg'], title: TITLE, description: DESCRIPTION },
 };
 
 const DEFINED_TERM = {
@@ -26,7 +26,7 @@ export default function Page() {
         <dl className="sos-dict-forms"><div><dt>Singular</dt><dd>CIVILLIAN</dd></div><div><dt>Plural</dt><dd>CIVILLIANS</dd></div></dl>
         <h2 id="sos-dict-def" className="sos-visually-label">Definition</h2>
         <p className="sos-dict-def">{CIVILLIAN_DEFINITION}</p>
-        <a className="sos-authority-cta" href={CUSTOMER_CTA.href}>{CUSTOMER_CTA.label}</a>
+        <a className="sos-authority-cta" href={CUSTOMER_CTA.href} data-khg-event="booking_interest" data-khg-cta="civillian-definition-request">{CUSTOMER_CTA.label}</a>
       </section>
       <section className="sos-authority-grid">
         <div className="sos-authority-card wide"><h2>Meaning and origin</h2><p>{CIVILLIAN_TERM.origin}</p><p>A CIVILLIAN may be a driver, vehicle owner, passenger or person responsible for a vehicle. Assistance may be urgent or routine. The term describes the person seeking help, not their automotive knowledge or legal status.</p></div>

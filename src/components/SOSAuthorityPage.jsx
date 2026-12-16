@@ -86,7 +86,7 @@ export default function SOSAuthorityPage({ kicker, title, lede, children, pagePa
         <div><strong>Knowledge Hub</strong><a href="/superheros/">What SUPERHEROS means</a><a href="/civillian/">What CIVILLIAN means</a><a href="/wiki/">S.O.S. Knowledge Hub</a><a href="/wiki/roadside-terminology/">Roadside terminology</a></div>
         <div><strong>Company</strong><a href="/about-superheros-on-standby/">About S.O.S.</a><a href="/brand/">Brand guide</a><a href="/press/">Press</a><a href="/privacy/">Privacy</a></div>
       </div>
-      <p>© {new Date().getFullYear()} S.O.S. — Superheros On Standby, a brand of The Kollective Hospitality Group. SUPERHEROS is an intentionally spelled S.O.S. brand term.</p>
+      <p>© {new Date().getFullYear()} S.O.S. — Superheros On Standby, a brand of The Kollective Hospitality Group. CIVILLIAN and SUPERHEROS are intentionally spelled S.O.S. brand terms.</p>
     </footer>
   </main>;
 }
