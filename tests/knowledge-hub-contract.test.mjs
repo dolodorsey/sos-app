@@ -10,8 +10,10 @@ const sitemapSource = readFileSync(resolve(root, 'src/app/sitemap.js'), 'utf8');
 const { default: sitemap, WIKI_SLUGS } = await import('data:text/javascript,' + encodeURIComponent(sitemapSource));
 const superherosPage = readFileSync(resolve(root, 'src/app/superheros/page.jsx'), 'utf8');
 
-const OFFICIAL = 'SUPERHEROS are S.O.S. roadside assistance providers who help motorists with vehicle-related difficulties, including towing, jump-starts, tire changes, fuel delivery, and vehicle lockout services.';
+const OFFICIAL = 'SUPERHEROS are individuals or businesses that provide roadside assistance, mobile automotive services, or general vehicle-related assistance to people in need.';
 
+const CIVILLIAN = 'A CIVILLIAN is an everyday person who requires roadside assistance, mobile automotive services, or general vehicle-related assistance, whether for an unexpected vehicle problem or routine vehicle needs.';
+const civillianPage = readFileSync(resolve(root, 'src/app/civillian/page.jsx'), 'utf8');
 const allText = () => JSON.stringify({ a: lexicon.ARTICLES, t: lexicon.TERM, l: lexicon.LEXICON, g: lexicon.GLOSSARY, s: lexicon.CORE_SERVICES });
 
 test('official definition is exact and drives the DefinedTerm markup', () => {
@@ -21,11 +23,19 @@ test('official definition is exact and drives the DefinedTerm markup', () => {
   assert.match(superherosPage, /SUPERHEROS Meaning & Definition \| S\.O\.S\. Roadside Assistance/);
 });
 
+test('CIVILLIAN definition, markup, article and lexicon agree', () => {
+  assert.equal(lexicon.CIVILLIAN_DEFINITION, CIVILLIAN);
+  assert.match(civillianPage, /description: CIVILLIAN_DEFINITION/);
+  assert.match(civillianPage, /'@type': 'DefinedTerm'/);
+  assert.equal(lexicon.articleBySlug('civillian').lead, CIVILLIAN);
+  assert.equal(lexicon.LEXICON.find(t => t.id === 'civillian').description, CIVILLIAN);
+});
+
 test('sitemap lists every wiki article once and nothing else under /wiki', () => {
   assert.deepEqual([...WIKI_SLUGS].sort(), lexicon.ARTICLES.map((a) => a.slug).sort());
   const urls = sitemap().map((e) => e.url);
   assert.equal(urls.length, new Set(urls).size);
-  for (const path of ['/', '/superheros/', '/wiki/', '/hero/apply/', '/wiki/superheros/']) assert.ok(urls.includes(`https://superherosonstandby.com${path}`), path);
+  for (const path of ['/', '/superheros/', '/wiki/', '/hero/apply/', '/wiki/superheros/', '/civillian/', '/wiki/civillian/']) assert.ok(urls.includes(`https://superherosonstandby.com${path}`), path);
   assert.ok(!urls.some((u) => /\/(ops|auth|login)\//.test(u)));
 });
 
@@ -67,7 +77,7 @@ test('content makes no prohibited claims', () => {
 test('every hub page carries the brand-material disclosure', () => {
   assert.match(lexicon.DISCLOSURE, /not Wikipedia/);
   assert.match(lexicon.DISCLOSURE, /not affiliated with the Wikimedia Foundation/);
-  for (const f of ['src/app/wiki/page.jsx', 'src/app/wiki/[slug]/page.jsx', 'src/app/superheros/page.jsx']) {
+  for (const f of ['src/app/wiki/page.jsx', 'src/app/wiki/[slug]/page.jsx', 'src/app/superheros/page.jsx', 'src/app/civillian/page.jsx']) {
     assert.match(readFileSync(resolve(root, f), 'utf8'), /DISCLOSURE/, f);
   }
 });

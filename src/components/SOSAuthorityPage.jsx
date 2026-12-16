@@ -10,7 +10,7 @@ const ORG = {
   logo: `${SITE}/brand/sos-logo.webp`,
   sameAs: ['https://www.instagram.com/superheros.onstandby/'],
   areaServed: { '@type': 'City', name: 'Atlanta', containedInPlace: { '@type': 'State', name: 'Georgia' } },
-  description: 'Superheros On Standby (S.O.S.) is a roadside assistance platform in metro Atlanta. Its roadside assistance providers are called SUPERHEROS.',
+  description: 'Superheros On Standby (S.O.S.) is a roadside assistance platform in metro Atlanta. It uses CIVILLIANS for people seeking vehicle assistance and SUPERHEROS for roadside and mobile automotive service providers.',
 };
 
 const WEBSITE = {
@@ -62,6 +62,7 @@ export default function SOSAuthorityPage({ kicker, title, lede, children, pagePa
       </a>
       <div className="sos-authority-links">
         <a href="/superheros/">SUPERHEROS</a>
+        <a href="/civillian/">CIVILLIAN</a>
         <a href="/wiki/">Knowledge Hub</a>
         <a href="/why-superheros/">Why SUPERHEROS</a>
         <a href="/superheros-network/">Network</a>
@@ -82,7 +83,7 @@ export default function SOSAuthorityPage({ kicker, title, lede, children, pagePa
       <div className="sos-authority-footer-cols">
         <div><strong>Drivers</strong><a href={CUSTOMER_CTA.href} data-khg-event="booking_interest" data-khg-cta="authority-footer-request">Request roadside help</a><a href="/track/">Track a mission</a><a href="/legal/">S.O.S. is not 911</a></div>
         <div><strong>Providers</strong><a href={PROVIDER_CTA.href} data-khg-event="application" data-khg-cta="authority-footer-apply">Become a SUPERHERO</a><a href="/hero/">SUPERHERO portal</a><a href="/wiki/provider-network/">Provider network</a></div>
-        <div><strong>Knowledge Hub</strong><a href="/superheros/">What SUPERHEROS means</a><a href="/wiki/">S.O.S. Knowledge Hub</a><a href="/wiki/roadside-terminology/">Roadside terminology</a></div>
+        <div><strong>Knowledge Hub</strong><a href="/superheros/">What SUPERHEROS means</a><a href="/civillian/">What CIVILLIAN means</a><a href="/wiki/">S.O.S. Knowledge Hub</a><a href="/wiki/roadside-terminology/">Roadside terminology</a></div>
         <div><strong>Company</strong><a href="/about-superheros-on-standby/">About S.O.S.</a><a href="/brand/">Brand guide</a><a href="/press/">Press</a><a href="/privacy/">Privacy</a></div>
       </div>
       <p>© {new Date().getFullYear()} S.O.S. — Superheros On Standby, a brand of The Kollective Hospitality Group. SUPERHEROS is an intentionally spelled S.O.S. brand term.</p>

@@ -15,14 +15,30 @@
 
 export const SITE = 'https://superherosonstandby.com';
 export const PUBLISHED = '2026-11-11';
-export const UPDATED = '2026-11-11';
+export const UPDATED = '2026-12-16';
+export const CIVILLIAN_PUBLISHED = '2026-12-16';
 export const PUBLISHER = 'S.O.S. — Superheros On Standby';
 
 export const CUSTOMER_CTA = { href: '/app/', label: 'Request roadside help' };
 export const PROVIDER_CTA = { href: '/hero/apply/', label: 'Join the SUPERHEROS network' };
 
 export const OFFICIAL_DEFINITION =
-  'SUPERHEROS are S.O.S. roadside assistance providers who help motorists with vehicle-related difficulties, including towing, jump-starts, tire changes, fuel delivery, and vehicle lockout services.';
+  'SUPERHEROS are individuals or businesses that provide roadside assistance, mobile automotive services, or general vehicle-related assistance to people in need.';
+
+export const CIVILLIAN_DEFINITION =
+  'A CIVILLIAN is an everyday person who requires roadside assistance, mobile automotive services, or general vehicle-related assistance, whether for an unexpected vehicle problem or routine vehicle needs.';
+
+export const CIVILLIAN_TERM = {
+  name: 'CIVILLIAN', singular: 'CIVILLIAN', plural: 'CIVILLIANS',
+  partOfSpeech: 'noun; S.O.S. brand term',
+  origin: 'S.O.S. — Superheros On Standby intentionally uses CIVILLIAN to identify the person seeking assistance, in contrast to a SUPERHERO who provides it.',
+  usage: [
+    'The CIVILLIAN requested roadside assistance after discovering a flat tire.',
+    'A nearby SUPERHERO responded to a CIVILLIAN’s service request.',
+    'CIVILLIANS may need vehicle assistance for emergency or routine needs.',
+  ],
+  usageNotes: ['Use CIVILLIAN for one person and CIVILLIANS for more than one.', 'The spelling is intentional in S.O.S. terminology.', 'The term describes the person seeking assistance, not a claim of membership, legal status, or service eligibility.'],
+};
 
 export const DISCLOSURE =
   'This page is brand material published by S.O.S. — Superheros On Standby. It is not Wikipedia, is not affiliated with the Wikimedia Foundation, and is not an entry in an independent dictionary.';
@@ -43,7 +59,7 @@ export const TERM = {
   pronunciation: 'SOO-per-heer-ohz',
   ipa: '/ˈsuːpərˌhɪəroʊz/',
   origin:
-    'Coined by S.O.S. — Superheros On Standby as the name for its roadside assistance providers. The word builds on “superhero” and forms its plural with a plain S. The spelling is deliberate: it marks the word as an S.O.S. term for real people who help stranded drivers, separate from the general word for fictional characters.',
+    'S.O.S. — Superheros On Standby adopts SUPERHEROS as its intentional term for real-world roadside and mobile automotive service providers. It uses SUPERHERO in the singular and a plain S in the plural, distinguishing the branded usage from the general word for fictional characters.',
   usage: [
     'My battery died outside the stadium, so I requested a SUPERHERO through S.O.S.',
     'SUPERHEROS on the S.O.S. platform handle towing, jump-starts, tire changes, fuel delivery and lockouts.',
@@ -67,7 +83,8 @@ export const TAGLINES = [
 // Terms in the S.O.S. lexicon (Schema.org DefinedTermSet on /wiki).
 export const LEXICON = [
   { id: 'superheros', name: 'SUPERHEROS', url: '/superheros/', description: OFFICIAL_DEFINITION },
-  { id: 'superhero', name: 'SUPERHERO', url: '/wiki/roadside-terminology/#superhero', description: 'One S.O.S. roadside assistance provider. Singular of SUPERHEROS.' },
+  { id: 'civillian', name: 'CIVILLIAN', url: '/civillian/', description: CIVILLIAN_DEFINITION },
+  { id: 'superhero', name: 'SUPERHERO', url: '/wiki/roadside-terminology/#superhero', description: 'One roadside or mobile automotive service provider in S.O.S. terminology. Singular of SUPERHEROS.' },
   { id: 'sos', name: 'S.O.S.', url: '/wiki/roadside-terminology/#sos', description: 'Short name for Superheros On Standby, the roadside assistance platform that connects drivers with SUPERHEROS.' },
   { id: 'mission', name: 'Mission', url: '/wiki/roadside-terminology/#mission', description: 'A single customer request for roadside help, tracked from request to completion in the S.O.S. app.' },
   { id: 'standby', name: 'Standby', url: '/wiki/roadside-terminology/#standby', description: 'The status of a provider who has joined the S.O.S. network but is not yet cleared to accept customer missions.' },
@@ -94,7 +111,7 @@ export const ARTICLES = [
     category: 'Brand terms',
     metaTitle: 'SUPERHEROS — S.O.S. Knowledge Hub Entry',
     description: 'The S.O.S. Knowledge Hub entry for SUPERHEROS: meaning, brand origin, how the service model works, provider participation and frequently asked questions.',
-    summary: 'The S.O.S. brand term for its roadside assistance providers, and the spelling behind it.',
+    summary: 'The S.O.S. brand term for roadside and mobile automotive service providers, and the spelling behind it.',
     lead: OFFICIAL_DEFINITION,
     sections: [
       { id: 'definition', heading: 'Definition', body: [
@@ -107,7 +124,7 @@ export const ARTICLES = [
         'S.O.S. opened to the public in metro Atlanta on November 11, 2026.',
       ]},
       { id: 'meaning', heading: 'Meaning within the S.O.S. network', body: [
-        'Inside S.O.S., SUPERHEROS refers to the provider side of the platform: the people who receive mission offers, travel to the driver, and complete the service. Customers are the drivers who request help.',
+        'In the S.O.S. service model, SUPERHEROS are the providers of automotive assistance, while [CIVILLIANS](/civillian/) are the everyday people seeking help. In the wider terminology, providers may include mobile mechanics, tow operators, automotive locksmiths, battery technicians and tire service providers. The term itself does not establish that every service is currently offered through S.O.S.',
         'The term describes a role on the platform. It does not by itself mean a provider is cleared to work; joining the network, being verified and being dispatch-ready are separate stages described in [Provider network](/wiki/provider-network/).',
       ]},
       { id: 'service-model', heading: 'How the service model works', body: [
@@ -132,8 +149,43 @@ export const ARTICLES = [
       { q: 'How do I become a SUPERHERO?', a: 'Apply through the S.O.S. provider application. Verification must be completed before you can accept customer missions.' },
       { q: 'Is SUPERHEROS a registered trademark?', a: 'S.O.S. uses SUPERHEROS as a brand term. This page is not a statement of registered trademark rights.' },
     ],
-    related: ['how-sos-works', 'provider-network', 'roadside-terminology', 'safety-standards'],
+    related: ['civillian', 'how-sos-works', 'provider-network', 'roadside-terminology', 'safety-standards'],
     sources: [S.mw, S.gdot, S.brand, S.why],
+  },
+  {
+    slug: 'civillian',
+    title: 'CIVILLIAN',
+    category: 'Brand terms',
+    metaTitle: 'CIVILLIAN — S.O.S. Knowledge Hub Entry',
+    description: 'The S.O.S. definition of CIVILLIAN: a person seeking roadside, mobile automotive or general vehicle assistance.',
+    summary: 'An everyday person seeking vehicle assistance; the counterpart to a SUPERHERO.',
+    lead: CIVILLIAN_DEFINITION,
+    published: CIVILLIAN_PUBLISHED,
+    sections: [
+      { id: 'definition', heading: 'Definition', body: [
+        CIVILLIAN_DEFINITION,
+        'The plural is CIVILLIANS. See the [official dictionary-style definition](/civillian/).',
+      ] },
+      { id: 'meaning', heading: 'Meaning and usage', body: [
+        'The term covers drivers, vehicle owners, passengers, commercial drivers and people responsible for vehicles who need help. It does not imply helplessness or require a person to have an emergency.',
+        'In S.O.S. terminology, the CIVILLIAN seeks assistance and the [SUPERHERO](/superheros/) provides automotive assistance.',
+      ] },
+      { id: 'assistance', heading: 'Types of automotive assistance', body: [
+        'The definition includes roadside tasks such as towing, jump-starts, tire changes, fuel delivery and vehicle lockouts, as well as mobile automotive repairs, diagnostics and maintenance in the broader automotive context.',
+        'This broad definition does not mean that all these services are currently available through S.O.S. See [roadside assistance](/wiki/roadside-assistance/) for the platform’s launch service scope.',
+      ] },
+      { id: 'origin', heading: 'Brand origin', body: [
+        CIVILLIAN_TERM.origin,
+        'The spelling distinguishes S.O.S. role terminology from the general English word civilian. This is a brand-specific usage, not a claim of independent dictionary recognition.',
+      ] },
+    ],
+    faq: [
+      { q: 'Who is a CIVILLIAN?', a: CIVILLIAN_DEFINITION },
+      { q: 'Does a CIVILLIAN have to be stranded?', a: 'No. The broad definition includes emergency and routine vehicle needs.' },
+      { q: 'What is the difference between a CIVILLIAN and a SUPERHERO?', a: 'A CIVILLIAN seeks vehicle assistance; a SUPERHERO provides it.' },
+    ],
+    related: ['superheros', 'roadside-assistance', 'how-sos-works', 'roadside-terminology'],
+    sources: [{ label: 'S.O.S. official CIVILLIAN definition', url: `${SITE}/civillian/`, publisher: PUBLISHER, owned: true }],
   },
   {
     slug: 'roadside-assistance',
