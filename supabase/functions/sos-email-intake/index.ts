@@ -1,6 +1,6 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.119.2';
 import {parseRequest} from '../_shared/sos-email.mjs';
-const origins = new Set(['https://superherosonstandby.com','https://www.superherosonstandby.com','https://sosatl.com','https://www.sosatl.com']);
+const origins = new Set(['capacitor://localhost','https://superherosonstandby.com','https://www.superherosonstandby.com','https://sosatl.com','https://www.sosatl.com']);
 const preview=Deno.env.get('SOS_EMAIL_PREVIEW_ORIGIN');if(preview)origins.add(preview);
 const sbUrl=Deno.env.get('SUPABASE_URL')!, service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const db=createClient(sbUrl,service,{auth:{persistSession:false,autoRefreshToken:false}});
