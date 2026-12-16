@@ -143,6 +143,18 @@ details.mini p{margin:4px 0 0;color:#d6dbe5;font-size:14px;white-space:pre-line}
 details.more>summary{cursor:pointer;color:var(--c,var(--sos2));font-size:14px;font-weight:650;padding:10px 0 6px;list-style:none}
 details.more>summary::-webkit-details-marker{display:none}
 
+/* target-group tabs on the call list */
+.gtabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.gtab{display:grid;gap:3px;text-align:left;border:1px solid var(--line);border-left:5px solid var(--c);background:var(--panel2);border-radius:10px;padding:9px 12px;cursor:pointer;color:var(--ink);min-width:0}
+.gtab b{font:700 14.5px/1.25 var(--font);color:var(--c)}
+.gtab small{font-size:12.5px;color:var(--mute);line-height:1.3}
+.gtab small em{font-style:normal;color:#ff8a8a;font-weight:700}
+.gtab:hover{background:var(--panel3)}
+.gtab.on{background:var(--panel3);box-shadow:0 0 0 1px var(--c) inset;border-color:var(--c)}
+.gtab.on b{color:var(--ink)}
+.gtab.none{opacity:.6}
+.gk{font:700 11.5px/1.2 var(--font);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:2px 0 8px}
+
 /* day groups on the call list */
 .dh{font:700 15px/1.3 var(--font);color:var(--c-calls);padding:6px 0 8px;margin-top:8px;border-bottom:1px solid var(--line);margin-bottom:10px}
 .day.late .dh{color:#ff8a8a}
@@ -217,6 +229,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.sc b{font-size:26px}
   .tabs{display:flex;overflow-x:auto;scrollbar-width:none;gap:6px;margin:0 calc(-1 * clamp(12px,2vw,28px));padding:8px clamp(12px,2vw,28px)}.tabs::-webkit-scrollbar{display:none}
   .tab{flex:none;min-width:136px;padding:9px 12px}
+  .gtabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.gtab{padding:8px 10px}.gtab b{font-size:13.5px}.gtab small{font-size:12px}
   .daystat{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:minmax(0,1fr)}
   .qb.call{flex:1 1 100%}.qb{flex:1 1 calc(50% - 6px)}.tm{min-width:74px}
 }
@@ -291,6 +304,7 @@ const app = document.getElementById("app");
 let needPass = false, passTried = false;
 function passGet() { try { return localStorage.getItem("kollectiveTeamPass") || ""; } catch (_) { return window.__teamPass || ""; } }
 function passSet(v) { try { if (v) localStorage.setItem("kollectiveTeamPass", v); else localStorage.removeItem("kollectiveTeamPass"); } catch (_) { window.__teamPass = v; } }
+let gtab = (() => { try { return sessionStorage.getItem("sosTeamGroup") || ""; } catch (_) { return ""; } })();
 let me = null, error = "", open = "", draft = {}, busy = false, repDraft = { open: {}, close: {} }, editRep = { open: false, close: false };
 
 function toast(m) { let t = document.getElementById("toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); } t.textContent = m; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 3800); }
@@ -468,7 +482,7 @@ function targetCard(n, seat, late) {
     <div class="quick">${tel ? `<a class="qb call" href="tel:${esc(tel)}">Call</a>` : ""}${isOpen ? "" : (inPerson ? QUICK_VISIT : QUICK_CALL).map(([k, l, g]) => `<button type="button" class="qb ${g ? "good" : ""}" data-quick="target|${esc(n.id)}|${k}" ${busy ? "disabled" : ""}>${esc(l)}</button>`).join("")}<button type="button" class="qb more ${isOpen ? "on" : ""}" data-open="${esc(key)}">${isOpen ? "Close" : "More"}</button>${late ? `<button type="button" class="qb" data-movetarget="${esc(n.id)}">Reschedule to tomorrow</button>` : ""}</div>
     ${isOpen ? callForm(n, inPerson ? VISITS : RESULTS, inPerson, "data-savetarget") : ""}</div>`;
 }
-function seatHTML(c) {
+function seatHTML(c, grp) {
   const t = today(), sd = seatDays(c), word = c.kind === "caller" ? "calls" : c.kind === "street" ? "stops" : "visits";
   const shiftW = s => s === "night" ? " · night shift" : s === "day" ? " · day shift" : "";
   const head = g => g.cb ? "Call backs and come backs you set · " + g.rows.length
@@ -478,7 +492,7 @@ function seatHTML(c) {
   const block = g => { const late = !g.cb && g.day < t, now = g.cb || g.day <= t, firstRows = g.rows.slice(0, 12), rest = g.rows.slice(12);
     const body = `<div class="items wide3">${firstRows.map(n => targetCard(n, c, late)).join("")}</div>` + (rest.length ? `<details class="more"><summary>Show ${rest.length} more</summary><div class="items wide3">${rest.map(n => targetCard(n, c, late)).join("")}</div></details>` : "");
     return now ? `<div class="day ${late ? "late" : ""}"><div class="dh">${esc(head(g))}</div>${body}</div>` : `<details class="more day"><summary>${esc(head(g))}</summary><p class="hint">A preview. These show up on their day.</p>${body}</details>`; };
-  return pn("seat-" + esc(c.label || "list").replace(/\W+/g, "-").toLowerCase(), "--c-calls", (c.label || "Your list") + (c.focus ? " · " + c.focus : ""), c.schedule ? "Works " + esc(c.schedule) : "",
+  return pn("seat-" + esc(grp || c.label || "list").replace(/\W+/g, "-").toLowerCase(), "--c-calls", grp || ((c.label || "Your list") + (c.focus ? " · " + c.focus : "")), grp ? ((me.seats || []).length > 1 ? esc(c.label || "") : "") : c.schedule ? "Works " + esc(c.schedule) : "",
     `<div class="daystat"><div><b>${sd.dueNow}</b><span>${esc(word)} to work now</span></div><div class="${sd.late ? "bad" : ""}"><b>${sd.late}</b><span>past due</span></div><div><b>${sd.total ? sd.worked + " of " + sd.total : "None"}</b><span>today's plan tried or finished</span></div><div><b>${Number(c.done_today || 0)}</b><span>logged today</span></div></div>
     ${c.message ? `<p class="hint">${esc(c.message)}</p>` : ""}
     <p class="hint">Tap Call, then tap how it went. It saves right away and the next one moves up. No answer comes back tomorrow; a voicemail in 2 days.</p>
@@ -506,10 +520,29 @@ function callListHTML(c) {
     ${rows.length ? `<div class="items wide3">${rows.slice(0, 12).map(callCard).join("")}</div>` : `<div class="empty">Nothing due in the next week.</div>`}
     ${rows.length > 12 ? `<details class="more"><summary>Show ${rows.length - 12} more</summary><div class="items wide3">${rows.slice(12).map(callCard).join("")}</div></details>` : ""}`);
 }
+/* The call list is split into one tab per group of targets, so everyone knows who they are calling.
+   A seat's targets are split by their category; each named call list is its own tab. */
+const GCOL = ["#f2b93b", "#60a5fa", "#34d399", "#f472b6", "#a78bfa", "#2dd4bf", "#fb923c", "#facc15", "#f87171", "#93c5fd", "#86efac", "#c4b5fd"];
+function callGroups() {
+  const out = [];
+  (me.seats || []).forEach((c, si) => {
+    const by = {}, order = [], word = c.kind === "caller" ? "to call" : c.kind === "street" ? "stops" : "visits";
+    (c.groups || []).forEach(g => { const k = String(g.category || "Other contacts"); if (!by[k]) { by[k] = []; order.push(k); } });
+    (c.next || []).forEach(n => { const k = String(n.category || "Other contacts"); if (!by[k]) { by[k] = []; order.push(k); } by[k].push(n); });
+    order.forEach(k => { const sub = Object.assign({}, c, { next: by[k] }), sd = seatDays(sub), gi = (c.groups || []).find(g => String(g.category) === k);
+      out.push({ key: "s" + si + ":" + k, label: k, seat: sub, due: sd.dueNow, late: sd.late, open: gi ? Number(gi.open || 0) : by[k].length, word }); });
+  });
+  (me.calls || []).forEach(c => out.push({ key: "l:" + (c.lane || c.list), label: c.list || "Call list", list: c, due: Number(c.due_today || 0), late: Number(c.past_due || 0), open: Number(c.open || 0), word: "to call" }));
+  return out.sort((a, b) => (b.late - a.late) || (b.due - a.due) || (b.open - a.open) || (a.label < b.label ? -1 : 1));
+}
 function callsView() {
-  const seats = me.seats || [], calls = me.calls || [];
-  if (!seats.length && !calls.length) return pn("calls", "--c-calls", "Call list", "", `<div class="empty">No S.O.S. call list is assigned to you yet. Dr. Dorsey assigns lists in Dorsey Command.</div>`);
-  return seats.map(seatHTML).join("") + calls.map(callListHTML).join("");
+  const gs = callGroups();
+  if (!gs.length) return pn("calls", "--c-calls", "Call list", "", `<div class="empty">No S.O.S. call list is assigned to you yet. Dr. Dorsey assigns lists in Dorsey Command.</div>`);
+  if (!gs.some(g => g.key === gtab)) gtab = (gs.find(g => g.due) || gs[0]).key;
+  const cur = gs.find(g => g.key === gtab), ci = gs.indexOf(cur);
+  const strip = gs.map((g, i) => `<button type="button" class="gtab ${g.key === gtab ? "on" : ""} ${g.due || g.open ? "" : "none"}" role="tab" aria-selected="${g.key === gtab}" data-gtab="${esc(g.key)}" style="--c:${GCOL[i % GCOL.length]}"><b>${esc(g.label)}</b><small>${g.late ? `<em>${g.late} past due</em> · ` : ""}${g.due} ${esc(g.word)} now · ${g.open} on the list</small></button>`).join("");
+  return pn("groups", "--c-calls", "Who you're contacting", plural(gs.length, "group"), `<div class="gk">One tab per group of targets</div><nav class="gtabs" role="tablist" aria-label="Target groups">${strip}</nav>`)
+    + `<div class="view" style="--c-calls:${GCOL[ci % GCOL.length]}">` + (cur.seat ? seatHTML(cur.seat, cur.label) : callListHTML(cur.list)) + `</div>`;
 }
 
 /* ---------- Tasks ---------- */
@@ -719,6 +752,8 @@ document.addEventListener("click", async e => {
   const a = e.target.closest("a[href^='#']");
   if (a) { e.preventDefault(); const id = a.getAttribute("href").slice(1); goTab({ schedule: "today", open: "today", checklist: "today", folders: "info", nda: "info", perks: "info", done: "close" }[id] || id); return; }
   const tb = e.target.closest("[data-tab]"); if (tb) { goTab(tb.dataset.tab); return; }
+  const gt = e.target.closest("[data-gtab]");
+  if (gt) { keep(); open = ""; draft = {}; gtab = gt.dataset.gtab; try { sessionStorage.setItem("sosTeamGroup", gtab); } catch (_) {} render(); return; }
   const ck = e.target.closest("[data-check]");
   if (ck && !busy) { keep(); const done = ck.dataset.done !== "1"; await save({ kind: "check", id: ck.dataset.check, done }, done ? "Checked" : "Unchecked"); return; }
   const b = e.target.closest("button"); if (!b || b.disabled) return;
