@@ -104,3 +104,10 @@
 .sheetSigned{margin:12px 2px 0;font-size:13px;color:#8fe0b1;font-weight:700}
 .sheetSign{display:grid;gap:10px;margin-top:12px}.sheetSign .error{margin:0}
 @media(min-width:760px){.sheetBack{align-items:center;padding:20px}.sheet{border-radius:22px}}
+
+/* SMS consent (Twilio A2P, Dec 16, 2026) */
+.smsConsent{gap:8px;padding:13px 14px;border:1px solid rgba(145,171,202,.14);border-radius:15px;background:rgba(255,255,255,.02);text-transform:none;letter-spacing:0}
+.smsCheck{display:flex;gap:11px;align-items:flex-start;font-size:12px;line-height:1.5;color:#fff;font-weight:700;cursor:pointer}
+.smsCheck input{margin-top:2px;width:18px;height:18px;min-width:18px;accent-color:#e3000b}
+.smsConsent p{margin:0;font-size:11px;line-height:1.55;color:rgba(235,241,248,.65);font-weight:500}
+.smsConsent a{color:#ff8a8f;word-break:break-all}
