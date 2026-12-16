@@ -60,7 +60,11 @@ export default function SOSInstallAppPrompt() {
     const eligible = forceInstall() || !dismissed || Date.now() - dismissed > DISMISS_MS;
 
     // Automatic prompts never open on top of an in-app legal sheet (Privacy/Terms/Not 911/Support).
-    const autoShow = () => { if (!document.documentElement.classList.contains('sos-legal-open')) setShow(true); };
+    // Automatic prompts never open over work in progress: an in-app legal sheet, the Hero setup sheet,
+    // or the Hero application's upload-and-sign step. A signed-in service provider is in the middle of
+    // signing up or verifying, so the install pop-up never opens on its own for them (the GET S.O.S. button stays).
+    const busyScreen = () => document.documentElement.classList.contains('sos-legal-open') || document.documentElement.classList.contains('sos-hero-setup-open');
+    const autoShow = () => { if (busyScreen()) return; if (audienceFor(path) === 'provider' && signedIn()) return; setShow(true); };
     const beforeInstall = event => {
       event.preventDefault();
       setPromptEvent(event);
@@ -91,6 +95,16 @@ export default function SOSInstallAppPrompt() {
       if (timer) clearTimeout(timer);
     };
   }, []);
+
+  useEffect(() => {
+    if (!show) return;
+    const root = document.documentElement;
+    const check = () => { if (root.classList.contains('sos-hero-setup-open')) setShow(false); };
+    check();
+    const mo = new MutationObserver(check);
+    mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => mo.disconnect();
+  }, [show]);
 
   useEffect(() => {
     if (!show) return;
