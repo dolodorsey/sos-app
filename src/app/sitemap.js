@@ -6,6 +6,7 @@ export const dynamic = 'force-static';
 // (enforced by tests/knowledge-hub-contract.test.mjs).
 export const WIKI_SLUGS = [
   'superheros',
+  'civillian',
   'roadside-assistance',
   'towing',
   'jump-start',
@@ -19,13 +20,14 @@ export const WIKI_SLUGS = [
   'roadside-terminology',
 ];
 
-const KNOWLEDGE_HUB_UPDATED = '2026-11-11';
+const KNOWLEDGE_HUB_UPDATED = '2026-12-16';
 
 export default function sitemap(){
   const base='https://superherosonstandby.com';
   const entries=[
     ['/', 'weekly', 1],
     ['/superheros/', 'monthly', .95],
+    ['/civillian/', 'monthly', .95],
     ['/hero/apply/', 'weekly', .9],
     ['/wiki/', 'weekly', .85],
     ...WIKI_SLUGS.map((slug)=>[`/wiki/${slug}/`, 'monthly', slug==='superheros'?.85:.7]),
@@ -45,6 +47,6 @@ export default function sitemap(){
     url:base+path,
     changeFrequency,
     priority,
-    ...(path==='/superheros/'||path.startsWith('/wiki/')?{lastModified:KNOWLEDGE_HUB_UPDATED}:{}),
+    ...(path==='/superheros/'||path==='/civillian/'||path.startsWith('/wiki/')?{lastModified:KNOWLEDGE_HUB_UPDATED}:{}),
   }));
 }

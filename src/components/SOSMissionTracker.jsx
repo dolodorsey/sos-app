@@ -21,6 +21,7 @@ export default function SOSMissionTracker({token,missionId,initialMission,onClos
   const[error,setError]=useState('');
   const[canceling,setCanceling]=useState(false);
   const[paying,setPaying]=useState(false);
+  const[notice,setNotice]=useState('');
   const[ratingBusy,setRatingBusy]=useState(false);
   const[ratingValue,setRatingValue]=useState(0);
   const phase=missionPhase(mission?.status||initialMission?.status||'requested');
@@ -42,6 +43,18 @@ export default function SOSMissionTracker({token,missionId,initialMission,onClos
     const dx=.035,dy=.025;
     return `https://www.openstreetmap.org/export/embed.html?bbox=${lng-dx}%2C${lat-dy}%2C${lng+dx}%2C${lat+dy}&layer=mapnik&marker=${lat}%2C${lng}`;
   },[phase,livePosition?.lat,livePosition?.lng,mission?.pickup_lat,mission?.pickup_lng,initialMission?.pickup_lat,initialMission?.pickup_lng]);
+
+  useEffect(()=>{
+    document.body.dataset.sosTrackerOpen='1';
+    window.dispatchEvent(new Event('sos-tracker-visibility'));
+    return()=>{delete document.body.dataset.sosTrackerOpen;window.dispatchEvent(new Event('sos-tracker-visibility'))};
+  },[]);
+
+  useEffect(()=>{
+    if(!notice)return;
+    const timer=setTimeout(()=>setNotice(''),7000);
+    return()=>clearTimeout(timer);
+  },[notice]);
 
   useEffect(()=>{
     if(!token||!missionId)return;
@@ -94,7 +107,7 @@ export default function SOSMissionTracker({token,missionId,initialMission,onClos
     setPaying(true);setError('');
     try{
       const result=await authorizeCustomerMission(token,missionId);
-      if(result?.covered){setPaying(false);setError('');window.alert(result.message||'Covered by your S.O.S. reward. Nothing to pay.');const next=await getCustomerMission(token,missionId);if(next)setMission(next);return}
+      if(result?.covered){setPaying(false);setError('');setNotice(result.message||'Covered by your S.O.S. reward. Nothing to pay.');const next=await getCustomerMission(token,missionId);if(next)setMission(next);return}
       if(!result?.checkout_url)throw new Error('Secure checkout is unavailable');
       window.location.assign(result.checkout_url);
     }catch(e){setError(e.message||'Payment authorization is unavailable');setPaying(false)}
@@ -127,6 +140,7 @@ export default function SOSMissionTracker({token,missionId,initialMission,onClos
       {paymentReady&&<div style={{background:'rgba(16,185,129,.08)',border:'1px solid rgba(16,185,129,.28)',borderRadius:14,padding:'12px 14px',margin:'12px 0',color:'#9ff0d3',fontSize:12,fontWeight:700}}>✓ Payment {payment?.payment_status==='released'?'completed':payment?.payment_status==='captured'?'captured after service':'authorized — your Hero can begin the route'}</div>}
       {phase==='completed'&&!alreadyRated&&<div style={{background:'#111827',border:'1px solid rgba(255,90,96,.28)',borderRadius:16,padding:16,margin:'14px 0',textAlign:'center'}}><strong style={{display:'block',color:'#fff',fontSize:15}}>How did your Hero do?</strong><div style={{display:'flex',justifyContent:'center',gap:8,marginTop:12}}>{[1,2,3,4,5].map(value=><button key={value} disabled={ratingBusy} onClick={()=>submitRating(value)} style={{width:42,height:42,borderRadius:12,border:'1px solid rgba(255,90,96,.35)',background:ratingValue>=value?'#ff5a60':'#0d1320',color:ratingValue>=value?'#111':'#ff5a60',fontSize:20,cursor:'pointer'}}>★</button>)}</div></div>}
       {phase==='completed'&&alreadyRated&&<div style={{color:'#9ff0d3',fontSize:12,fontWeight:700,textAlign:'center',margin:'12px 0'}}>✓ Rating submitted. Thank you.</div>}
+      {notice&&<div role="status" aria-live="polite" style={{background:'rgba(16,185,129,.1)',border:'1px solid rgba(16,185,129,.32)',borderRadius:14,padding:'12px 14px',margin:'12px 0',color:'#9ff0d3',fontSize:12,fontWeight:700,lineHeight:1.5}}>✓ {notice}</div>}
       {error&&<div className="sos-tracker-error">{error}</div>}
       <div className="sos-tracker-actions">{canSelfCancel&&<button className="sos-cancel-mission" onClick={cancel} disabled={canceling}>{canceling?'Checking policy…':mission?.status==='requested'||mission?.status==='matching'?'Cancel request':'Cancel service'}</button>}<button className="sos-support-action" onClick={()=>window.location.href='/support'}>S.O.S. support</button><button className="sos-support-action" onClick={()=>window.location.href='tel:911'}>Emergency? Call 911</button></div>
       <p className="sos-tracker-safety">S.O.S. is roadside assistance—not emergency services. Assignment, payment, location, ETA, and cancellation terms appear only from live mission data.</p>

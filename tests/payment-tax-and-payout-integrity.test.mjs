@@ -14,8 +14,13 @@ test('S.O.S. final price confirmation recalculates tax', () => {
 
 test('S.O.S. Checkout authorizes service plus tax and derives payout split in Postgres', () => {
   const checkout = read('supabase/functions/create-mission-checkout/index.ts');
-  // Customer pays service minus any reward, plus tax and tip; the Hero's payout is still derived from the full price.
-  assert.match(checkout, /chargeCents=Math\.round\(\(serviceAmount-promoDiscount\+taxAmount\+tipAmount\)\*100\)/);
+  // Customer pays service minus any reward, plus tax on what they actually pay, plus tip;
+  // the Hero's payout is still derived from the full price.
+  assert.match(checkout, /taxableAmount=Math\.max\(0,serviceAmount-promoDiscount\)/);
+  assert.match(checkout, /chargeCents=Math\.round\(\(taxableAmount\+taxAmount\+tipAmount\)\*100\)/);
+  // Payout readiness never blocks the customer's escrow: Stripe transfer, mailed check, or standby ops settlement all qualify.
+  assert.match(checkout, /payout_preference==='mailed_check'/);
+  assert.match(checkout, /standby_activated_at\)payoutPath='ops_manual'/);
   assert.match(checkout, /p_amount:serviceAmount/);
   assert.match(checkout, /stripe_connect_api_version/);
   assert.match(checkout, /stripe_transfer_status/);

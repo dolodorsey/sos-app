@@ -3,7 +3,7 @@ import SOSWikiSearch from '@/components/SOSWikiSearch';
 import { ARTICLES, DISCLOSURE, LEXICON, SITE } from '@/content/sosLexicon';
 
 const TITLE = 'S.O.S. Knowledge Hub | SUPERHEROS & Roadside Assistance';
-const DESCRIPTION = 'The S.O.S. Knowledge Hub: what SUPERHEROS means, how S.O.S. roadside assistance works, the five core services, the provider network and roadside terminology.';
+const DESCRIPTION = 'The S.O.S. Knowledge Hub: what CIVILLIAN and SUPERHEROS mean, how S.O.S. roadside assistance works, the five core services, the provider network and roadside terminology.';
 
 export const metadata = {
   title: TITLE,
@@ -36,7 +36,7 @@ export default function Page() {
   return <SOSAuthorityPage
     kicker="S.O.S. Knowledge Hub"
     title="KNOWLEDGE HUB"
-    lede="Plain-language answers about SUPERHEROS, S.O.S. roadside assistance and the provider network, published by S.O.S."
+    lede="Plain-language answers about CIVILLIANS, SUPERHEROS, S.O.S. roadside assistance and the provider network, published by S.O.S."
     pagePath="/wiki"
     pageDescription={DESCRIPTION}
     webPageType="CollectionPage"
@@ -49,6 +49,7 @@ export default function Page() {
       <h2><a href="/superheros/">What does SUPERHEROS mean?</a></h2>
       <p>{LEXICON[0].description}</p>
     </section>
+    <section className="sos-authority-card wide sos-wiki-feature"><h2><a href="/civillian/">What does CIVILLIAN mean?</a></h2><p>{LEXICON.find(t => t.id === 'civillian').description}</p></section>
     <SOSWikiSearch entries={entries} />
     <section className="sos-wiki-group" aria-labelledby="sos-lexicon-title">
       <h2 id="sos-lexicon-title">S.O.S. lexicon</h2>

@@ -53,6 +53,8 @@ export default function SOSCustomerMobilityApp(){
   const[selected,setSelected]=useState(null);const[confirming,setConfirming]=useState(false);const[requestError,setRequestError]=useState('');const[location,setLocation]=useState(null);const[locating,setLocating]=useState(false);const[vehicles,setVehicles]=useState([]);const[requestDetails,setRequestDetails]=useState(emptyRequestDetails);
   const[missions,setMissions]=useState([]);const[activeMission,setActiveMission]=useState(null);const[trackerOpen,setTrackerOpen]=useState(false);const[toast,setToast]=useState('');
 
+  useEffect(()=>{const open=()=>{if(activeMission)setTrackerOpen(true)};window.addEventListener('sos-open-tracker',open);return()=>window.removeEventListener('sos-open-tracker',open)},[activeMission]);
+
   const loadProfile=async nextSession=>{const users=await request(`/rest/v1/sos_users?auth_id=eq.${nextSession.user.id}&select=id,role,first_name,last_name,email,shield_plan,status&limit=1`,{token:nextSession.access_token});const user=users?.[0]||null;if(user?.role==='hero'){window.location.replace('/hero');return null}setProfile(user);return user};
   const loadServices=async token=>{try{const data=await request('/rest/v1/sos_subcategories?select=*&is_active=eq.true&order=sort_order.asc,name.asc',{token});setServices(data||[])}catch(error){setServicesError(error.message)}};
   const loadVehicles=async token=>{try{const data=await request('/rest/v1/sos_vehicles?select=id,make,model,year,trim,color,plate,is_ev,is_default,notes&order=is_default.desc,created_at.asc',{token});setVehicles(data||[]);return data||[]}catch{return[]}};
