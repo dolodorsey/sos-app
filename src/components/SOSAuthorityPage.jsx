@@ -83,7 +83,7 @@ export default function SOSAuthorityPage({ kicker, title, lede, children, pagePa
       <div className="sos-authority-footer-cols">
         <div><strong>Drivers</strong><a href={CUSTOMER_CTA.href} data-khg-event="booking_interest" data-khg-cta="authority-footer-request">Request roadside help</a><a href="/track/">Track a mission</a><a href="/legal/">S.O.S. is not 911</a></div>
         <div><strong>Providers</strong><a href={PROVIDER_CTA.href} data-khg-event="application" data-khg-cta="authority-footer-apply">Become a SUPERHERO</a><a href="/hero/">SUPERHERO portal</a><a href="/wiki/provider-network/">Provider network</a></div>
-        <div><strong>Knowledge Hub</strong><a href="/superheros/">What SUPERHEROS means</a><a href="/civillian/">What CIVILLIAN means</a><a href="/wiki/">S.O.S. Knowledge Hub</a><a href="/wiki/roadside-terminology/">Roadside terminology</a></div>
+        <div><strong>Knowledge Hub</strong><a href="/superheros/">What SUPERHEROS means</a><a href="/civillian/">What CIVILLIAN means</a><a href="/sos/">What SOS stands for</a><a href="/wiki/">S.O.S. Knowledge Hub</a><a href="/wiki/roadside-terminology/">Roadside terminology</a></div>
         <div><strong>Company</strong><a href="/about-superheros-on-standby/">About S.O.S.</a><a href="/brand/">Brand guide</a><a href="/press/">Press</a><a href="/privacy/">Privacy</a></div>
       </div>
       <p>© {new Date().getFullYear()} S.O.S. — Superheros On Standby, a brand of The Kollective Hospitality Group. CIVILLIAN and SUPERHEROS are intentionally spelled S.O.S. brand terms.</p>

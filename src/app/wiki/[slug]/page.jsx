@@ -15,7 +15,7 @@ export async function generateMetadata({ params }) {
     title: a.metaTitle,
     description: a.description,
     alternates: { canonical: `/wiki/${a.slug}/` },
-    openGraph: { title: a.metaTitle, description: a.description, url, type: 'article', siteName: 'S.O.S. — Superheros On Standby', publishedTime: a.published || PUBLISHED, modifiedTime: UPDATED, images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'S.O.S. — Superheros On Standby' }] },
+    openGraph: { title: a.metaTitle, description: a.description, url, type: 'article', siteName: 'S.O.S. — Superheros On Standby', publishedTime: a.published || PUBLISHED, modifiedTime: a.updated || UPDATED, images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'S.O.S. — Superheros On Standby' }] },
     twitter: { card: 'summary_large_image', images: ['/og-image.jpg'], title: a.metaTitle, description: a.description },
   };
 }
@@ -37,14 +37,14 @@ export default async function Page({ params }) {
     headline: a.metaTitle.replace(/ — S\.O\.S\. Knowledge Hub.*$/, ''),
     description: a.description,
     datePublished: a.published || PUBLISHED,
-    dateModified: UPDATED,
+    dateModified: a.updated || UPDATED,
     inLanguage: 'en-US',
     image: `${SITE}/og-image.jpg`,
     mainEntityOfPage: url,
     author: { '@id': `${SITE}/#organization` },
     publisher: { '@id': `${SITE}/#organization` },
     isPartOf: { '@id': `${SITE}/wiki/#webpage` },
-    ...(['superheros', 'civillian'].includes(a.slug) ? { about: { '@id': `${SITE}/${a.slug}/#term` } } : {}),
+    ...(['superheros', 'civillian', 'sos'].includes(a.slug) ? { about: { '@id': `${SITE}/${a.slug}/#term` } } : {}),
     ...(a.sources.length ? { citation: a.sources.filter((s) => !s.owned).map((s) => ({ '@type': 'CreativeWork', name: s.label, url: s.url })) } : {}),
   };
   const ld = [articleLd];
@@ -66,7 +66,7 @@ export default async function Page({ params }) {
     <p className="sos-wiki-disclosure top" role="note">{DISCLOSURE}</p>
     <div className="sos-wiki-layout">
       <article className="sos-wiki-article">
-        <p className="sos-wiki-meta">Published by S.O.S. — Superheros On Standby · Updated <time dateTime={UPDATED}>{DATE_LABEL}</time></p>
+        <p className="sos-wiki-meta">Published by S.O.S. — Superheros On Standby · Updated <time dateTime={a.updated || UPDATED}>{a.updated === '2026-12-17' ? 'December 17, 2026' : DATE_LABEL}</time></p>
         {toc.length > 2 && <nav className="sos-wiki-toc" aria-label="Contents"><strong>Contents</strong><ol>{toc.map((t) => <li key={t.id}><a href={`#${t.id}`}>{t.heading}</a></li>)}</ol></nav>}
         {a.sections.map((s) => <section key={s.id} id={s.id}>
           <h2>{s.heading}</h2>
