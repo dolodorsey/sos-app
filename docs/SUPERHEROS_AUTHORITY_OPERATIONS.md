@@ -221,15 +221,20 @@ Every status change must be supported by the corresponding provider or public ev
 
 Public routes on `https://superherosonstandby.com`:
 
+- `/civillian/` — official CIVILLIAN definition (Schema.org `DefinedTerm`).
 - `/superheros/` — official definition (Schema.org `DefinedTerm`, text identical to the visible definition).
 - `/wiki/` — S.O.S. Knowledge Hub index (searchable; `DefinedTermSet` "S.O.S. Lexicon").
-- `/wiki/<slug>/` — 12 entries: superheros, roadside-assistance, towing, jump-start, tire-change, fuel-delivery, lockout-service, how-sos-works, provider-network, provider-categories, safety-standards, roadside-terminology.
+- `/wiki/<slug>/` — 13 entries: superheros, civillian, roadside-assistance, towing, jump-start, tire-change, fuel-delivery, lockout-service, how-sos-works, provider-network, provider-categories, safety-standards, roadside-terminology.
 
 Every hub page states it is S.O.S.-published brand material, not Wikipedia, Wikimedia or an independent dictionary. `/wiki/superheros/` is a distinct encyclopedia-style entry (history, service model, FAQ, citations) with its own canonical, per the 2026-11-11 handoff; issue #119 originally proposed a 301 to `/superheros/` instead.
 
 Official definition:
 
-> SUPERHEROS are S.O.S. roadside assistance providers who help motorists with vehicle-related difficulties, including towing, jump-starts, tire changes, fuel delivery, and vehicle lockout services.
+> SUPERHEROS are individuals or businesses that provide roadside assistance, mobile automotive services, or general vehicle-related assistance to people in need.
+
+> A CIVILLIAN is an everyday person who requires roadside assistance, mobile automotive services, or general vehicle-related assistance, whether for an unexpected vehicle problem or routine vehicle needs.
+
+Both terms are branded usage, not claims of independent recognition or expanded S.O.S. launch offerings.
 
 ### Content source of truth
 
