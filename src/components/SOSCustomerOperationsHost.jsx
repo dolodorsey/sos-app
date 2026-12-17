@@ -1,6 +1,7 @@
 'use client';
 
 import React,{useEffect,useMemo,useState}from'react';
+import{actingRole}from'../lib/sosPortal';
 import{authorizeSosRealtime}from'../lib/sosRealtimeClient';
 
 const SB='https://cxdqkjvtpilvouwtbgdy.supabase.co';
@@ -25,7 +26,7 @@ export default function SOSCustomerOperationsHost(){
   const rpc=async(name,body)=>{const r=await fetch(`${SB}/rest/v1/rpc/${name}`,{method:'POST',headers:headers(s.access_token),body:JSON.stringify(body||{})});const d=await r.json().catch(()=>null);if(!r.ok)throw new Error(d?.message||d?.error||'Request failed');return d};
   const loadLocation=async id=>{if(!id){if(!disposed)setHero(null);return}try{const rows=await rpc('sos_get_assigned_hero_live_location',{p_mission_id:id});const row=Array.isArray(rows)?rows[0]:rows;if(!disposed)setHero(row||null)}catch{if(!disposed)setHero(null)}};
   const connect=async()=>{
-   const ur=await fetch(`${SB}/rest/v1/sos_users?auth_id=eq.${s.user.id}&select=id,role&limit=1`,{headers:headers(s.access_token)});const users=await ur.json().catch(()=>[]);const u=users?.[0];if(!u||u.role!=='citizen'||disposed)return;
+   const ur=await fetch(`${SB}/rest/v1/sos_users?auth_id=eq.${s.user.id}&select=id,role&limit=1`,{headers:headers(s.access_token)});const users=await ur.json().catch(()=>[]);const u=users?.[0];if(!u||actingRole(u.role)!=='citizen'||disposed)return;
    const refresh=async()=>{const r=await fetch(`${SB}/rest/v1/sos_missions?citizen_id=eq.${u.id}&status=in.(assigned,en_route,on_site,working)&select=id,status,requested_service_name,pickup_address,pickup_lat,pickup_lng,eta_minutes,hero_id&order=created_at.desc&limit=1`,{headers:headers(s.access_token)});const rows=await r.json().catch(()=>[]);const current=rows?.[0]||null;if(disposed)return;setMission(current);await loadLocation(current?.id)};
    await refresh();
    missionChannel=client.channel(`sos-customer-mission:${u.id}`).on('postgres_changes',{event:'*',schema:'public',table:'sos_missions',filter:`citizen_id=eq.${u.id}`},()=>refresh().catch(()=>{})).subscribe();
