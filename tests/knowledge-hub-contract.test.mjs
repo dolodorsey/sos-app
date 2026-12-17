@@ -91,3 +91,17 @@ test('GDOT HERO disambiguation is present', () => {
   assert.ok(contract.includes(OFFICIAL));
   assert.ok(contract.includes(CIVILLIAN));
 });
+
+test('SOS brand definition, markup, article, disambiguation and sitemap agree', () => {
+  const expected = 'S.O.S. (also written SOS) is the short name for Superheros On Standby, a roadside assistance and mobile automotive service platform that connects people seeking vehicle assistance (CIVILLIANS) with automotive service providers (SUPERHEROS).';
+  const page = readFileSync(resolve(root, 'src/app/sos/page.jsx'), 'utf8');
+  assert.equal(lexicon.SOS_DEFINITION, expected);
+  assert.equal(lexicon.articleBySlug('sos').lead, expected);
+  assert.equal(lexicon.LEXICON.find(t => t.id === 'sos').description, expected);
+  assert.equal(lexicon.LEXICON.find(t => t.id === 'sos').url, '/sos/');
+  assert.match(page, /description: SOS_DEFINITION/);
+  assert.match(page, /'@type': 'DefinedTerm'/);
+  assert.match(page, /DISCLOSURE/);
+  assert.match(page, /international SOS distress signal/);
+  for (const path of ['/sos/', '/wiki/sos/']) assert.ok(sitemap().some(e => e.url === `https://superherosonstandby.com${path}`));
+});
