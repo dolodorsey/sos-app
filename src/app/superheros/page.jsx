@@ -2,7 +2,7 @@ import SOSAuthorityPage from '@/components/SOSAuthorityPage';
 import { CORE_SERVICES, CUSTOMER_CTA, DISCLOSURE, OFFICIAL_DEFINITION, PROVIDER_CTA, SITE, TERM, UPDATED } from '@/content/sosLexicon';
 
 const TITLE = 'SUPERHEROS Meaning & Definition | S.O.S. Roadside Assistance';
-const DESCRIPTION = 'Discover what SUPERHEROS means, why S.O.S. uses the word, and how roadside assistance providers help drivers with towing, tires, batteries, fuel and lockouts.';
+const DESCRIPTION = 'Discover what SUPERHEROS means, why S.O.S. uses the word for roadside and mobile automotive service providers, and how they help CIVILLIANS.';
 const URL = `${SITE}/superheros/`;
 
 export const metadata = {
@@ -53,7 +53,7 @@ export default function Page() {
         </div>
 
         <div className="sos-authority-card wide">
-          <h2>The five core services</h2>
+          <h2>The five S.O.S. core services</h2>
           <ul className="sos-dict-services">
             {CORE_SERVICES.map((s) => <li key={s.slug}><a href={`/wiki/${s.slug}/`}><strong>{s.name}</strong><span>{s.short}</span></a></li>)}
           </ul>
@@ -89,6 +89,7 @@ export default function Page() {
         <div className="sos-authority-card wide">
           <h2>Keep reading</h2>
           <ul className="sos-dict-related">
+            <li><a href="/civillian/">CIVILLIAN — official definition</a></li>
             <li><a href="/wiki/superheros/">SUPERHEROS — Knowledge Hub entry</a></li>
             <li><a href="/wiki/how-sos-works/">How S.O.S. works</a></li>
             <li><a href="/wiki/provider-network/">The SUPERHEROS provider network</a></li>
@@ -98,7 +99,7 @@ export default function Page() {
           </ul>
         </div>
       </section>
-      <p className="sos-wiki-disclosure">{DISCLOSURE} Last updated <time dateTime={UPDATED}>November 11, 2026</time>.</p>
+      <p className="sos-wiki-disclosure">{DISCLOSURE} Last updated <time dateTime={UPDATED}>December 16, 2026</time>.</p>
     </article>
   </SOSAuthorityPage>;
 }
