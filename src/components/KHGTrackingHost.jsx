@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import {captureSosSocialSource} from '../lib/sos-social-tracking.mjs';
 
 const CAPTURE_URL='https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-event-capture';
 const BRAND_KEY='s-o-s';
@@ -30,6 +31,7 @@ function classify(element){
 
 export default function KHGTrackingHost(){
   useEffect(()=>{
+    captureSosSocialSource();
     let code=trackingCode();
     const visitor=visitorKey();
     async function track(eventType,metadata={}){
