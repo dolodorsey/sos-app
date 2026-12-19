@@ -11,6 +11,7 @@ const normalizePath = (value) => (value || '/').replace(/\/index\.html$/, '/').r
 const AUTHORITY_ROUTES = new Set([
   '/superheros',
   '/civillian',
+  '/sos',
   '/why-superheros',
   '/about-superheros-on-standby',
   '/superheros-network',
