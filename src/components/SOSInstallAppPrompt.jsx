@@ -8,7 +8,7 @@ function forceCoach(){try{return new URLSearchParams(location.search).get('coach
 function forceInstall(){try{return new URLSearchParams(location.search).get('install')==='1'}catch{return false}}
 function InstallQr({provider}){
   const [qr,setQr]=useState('');
-  useEffect(()=>{if(typeof window==='undefined'||window.innerWidth<760)return;try{setQr('https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/app-install-qr?url='+encodeURIComponent(location.origin+'/download/'))}catch{}},[]);
+  useEffect(()=>{if(typeof window==='undefined'||window.innerWidth<760)return;try{setQr('https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/app-install-qr?url='+encodeURIComponent(location.origin+(provider?'/hero/get/':'/get/')))}catch{}},[]);
   if(!qr)return null;
   return <aside aria-label="Scan to install app" style={{position:'fixed',right:22,bottom:22,zIndex:2147483002,width:188,padding:12,borderRadius:20,background:'rgba(7,8,11,.97)',border:'1px solid rgba(255,255,255,.16)',boxShadow:'0 24px 70px rgba(0,0,0,.48)',color:'#fff',fontFamily:'Arial,sans-serif'}}>
     <img src={qr} alt="QR code to install this app" width="164" height="164" style={{display:'block',width:'100%',height:'auto',borderRadius:12,background:'#fff',padding:6}}/>
@@ -20,7 +20,7 @@ function InstallQr({provider}){
 const DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
 const providerRoutes = ['/hero', '/provider', '/become-a-provider', '/launch-updates'];
 // Internal tools never get the install prompt.
-const excludedRoutes = ['/ops', '/admin', '/download', '/get'];
+const excludedRoutes = ['/ops', '/admin', '/download', '/get', '/hero/get'];
 const routeMatch = (path, prefixes) => prefixes.some(prefix => path === prefix || path.startsWith(prefix + '/'));
 const audienceFor = path => routeMatch(path, excludedRoutes) ? null : routeMatch(path, providerRoutes) ? 'provider' : 'customer';
 const signedIn = () => { try { return Boolean(JSON.parse(localStorage.getItem('sos_session'))?.access_token); } catch { return false; } };
@@ -30,7 +30,7 @@ const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || Boolean(navigator.standalone);
 
 function track(type, metadata = {}) {
-  try { void window.khgTrack?.(type, { app:'sos', launch_lane:'service_providers', ...metadata }); } catch {}
+  try { void window.khgTrack?.(type, { app:'sos', launch_lane:audienceFor(location.pathname)==='provider'?'service_providers':'customers', ...metadata }); } catch {}
 }
 
 export default function SOSInstallAppPrompt() {
@@ -68,7 +68,7 @@ export default function SOSInstallAppPrompt() {
     const beforeInstall = event => {
       event.preventDefault();
       setPromptEvent(event);
-      if (eligible) window.setTimeout(autoShow, 1600);
+      if (eligible && !forced) timer = window.setTimeout(autoShow, 1600);
     };
     const installedHandler = () => {
       setInstalled(true);
@@ -86,7 +86,7 @@ export default function SOSInstallAppPrompt() {
     if (forced) { try { const u = new URL(location.href); u.searchParams.delete('install'); u.searchParams.delete('coach'); history.replaceState(history.state, '', u.pathname + (u.search || '') + u.hash); } catch {} }
     // From the download page (install=1, with or without coach=1): show the install pop-up.
     // Its button starts the guide at Safari's own Share button (the only share sheet with Add to Home Screen).
-    if (forced) timer = window.setTimeout(() => { setShow(true); if (coachParam) track('cta_click', { cta:'install_popup_from_download', apple:isApple }); }, 120);
+    if (forced) timer = window.setTimeout(() => { if (coachParam && isApple) setCoach(detectInstallFlow()); else setShow(true); if (coachParam) track('cta_click', { cta:'install_popup_from_download', apple:isApple }); }, 120);
     else if (eligible && isApple) timer = window.setTimeout(autoShow, 4200);
 
     return () => {
@@ -120,7 +120,7 @@ export default function SOSInstallAppPrompt() {
   if (!audience) return null;
   const provider=audience==='provider';
   if (coach) return <SOSInstallCoach flow={coach} key={coach + coachStart} startAt={coachStart} onClose={()=>{setCoach(null);track('cta_click',{cta:'install_coach_close'})}} onDone={()=>{setCoach(null);set('sos:pwa-dismissed',String(Date.now()));track('cta_click',{cta:'install_coach_done',flow:coach})}}/>;
-  if (!show && !provider && signedIn()) return null;
+  
   if (!show) return <button aria-label={provider?'Get S.O.S. provider app':'Get the S.O.S. app'} onClick={()=>{setSteps(false);setShow(true);track('cta_click',{cta:`${audience}_persistent_get_app`})}} style={{position:'fixed',right:16,bottom:'calc(16px + env(safe-area-inset-bottom))',zIndex:2147482500,display:'flex',alignItems:'center',gap:9,border:'1px solid rgba(227,0,11,.55)',borderRadius:999,padding:'7px 15px 7px 7px',background:'rgba(10,16,24,.92)',backdropFilter:'blur(10px)',WebkitBackdropFilter:'blur(10px)',color:'#ffffff',font:"800 11.5px/1 'DM Sans',system-ui,sans-serif",letterSpacing:'.04em',boxShadow:'0 12px 32px rgba(0,0,0,.45)',cursor:'pointer'}}><img src="/sos-app-icon-192.png" alt="" width="26" height="26" style={{width:26,height:26,borderRadius:7}}/><span>{provider?'SERVICE PROVIDERS · GET S.O.S.':'GET THE S.O.S. APP'}</span></button>;
 
   const close = () => {
@@ -132,9 +132,9 @@ export default function SOSInstallAppPrompt() {
   const install = async () => {
     track('app_install_click', { platform:apple ? 'ios' : 'web', variant:promptEvent ? 'native_prompt' : 'instructions' });
     if (promptEvent) {
-      const result = await promptEvent.prompt();
+      let result; try { result = await promptEvent.prompt(); } catch { setPromptEvent(null); setShow(false); setCoach(detectInstallFlow()); return; }
       setPromptEvent(null);
-      if (result.outcome === 'accepted') setShow(false);
+      if (result?.outcome === 'accepted') setShow(false);
       return;
     }
     // No one-tap install available: walk them through it, pointing at each button.

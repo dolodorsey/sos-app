@@ -69,6 +69,12 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
+        <script dangerouslySetInnerHTML={{ __html: `if (/^\\/(get|download|hero\\/get)\\/?$/.test(location.pathname)) {
+          window.addEventListener('beforeinstallprompt', function(e) {
+            e.preventDefault();
+            window.sosInstallPrompt = e;
+          });
+        }` }} />
         <link id="sos-manifest" rel="manifest" href="/manifest.json" />
         <script
           dangerouslySetInnerHTML={{

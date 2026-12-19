@@ -101,8 +101,6 @@ export default function SOSInstallCoach({ flow, onClose, onDone, startAt = 0 }) 
   // Follow along: watch what the phone does and move the guide with it.
   // - Safari's share sheet / Add screen / Android's install pop-up takes focus
   //   from the page -> jump to the step for that sheet.
-  // - Focus comes back after the sheet was open a moment -> they added it (or
-  //   cancelled): show the finish screen with "Show me again".
   // - Android reports the install -> finish.
   useEffect(() => {
     const sheetAt = steps.findIndex(item => item.sheet);
@@ -121,7 +119,7 @@ export default function SOSInstallCoach({ flow, onClose, onDone, startAt = 0 }) 
       const gone = Date.now() - away.current;
       away.current = 0;
       setIndex(current => {
-        if (gone > 900 && sheetAt >= 0 && current >= sheetAt) setDone(true);
+        // Returning from a browser menu is not proof of installation.
         return current;
       });
     };
@@ -139,7 +137,6 @@ export default function SOSInstallCoach({ flow, onClose, onDone, startAt = 0 }) 
     };
   }, [steps]);
 
-  useEffect(() => { if (done) track('app_install', { platform: /android/.test(flow) ? 'android' : 'ios', variant:'coach_follow_along' }); }, [done, flow]);
   const next = steps[index + 1];
 
   const copyLink = async () => {

@@ -49,12 +49,14 @@ export default function KHGTrackingHost(){
       }catch{}
     }
     window.khgTrack=track;
-    void track('page_view',{page:clean(document.title,200),platform:window.Capacitor?'capacitor':'web'});
+    if (!window.Capacitor?.isNativePlatform?.() && (matchMedia('(display-mode: standalone)').matches || navigator.standalone)) {
+      void track('page_view',{surface:'standalone_launch',audience:location.pathname.startsWith('/hero/')?'provider':'customer'});
+    } else void track('page_view',{page:clean(document.title,200),platform:window.Capacitor?'capacitor':'web'});
     const onClick=(event)=>{
       const target=event.target;
       if(!(target instanceof Element))return;
       const element=target.closest('a,button,[role="button"],[data-khg-event]');
-      if(!element)return;
+      if(!element || element.closest('[data-install-controls]'))return;
       const eventType=classify(element);
       void track(eventType,{cta:clean(element.dataset?.khgCta||element.textContent,200),page:element instanceof HTMLAnchorElement?element.href.slice(0,300):undefined,conversion_type:['booking_interest','application'].includes(eventType)?eventType:undefined});
     };
