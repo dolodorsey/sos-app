@@ -22,9 +22,13 @@ Use these definitions consistently unless a specific channel requires a shorter 
 
 > A CIVILLIAN is an everyday person who requires roadside assistance, mobile automotive services, or general vehicle-related assistance, whether for an unexpected vehicle problem or routine vehicle needs.
 
-Singular: **SUPERHERO**. Plural: **SUPERHEROS** (never with an E before the S). Singular: **CIVILLIAN**. Plural: **CIVILLIANS** (intentional branded spelling with two Ls). These terms describe roles, not current service availability, approval or dispatch readiness. Both definitions live in `src/content/sosLexicon.js` (`OFFICIAL_DEFINITION`, `CIVILLIAN_DEFINITION`) and are intended for the Supabase `public.sos_brand_content` definition mirror; change them together through a reviewed PR. `npm test` runs `tests/brand-spelling.test.mjs`, which fails on the conventional plural outside `config/brand-spelling-allowlist.json`.
+> S.O.S. (also written SOS) is the short name for Superheros On Standby, a roadside assistance and mobile automotive service platform that connects people seeking vehicle assistance (CIVILLIANS) with automotive service providers (SUPERHEROS).
 
-Public authority pages and structured data live under the canonical web entity at `https://superherosonstandby.com` — definitions at `/superheros/` and `/civillian/`, S.O.S. Knowledge Hub at `/wiki/`.
+SOS is the company/platform name in this branded context, not the international SOS distress signal. The platform is not an emergency-response service.
+
+Singular: **SUPERHERO**. Plural: **SUPERHEROS** (never with an E before the S). Singular: **CIVILLIAN**. Plural: **CIVILLIANS** (intentional branded spelling with two Ls). These terms describe roles, not current service availability, approval or dispatch readiness. All three definitions live in `src/content/sosLexicon.js` (`OFFICIAL_DEFINITION`, `CIVILLIAN_DEFINITION`, `SOS_DEFINITION`) and are intended for the Supabase `public.sos_brand_content` definition mirror; change them together through a reviewed PR. `npm test` runs `tests/brand-spelling.test.mjs`, which fails on the conventional plural outside `config/brand-spelling-allowlist.json`.
+
+Public authority pages and structured data live under the canonical web entity at `https://superherosonstandby.com` — definitions at `/superheros/`, `/civillian/`, and `/sos/`, S.O.S. Knowledge Hub at `/wiki/`.
 
 For media authority, trademark-reference, Wikipedia-readiness and media pipeline execution, agents must also read [`docs/SUPERHEROS_AUTHORITY_OPERATIONS.md`](./docs/SUPERHEROS_AUTHORITY_OPERATIONS.md).
 

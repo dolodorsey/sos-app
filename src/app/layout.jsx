@@ -32,6 +32,7 @@ export const metadata = {
   keywords: 'SUPERHEROS, Superheros On Standby, S.O.S., SOS, roadside assistance, towing, flat tire help, dead battery, vehicle lockout, mobile mechanic, roadside support',
   authors: [{ name: 'S.O.S. — Superheros On Standby' }],
   metadataBase: new URL('https://superherosonstandby.com'),
+  verification: { google: 'NY6jU5Xlu3i_zzWac3ziH99YJpE21DyZK6Efq-m8row', other: { 'msvalidate.01': '4BDB4BA91415BBF26FA39E2648C8BBD6' } },
   alternates: { canonical: '/' },
   icons: {
     icon: [

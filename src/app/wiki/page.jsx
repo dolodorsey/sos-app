@@ -50,6 +50,7 @@ export default function Page() {
       <p>{LEXICON[0].description}</p>
     </section>
     <section className="sos-authority-card wide sos-wiki-feature"><h2><a href="/civillian/">What does CIVILLIAN mean?</a></h2><p>{LEXICON.find(t => t.id === 'civillian').description}</p></section>
+    <section className="sos-authority-card wide sos-wiki-feature"><h2><a href="/sos/">What does SOS stand for?</a></h2><p>{LEXICON.find(t => t.id === 'sos').description}</p></section>
     <SOSWikiSearch entries={entries} />
     <section className="sos-wiki-group" aria-labelledby="sos-lexicon-title">
       <h2 id="sos-lexicon-title">S.O.S. lexicon</h2>
