@@ -2,7 +2,7 @@ import SOSDownloadSmart from "../../components/SOSDownloadSmart";
 
 export const metadata = {
   title: "Get the S.O.S. app",
-  description: "Get S.O.S. on your phone in one tap. Roadside help in Atlanta.",
+  description: "Add S.O.S. to your Home Screen. Roadside help in Atlanta.",
 };
 
 // One link for everyone. SOSDownloadSmart reads the phone and browser and shows
@@ -26,7 +26,7 @@ export default function DownloadPage() {
 
       <div style={{ marginBottom: "32px" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/sos-logo.webp" alt="S.O.S. Superheros On Standby" width={220} height={200} style={{ display: "block", width: "220px", height: "auto", margin: "0 auto 16px" }} />
+        <img src="/brand/sos-logo.webp" alt="S.O.S. Superheros On Standby" width={220} height={200} style={{ display: "block", width: "132px", height: "auto", margin: "0 auto 16px" }} />
         <h1 style={{ fontSize: "2.2rem", fontWeight: 800, margin: "0 0 8px", letterSpacing: "-0.02em" }}>
           Get the S.O.S. app
         </h1>
