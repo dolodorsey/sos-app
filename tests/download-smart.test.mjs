@@ -27,13 +27,14 @@ test('download page reads the phone and picks one next step', () => {
 test('in-app browsers get a one-tap escape, Android gets native install, computers get a QR', () => {
   assert.match(src, /x-safari-https:\/\//);
   assert.match(src, /package=com\.android\.chrome/);
-  assert.match(src, /promptEvent\.prompt\(\)/);
+  assert.match(src, /prompt\.prompt\(\)/);
   assert.match(src, /app-install-qr\?url=/);
-  assert.match(src, /install=1&coach=1/);
+  assert.ok(src.includes("provider?'/hero/get/':'/get/'"));
+  assert.doesNotMatch(src, /install=1&coach=1/);
 });
 
 test('iPhones switch to the App Store by themselves once Apple approves', () => {
-  assert.match(src, /itunes\.apple\.com\/lookup\?id=\$\{APP_STORE_ID\}/);
+  assert.match(src, /itunes\.apple\.com\/lookup\?id='\+APP_STORE_ID/);
   assert.match(src, /APP_STORE_ID = '6761696210'/);
   assert.match(src, /Download on the App Store/);
 });
@@ -42,12 +43,14 @@ test('download page keeps the logo, the Hero option and the 911 line; /get point
   assert.match(page, /SOSDownloadSmart/);
   assert.match(page, /\/brand\/sos-logo\.webp/);
   assert.match(page, /not an emergency service/);
-  assert.match(src, /I&apos;m a SUPERHERO \(service provider\)/);
+  assert.match(src, /I’m a SUPERHERO \(service provider\)/);
   assert.match(getPage, /from "\.\.\/download\/page"/);
 });
 
-test('download page previews every tap before they start', () => {
-  assert.match(src, /export function StepPreview/);
-  assert.match(src, /<StepPreview flow=\{previewFlow\}/);
-  assert.match(src, /THEN IN SAFARI/);
+test('installation instructions are inline and the provider page uses its own route', () => {
+  assert.match(src, /Add to Home Screen/);
+  assert.match(src, /Open as Web App/);
+  assert.match(src, /Copy link/);
+  assert.match(src, /Install app or Add to Home screen/);
+  assert.match(readFileSync(new URL('../src/app/hero/get/page.tsx', import.meta.url),'utf8'), /<SOSDownloadSmart provider/);
 });

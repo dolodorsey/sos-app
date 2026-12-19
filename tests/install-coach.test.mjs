@@ -54,9 +54,9 @@ test('install prompt uses native install when available, otherwise the coach', (
 
 test('install guide runs for customers as well as providers, never on internal tools', () => {
   assert.match(prompt, /const audienceFor = path => routeMatch\(path, excludedRoutes\) \? null : routeMatch\(path, providerRoutes\) \? 'provider' : 'customer'/);
-  assert.match(prompt, /excludedRoutes = \['\/ops', '\/admin', '\/download', '\/get'\]/);
+  assert.match(prompt, /excludedRoutes = \['\/ops', '\/admin', '\/download', '\/get', '\/hero\/get'\]/);
   assert.match(prompt, /ATLANTA ROADSIDE HELP/);
-  assert.match(prompt, /if \(!show && !provider && signedIn\(\)\) return null;/);
+  assert.doesNotMatch(prompt, /if \(!show && !provider && signedIn\(\)\) return null;/);
 });
 
 test('no fluff: coverage banner only appears when coverage cannot be checked; no browse-all launcher', () => {
@@ -117,11 +117,12 @@ test('guide follows along: share sheet jumps to its step, coming back finishes, 
   }
 });
 
-test('download page and app both show the install pop-up, and its QR goes to the download page', () => {
-  // Coming from the download page: the pop-up shows (its button opens the share sheet); no auto-start that skips it.
-  assert.match(prompt, /if \(forced\) timer = window\.setTimeout\(\(\) => \{ setShow\(true\);/);
-  assert.doesNotMatch(prompt, /forceCoach\(\) && isApple\) timer = window\.setTimeout\(\(\) => \{ setCoach/);
-  assert.match(prompt, /app-install-qr\?url='\+encodeURIComponent\(location\.origin\+'\/download\/'\)/);
+test('legacy coach links skip the extra iPhone dialog and QR preserves audience', () => {
+  assert.ok(prompt.includes("if (coachParam && isApple) setCoach(detectInstallFlow())"));
+  assert.ok(prompt.includes("location.origin+(provider?'/hero/get/':'/get/')"));
+  const guide=readFileSync(new URL('../src/components/SOSInstallCoach.jsx', import.meta.url),'utf8');
+  assert.doesNotMatch(guide, /coach_follow_along|gone > 900|track\('app_install'/);
+  assert.match(prompt, /addEventListener\('appinstalled', installedHandler\)/);
 });
 
 test('install pop-up never covers Hero uploads', async () => {
