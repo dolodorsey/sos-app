@@ -200,6 +200,8 @@ details.more>summary::-webkit-details-marker{display:none}
 .hcol>h3{margin:0;font:700 15px/1.2 var(--font);color:var(--c);display:flex;justify-content:space-between;gap:8px}
 .hcol>h3 small{font:500 12px/1.3 var(--mono);color:var(--mute)}
 .cap{white-space:pre-wrap}
+.thumb img{width:104px;height:104px;object-fit:cover;border-radius:8px;display:block;background:var(--panel3)}
+.myday>summary.late{color:#ff8a8a}
 
 /* resources */
 .link{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0}
@@ -349,7 +351,7 @@ function seatDays(c) {
 }
 const seatWord = (seats, call, visit, stop) => !seats.length || seats.some(x => x.kind === "caller") ? call : seats.some(x => x.kind === "street") ? stop : visit;
 function stats() {
-  const calls = me.calls || [], seats = me.seats || [], tasks = me.tasks || [], ck = me.checklist || [], posts = (me.social || {}).posts || [], r = me.reports || {};
+  const calls = me.calls || [], seats = me.seats || [], tasks = me.tasks || [], ck = me.checklist || [], so = me.social || {}, mine = so.mine || [], myToday = mine.filter(x => x.day === today()), posts = myToday.length ? myToday : (so.posts || []), r = me.reports || {};
   const sd = seats.map(seatDays);
   const dueNow = calls.reduce((a, c) => a + Number(c.due_today || 0), 0) + sd.reduce((a, s) => a + s.dueNow, 0);
   const callLate = calls.reduce((a, c) => a + Number(c.past_due || 0), 0) + sd.reduce((a, s) => a + s.late, 0);
@@ -358,7 +360,7 @@ function stats() {
   const ckDone = ck.filter(i => i.done).length, posted = posts.filter(x => x.posted).length;
   const logged = Number(seats.reduce((a, c) => a + Number(c.done_today || 0), 0));
   const totalWork = ck.length + planTotal, doneWork = ckDone + planWorked;
-  return { calls, seats, tasks, ck, posts, r, dueNow, callLate, planTotal, planWorked, tLate, tToday, ckDone, posted, logged,
+  return { calls, seats, tasks, ck, posts, mine, myToday, r, dueNow, callLate, planTotal, planWorked, tLate, tToday, ckDone, posted, logged,
     pct: totalWork ? Math.round(doneWork / totalWork * 100) : 0, doneWork, totalWork, word: seatWord(seats, "Calls", "Visits", "Stops") };
 }
 
@@ -395,7 +397,7 @@ function cardsHTML(s) {
     ${card("calls", "--c-close", "Past due", s.callLate + s.tLate, `<span>${s.callLate ? plural(s.callLate, s.word.toLowerCase().replace(/s$/, "")) : ""}${s.callLate && s.tLate ? " · " : ""}${s.tLate ? plural(s.tLate, "task") : ""}${s.callLate + s.tLate ? "" : "Nothing past due"}</span>`, s.callLate + s.tLate ? "bad" : "good")}
     ${card("tasks", "--c-tasks", "Tasks", s.tasks.length, `<span>${s.tToday ? s.tToday + " due today" : s.tasks.length ? "Open this week" : "None open"}</span>`)}
     ${card("today", "--c-check", "Checklist", s.ckDone + "/" + s.ck.length, `<div class="bar"><i style="width:${s.ck.length ? Math.round(s.ckDone / s.ck.length * 100) : 0}%"></i></div>`, s.ck.length && s.ckDone === s.ck.length ? "good" : "")}
-    ${card("social", "--c-social", "Social today", s.posted + "/" + s.posts.length, `<span>${s.posts.length ? "S.O.S. posts marked posted" : "No posts today"}</span>`, s.posts.length && s.posted === s.posts.length ? "good" : "")}
+    ${card("social", "--c-social", "Social today", s.posted + "/" + s.posts.length, `<span>${s.myToday.length ? "of your posts marked posted" : s.posts.length ? "S.O.S. posts marked posted" : "No posts today"}</span>`, s.posts.length && s.posted === s.posts.length ? "good" : "")}
     ${card(r.open ? "close" : "today", "--c-open", "Reports", r.close ? "Closed out" : r.open ? "Open sent" : "Not started", `<span>${r.close ? "Close report sent" : r.open ? "Close report due by end of day" : "Send your open report first"}</span>`, r.close ? "good" : "", 1)}
   </div>`;
 }
@@ -417,9 +419,11 @@ function weekHTML() {
   const t = today(), end = plusDays(7);
   const tasks = (me.tasks || []).filter(x => x.status !== "done" && x.due_on);
   const late = tasks.filter(x => String(x.due_on).slice(0, 10) < t), soon = tasks.filter(x => { const d = String(x.due_on).slice(0, 10); return d >= t && d <= end; });
-  if (!late.length && !soon.length) return "";
+  const mine = (me.social || {}).mine || [], myLate = mine.filter(x => x.day < t && !x.posted).length, myNow = mine.filter(x => x.day === t && !x.posted).length;
+  if (!late.length && !soon.length && !myLate && !myNow) return "";
+  const myChips = (myLate ? `<button type="button" class="mchip bad" data-tab="social">PAST DUE · ${plural(myLate, "post")} to put up</button>` : "") + (myNow ? `<button type="button" class="mchip" data-tab="social">Today · ${plural(myNow, "post")} to put up</button>` : "");
   const chip = (x, bad) => `<button type="button" class="mchip ${bad ? "bad" : ""}" data-tab="tasks">${bad ? "PAST DUE · " : esc(dayLabel(String(x.due_on).slice(0, 10))) + " · "}${esc(x.title || "")}</button>`;
-  return pn("week", "--c-week", "Needed to get done this week", late.length + soon.length, `<div class="must">${late.map(x => chip(x, 1)).join("")}${soon.map(x => chip(x, 0)).join("")}</div>`);
+  return pn("week", "--c-week", "Needed to get done this week", late.length + soon.length + (myLate ? 1 : 0) + (myNow ? 1 : 0), `<div class="must">${myChips}${late.map(x => chip(x, 1)).join("")}${soon.map(x => chip(x, 0)).join("")}</div>`);
 }
 function scheduleHTML() {
   const s = me.schedule || {}, blocks = s.today || [], m = nowMin(), posts = s.posts || [];
@@ -574,6 +578,28 @@ function postCard(p) {
     <div class="btns">${p.caption || p.hook ? `<button type="button" class="opt" data-copycap="${esc(p.id)}">Copy caption</button>` : ""}${p.by_me ? `<button type="button" class="opt" data-unpost="${esc(p.id)}">Undo posted</button>` : p.posted ? "" : `<button type="button" class="opt done" data-post="${esc(p.id)}">Mark posted</button>`}<button type="button" class="opt ${isOpen ? "on" : ""}" data-open="${esc(key)}">${isOpen ? "Close" : "Add the link"}</button></div>
     ${isOpen ? `<div class="log"><div><label for="po-link">Link to the post</label><input id="po-link" type="url" inputmode="url" placeholder="https://www.instagram.com/p/…" value="${esc(draft.link || "")}"></div><div class="btns"><button type="button" class="btn" data-postlink="${esc(p.id)}" ${busy ? "disabled" : ""}>Save link</button></div></div>` : ""}</div>`;
 }
+const PLACE = { feed: "Post on your feed", reel: "Reel on your feed", story: "Story" };
+function myPostCard(p) {
+  const key = "p:" + p.id, isOpen = open === key, link = safeUrl(p.link), f = safeUrl(p.file_url), th = safeUrl(p.thumb), st = p.place === "story", ok = p.status === "approved" || p.status === "posted" || p.posted;
+  return `<div class="it ${p.posted ? "done" : ""}" style="--c:var(--c-social)"><div class="top"><span class="n">${esc(time(p.at))}</span><span class="nm">${p.posted ? `<em class="tag on">Posted</em>` : ok ? "" : `<em class="tag due">Waiting on Dr. Dorsey's OK</em>`}<em class="tag ty">${esc(PLACE[p.place] || "Post")}</em>${esc(p.media === "video" ? "Video" : "Graphic")}</span></div>
+    ${th && f ? `<a class="thumb" href="${esc(f)}" target="_blank" rel="noreferrer"><img src="${esc(th)}" alt="${esc(p.file || "")}" loading="lazy" referrerpolicy="no-referrer"></a>` : ""}
+    <div class="ln">${f ? `<a href="${esc(f)}" target="_blank" rel="noreferrer">Open and save the file ↗</a>` : esc(p.file || "")}</div>
+    ${st ? `<div class="ln"><b style="color:var(--ink)">Type on your story:</b> ${esc(p.story)}</div><div class="ln"><b style="color:var(--ink)">Add a link sticker:</b> ${esc(p.sticker)} and tag @atlsuperheros</div>`
+         : `<details class="mini" ${p.day === today() ? "open" : ""}><summary>Caption and hashtags</summary><p class="cap">${esc(p.caption)}\n\n${esc(p.hashtags)}</p></details>`}
+    ${link ? `<div class="ln"><a href="${esc(link)}" target="_blank" rel="noreferrer">Open my post ↗</a></div>` : ""}
+    <div class="btns"><button type="button" class="opt" data-copymine="${esc(p.id)}">${st ? "Copy story text" : "Copy caption"}</button>${!ok ? "" : p.posted ? `<button type="button" class="opt" data-unpost="${esc(p.id)}">Undo posted</button>` : `<button type="button" class="opt done" data-post="${esc(p.id)}">Mark posted</button><button type="button" class="opt ${isOpen ? "on" : ""}" data-open="${esc(key)}">${isOpen ? "Close" : "Add the link"}</button>`}</div>
+    ${isOpen && ok && !p.posted ? `<div class="log"><div><label for="po-link">Link to your post</label><input id="po-link" type="url" inputmode="url" placeholder="https://www.instagram.com/p/…" value="${esc(draft.link || "")}"></div><div class="btns"><button type="button" class="btn" data-postlink="${esc(p.id)}" ${busy ? "disabled" : ""}>Save link</button></div></div>` : ""}</div>`;
+}
+function myPostsHTML() {
+  const mine = (me.social || {}).mine || [], td = today(), byDay = {};
+  if (!mine.length) return "";
+  mine.forEach(p => (byDay[p.day] = byDay[p.day] || []).push(p));
+  const waiting = mine.filter(x => !(x.status === "approved" || x.status === "posted" || x.posted)).length, done = mine.filter(x => x.posted).length;
+  const days = Object.keys(byDay).sort().map(d => { const ps = byDay[d], n = ps.filter(x => x.posted).length, late = d < td && n < ps.length;
+    return `<details class="more myday" ${d === td ? "open" : ""}><summary class="${late ? "late" : ""}">${esc(dayLabel(d))}${late ? " · PAST DUE" : ""} · ${n} of ${ps.length} posted</summary><div class="items" style="margin-top:8px">${ps.map(myPostCard).join("")}</div></details>`; }).join("");
+  return pn("social-mine", "--c-social", "Your posts this week", done + " of " + mine.length + " posted",
+    `<p class="hint">Post these on your own Instagram at the time shown. Open the file, save it to your phone, copy the caption, post, then tap Mark posted. Add the link to your post when you can.${waiting ? ` Posts marked Waiting on Dr. Dorsey's OK can't be put up yet.` : ""}</p>${days}`);
+}
 function socialView() {
   const so = me.social || {}, posts = so.posts || [], t = so.tallies || {};
   const byH = {}; posts.forEach(p => (byH[p.handle] = byH[p.handle] || []).push(p));
@@ -587,10 +613,10 @@ function socialView() {
     `${(so.daily || []).length ? `<ul class="clean" style="margin-bottom:10px">${so.daily.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
     <div class="tal">${TALLIES.map(([k, l]) => `<label class="tl"><span>${esc(l)}</span><input type="number" min="0" max="1000" inputmode="numeric" id="tl-${k}" value="${esc(t[k] == null ? "" : t[k])}" placeholder="0"></label>`).join("")}</div>
     <div class="btns"><button type="button" class="btn" data-tallies="1" ${busy ? "disabled" : ""}>Save my numbers</button></div>`);
-  const board = pn("social-posts", "--c-social", "S.O.S. posts on the calendar today", posts.filter(x => x.posted).length + " of " + posts.length + " posted",
+  const board = pn("social-posts", "--c-social", "S.O.S. page posts today · share them to your story", posts.filter(x => x.posted).length + " of " + posts.length + " posted",
     handles.length ? `<div class="cols3" style="margin-top:8px">${handles.map(col).join("")}</div>` : `<div class="empty">No S.O.S. posts on the calendar today.</div>`);
   const rules = (so.rules || []).length ? pn("social-rules", "--c-rules", "Rules for every S.O.S. post", so.rules.length, `<ul class="clean">${so.rules.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`) : "";
-  return `<div class="cols">${nums}${rules}</div>${board}`;
+  return `${myPostsHTML()}<div class="cols">${nums}${rules}</div>${board}`;
 }
 
 /* ---------- Close out ---------- */
@@ -650,6 +676,7 @@ function infoView() {
   return `<div class="cols3">${folders}${links}${nda}</div>${news}`;
 }
 const WHATS_NEW = [
+  ["2026-12-14", "Your own posts for the week are in Social media: the file to save, the caption and hashtags, a Copy button and Mark posted. Each post opens once Dr. Dorsey gives the OK."],
   ["2026-12-14", "New look, built like Dr. Dorsey's Focus board: a tab bar at the top shows one part at a time (Today, Call list, Tasks, Social media, Close out, Links and paperwork), and every section has its own colour."],
   ["2026-12-14", "Switching tabs no longer loses your page. Refreshing keeps you on the same tab."],
   ["2026-12-14", "S.O.S. only. The clothing store codes are gone; S.O.S. links to send are in Links and paperwork."],
@@ -731,6 +758,9 @@ document.addEventListener("click", async e => {
   if (ck && !busy) { keep(); const done = ck.dataset.done !== "1"; await save({ kind: "check", id: ck.dataset.check, done }, done ? "Checked" : "Unchecked"); return; }
   const b = e.target.closest("button"); if (!b || b.disabled) return;
   if (b.dataset.seen) { keep(); await save({ kind: "focus_seen" }, "Thanks. Dr. Dorsey can see you've got it."); return; }
+  if (b.dataset.copymine) { const po = ((me.social || {}).mine || []).find(x => String(x.id) === b.dataset.copymine);
+    const txt = !po ? "" : po.place === "story" ? po.story + "\n" + po.sticker : po.caption + "\n\n" + po.hashtags;
+    try { await navigator.clipboard.writeText(txt); toast(po && po.place === "story" ? "Story text copied" : "Caption copied"); } catch (_) { toast("Press and hold the caption to copy it"); } return; }
   if (b.dataset.copycap) { const po = ((me.social || {}).posts || []).find(x => String(x.id) === b.dataset.copycap); const txt = po ? [po.hook, po.caption].filter(Boolean).join("\n\n") : "";
     try { await navigator.clipboard.writeText(txt); toast("Caption copied"); } catch (_) { toast("Press and hold the caption to copy it"); } return; }
   if (b.dataset.copy) { try { await navigator.clipboard.writeText(b.dataset.copy); toast("Copied " + b.dataset.copy); } catch (_) { toast(b.dataset.copy); } return; }
