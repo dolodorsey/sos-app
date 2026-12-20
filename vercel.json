@@ -17,6 +17,606 @@
   ],
   "redirects": [
     {
+      "source": "/get-hero",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-website-main_site",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-website-main_site",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/instagram_bio/superheros_onstandby",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-instagram_bio-superheros_onstandby",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/instagram_bio/superheros_onstandby/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-instagram_bio-superheros_onstandby",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/instagram_bio/atlsuperheros",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-instagram_bio-atlsuperheros",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/instagram_bio/atlsuperheros/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-instagram_bio-atlsuperheros",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/instagram_bio/sos_atl",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-instagram_bio-sos_atl",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/instagram_bio/sos_atl/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-instagram_bio-sos_atl",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/instagram_story/superheros_onstandby",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-instagram_story-superheros_onstandby",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/instagram_story/superheros_onstandby/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-instagram_story-superheros_onstandby",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/instagram_story/atlsuperheros",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-instagram_story-atlsuperheros",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/instagram_story/atlsuperheros/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-instagram_story-atlsuperheros",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/instagram_story/sos_atl",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-instagram_story-sos_atl",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/instagram_story/sos_atl/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-instagram_story-sos_atl",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/qr/parking_flyer",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-qr-parking_flyer",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/qr/parking_flyer/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-qr-parking_flyer",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/qr/vehicle_sticker",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-qr-vehicle_sticker",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/qr/vehicle_sticker/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-qr-vehicle_sticker",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/qr/station_network",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-qr-station_network",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/qr/station_network/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-qr-station_network",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/qr/street_team",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-qr-street_team",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/qr/street_team/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-qr-street_team",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/website/main_site",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-website-main_site",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/download/website/main_site/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-website-main_site",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/instagram_bio/superheros_onstandby",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-instagram_bio-superheros_onstandby",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/instagram_bio/superheros_onstandby/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-instagram_bio-superheros_onstandby",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/instagram_bio/atlsuperheros",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-instagram_bio-atlsuperheros",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/instagram_bio/atlsuperheros/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-instagram_bio-atlsuperheros",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/instagram_bio/sos_atl",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-instagram_bio-sos_atl",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/instagram_bio/sos_atl/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-instagram_bio-sos_atl",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/instagram_story/superheros_onstandby",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-instagram_story-superheros_onstandby",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/instagram_story/superheros_onstandby/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-instagram_story-superheros_onstandby",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/instagram_story/atlsuperheros",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-instagram_story-atlsuperheros",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/instagram_story/atlsuperheros/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-instagram_story-atlsuperheros",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/instagram_story/sos_atl",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-instagram_story-sos_atl",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/instagram_story/sos_atl/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-instagram_story-sos_atl",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/qr/parking_flyer",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-qr-parking_flyer",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/qr/parking_flyer/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-qr-parking_flyer",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/qr/vehicle_sticker",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-qr-vehicle_sticker",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/qr/vehicle_sticker/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-qr-vehicle_sticker",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/qr/station_network",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-qr-station_network",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/qr/station_network/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-qr-station_network",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/qr/street_team",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-qr-street_team",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/qr/street_team/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-qr-street_team",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/website/main_site",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-website-main_site",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/civilian/website/main_site/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-civilian-website-main_site",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/instagram_bio/superheros_onstandby",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-instagram_bio-superheros_onstandby",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/instagram_bio/superheros_onstandby/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-instagram_bio-superheros_onstandby",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/instagram_bio/atlsuperheros",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-instagram_bio-atlsuperheros",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/instagram_bio/atlsuperheros/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-instagram_bio-atlsuperheros",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/instagram_bio/sos_atl",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-instagram_bio-sos_atl",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/instagram_bio/sos_atl/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-instagram_bio-sos_atl",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/instagram_story/superheros_onstandby",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-instagram_story-superheros_onstandby",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/instagram_story/superheros_onstandby/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-instagram_story-superheros_onstandby",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/instagram_story/atlsuperheros",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-instagram_story-atlsuperheros",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/instagram_story/atlsuperheros/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-instagram_story-atlsuperheros",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/instagram_story/sos_atl",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-instagram_story-sos_atl",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/instagram_story/sos_atl/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-instagram_story-sos_atl",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/qr/parking_flyer",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-qr-parking_flyer",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/qr/parking_flyer/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-qr-parking_flyer",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/qr/vehicle_sticker",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-qr-vehicle_sticker",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/qr/vehicle_sticker/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-qr-vehicle_sticker",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/qr/station_network",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-qr-station_network",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/qr/station_network/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-qr-station_network",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/qr/street_team",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-qr-street_team",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/qr/street_team/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-qr-street_team",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/website/main_site",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-website-main_site",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/superhero/website/main_site/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-superhero-website-main_site",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/instagram_bio/superheros_onstandby",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-instagram_bio-superheros_onstandby",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/instagram_bio/superheros_onstandby/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-instagram_bio-superheros_onstandby",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/instagram_bio/atlsuperheros",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-instagram_bio-atlsuperheros",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/instagram_bio/atlsuperheros/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-instagram_bio-atlsuperheros",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/instagram_bio/sos_atl",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-instagram_bio-sos_atl",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/instagram_bio/sos_atl/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-instagram_bio-sos_atl",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/instagram_story/superheros_onstandby",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-instagram_story-superheros_onstandby",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/instagram_story/superheros_onstandby/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-instagram_story-superheros_onstandby",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/instagram_story/atlsuperheros",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-instagram_story-atlsuperheros",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/instagram_story/atlsuperheros/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-instagram_story-atlsuperheros",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/instagram_story/sos_atl",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-instagram_story-sos_atl",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/instagram_story/sos_atl/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-instagram_story-sos_atl",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/qr/parking_flyer",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-qr-parking_flyer",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/qr/parking_flyer/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-qr-parking_flyer",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/qr/vehicle_sticker",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-qr-vehicle_sticker",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/qr/vehicle_sticker/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-qr-vehicle_sticker",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/qr/station_network",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-qr-station_network",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/qr/station_network/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-qr-station_network",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/qr/street_team",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-qr-street_team",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/qr/street_team/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-qr-street_team",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/website/main_site",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-website-main_site",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/team/website/main_site/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-team-website-main_site",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/instagram_bio/superheros_onstandby",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-instagram_bio-superheros_onstandby",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/instagram_bio/superheros_onstandby/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-instagram_bio-superheros_onstandby",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/instagram_bio/atlsuperheros",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-instagram_bio-atlsuperheros",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/instagram_bio/atlsuperheros/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-instagram_bio-atlsuperheros",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/instagram_bio/sos_atl",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-instagram_bio-sos_atl",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/instagram_bio/sos_atl/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-instagram_bio-sos_atl",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/instagram_story/superheros_onstandby",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-instagram_story-superheros_onstandby",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/instagram_story/superheros_onstandby/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-instagram_story-superheros_onstandby",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/instagram_story/atlsuperheros",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-instagram_story-atlsuperheros",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/instagram_story/atlsuperheros/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-instagram_story-atlsuperheros",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/instagram_story/sos_atl",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-instagram_story-sos_atl",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/instagram_story/sos_atl/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-instagram_story-sos_atl",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/qr/parking_flyer",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-qr-parking_flyer",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/qr/parking_flyer/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-qr-parking_flyer",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/qr/vehicle_sticker",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-qr-vehicle_sticker",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/qr/vehicle_sticker/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-qr-vehicle_sticker",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/qr/station_network",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-qr-station_network",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/qr/station_network/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-qr-station_network",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/qr/street_team",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-qr-street_team",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/qr/street_team/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-qr-street_team",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/website/main_site",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-website-main_site",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/partner/website/main_site/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-partner-website-main_site",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/flyer",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-qr-parking_flyer",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/flyer/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-qr-parking_flyer",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/sticker",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-qr-vehicle_sticker",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/sticker/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-qr-vehicle_sticker",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/station",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-qr-station_network",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/station/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-qr-station_network",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/street",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-qr-street_team",
+      "permanent": false
+    },
+    {
+      "source": "/get-hero/street/",
+      "destination": "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/marketing-link-redirect?c=sos-email-download-qr-street_team",
+      "permanent": false
+    },
+    {
       "source": "/",
       "has": [
         {
