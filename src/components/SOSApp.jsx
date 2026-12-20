@@ -1,4 +1,5 @@
 import React,{useState,useEffect}from'react';
+import{sosSocialSignupMetadata}from'../lib/sos-social-tracking.mjs';
 import NotNineOneOneGate,{hasAcknowledgedNot911}from'./NotNineOneOneGate';
 import PasswordInput from './PasswordInput';
 import{requestCustomerMission}from'../lib/sosMissionClient';
@@ -198,7 +199,7 @@ function SOSAppInner(){
     try{
       if(authMode==='signup'){
         if(!name.trim()){setErr('Enter your name');setLoading(false);return;}
-        const created=await sbAuth('signup',{email,password:pw,data:{full_name:name.trim(),role:authRole,app:'sos'}});
+        const created=await sbAuth('signup',{email,password:pw,data:{full_name:name.trim(),role:authRole,app:'sos',...sosSocialSignupMetadata()}});
         if(isExistingAccount(created)){await sendSetPasswordLink(email,authRole==='hero'?'hero':'app');setErr(EXISTING_ACCOUNT_MESSAGE);setLoading(false);return;}
       }
       const d=await sbAuth('token?grant_type=password',{email,password:pw});
