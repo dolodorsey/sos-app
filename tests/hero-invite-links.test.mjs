@@ -33,7 +33,9 @@ test('sosatl.com short links forward to the sign-up page', () => {
     'www.sosatl.com /:code([A-Za-z0-9]{8})', 'www.sosatl.com /:code([A-Za-z0-9]{8})/'])
   for (const r of cfg.redirects) {
     assert.doesNotMatch(r.source, /\)\/?\?$/, 'Vercel rejects an optional trailing slash after a param pattern')
-    assert.match(r.destination, /^https:\/\/superherosonstandby\.com\/hero\/apply\//)
+    if (r.source === "/get-hero" || r.source.startsWith("/get-hero/")) {
+      assert.match(r.destination, /^https:\/\/wfkohcwxxsrhcxhepfql\.supabase\.co\/functions\/v1\/marketing-link-redirect\?c=sos-email-/)
+    } else assert.match(r.destination, /^https:\/\/superherosonstandby\.com\/hero\/apply\//)
   }
   assert.equal(codes[0].destination, 'https://superherosonstandby.com/hero/apply/?i=:code')
 })
