@@ -20,7 +20,7 @@ function InstallQr({provider}){
 const DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
 const providerRoutes = ['/hero', '/provider', '/become-a-provider', '/launch-updates'];
 // Internal tools never get the install prompt.
-const excludedRoutes = ['/ops', '/admin', '/download', '/get'];
+const excludedRoutes = ['/ops', '/admin', '/download', '/get', '/get-sos'];
 const routeMatch = (path, prefixes) => prefixes.some(prefix => path === prefix || path.startsWith(prefix + '/'));
 const audienceFor = path => routeMatch(path, excludedRoutes) ? null : routeMatch(path, providerRoutes) ? 'provider' : 'customer';
 const signedIn = () => { try { return Boolean(JSON.parse(localStorage.getItem('sos_session'))?.access_token); } catch { return false; } };
