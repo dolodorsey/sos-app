@@ -1,6 +1,6 @@
 const SESSION_KEY='sos-social-source:v2';
 const TTL=24*60*60*1000;
-const VALID=/^s-o-s-[0-9a-f]{16}$/;
+const VALID=/^(?:s-o-s-[0-9a-f]{16}|sos-email-(?:download|civilian|superhero|team|partner)-(?:instagram_bio|instagram_story|qr|website)-(?:superheros_onstandby|atlsuperheros|sos_atl|parking_flyer|vehicle_sticker|station_network|street_team|main_site))$/;
 export function signupSourceMetadata(search,raw,now=Date.now()){
   const incoming=new URLSearchParams(search||'').get('khg_track');
   if(incoming!==null)return VALID.test(incoming)?{sos_social_tracking_code:incoming}:{};
