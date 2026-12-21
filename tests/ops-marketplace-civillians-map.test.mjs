@@ -10,6 +10,8 @@ test('live marketplace function stays operator-only', ()=>{
   assert.match(sql,/is_marketplace_operator\(auth\.uid\(\)\)/);
   assert.match(sql,/revoke all on function public\.sos_ops_marketplace_live\(\) from public, anon/);
   assert.match(sql,/security definer/);
+  assert.match(sql,/revoke all on function public\.sos_ops_marketplace_snapshot_service\(\) from public, anon, authenticated/);
+  assert.match(sql,/grant execute on function public\.sos_ops_marketplace_snapshot_service\(\) to service_role/);
 });
 
 test('live marketplace returns every CIVILLIAN and map points', ()=>{

@@ -1,11 +1,11 @@
 -- S.O.S. admin: live marketplace now also returns every CIVILLIAN (customer) account
 -- with live status (open request, last sign-in, requests) and map coordinates for
--- SUPERHEROS (last GPS) and customer requests (pickup point). Operators only.
-create or replace function public.sos_ops_marketplace_live()
+-- SUPERHEROS (last GPS) and customer requests (pickup point). Operators only; the founder
+-- dashboard reads the same snapshot through the sos-admin-users bridge (service role).
+create or replace function public.sos_ops_marketplace_snapshot_service()
 returns jsonb language plpgsql stable security definer set search_path to 'pg_catalog','public','private' as $$
 declare v jsonb; v_day timestamptz := date_trunc('day', now() at time zone 'America/New_York') at time zone 'America/New_York';
 begin
-  if not private.is_marketplace_operator(auth.uid()) then raise exception 'Marketplace operator access required' using errcode='42501'; end if;
   with missions as (
     select m.*, cu.first_name||' '||coalesce(left(cu.last_name,1)||'.','') customer_name, cu.phone customer_phone,
            hu.first_name||' '||coalesce(left(hu.last_name,1)||'.','') hero_name,
@@ -77,5 +77,17 @@ begin
   return v;
 end $$;
 
+-- The snapshot itself has no caller check: only the service role may run it (the founder
+-- dashboard reaches it through the sos-admin-users bridge, which checks its own key).
+revoke all on function public.sos_ops_marketplace_snapshot_service() from public, anon, authenticated;
+grant execute on function public.sos_ops_marketplace_snapshot_service() to service_role;
+
+-- Operators in the S.O.S. admin page: same snapshot behind the operator check.
+create or replace function public.sos_ops_marketplace_live()
+returns jsonb language plpgsql stable security definer set search_path to 'pg_catalog','public','private' as $$
+begin
+  if not private.is_marketplace_operator(auth.uid()) then raise exception 'Marketplace operator access required' using errcode='42501'; end if;
+  return public.sos_ops_marketplace_snapshot_service();
+end $$;
 revoke all on function public.sos_ops_marketplace_live() from public, anon;
 grant execute on function public.sos_ops_marketplace_live() to authenticated;
