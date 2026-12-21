@@ -1,0 +1,11 @@
+status,channel,intent,label,proposed_url
+HOLD_UNTIL_LIVE,instagram_bio,download,Download the S.O.S. App,https://superherosonstandby.com/get-sos/?intent=download&src=instagram_bio&campaign=atl_launch&placement=canonical_ig
+HOLD_UNTIL_LIVE,instagram_bio,civilian,Register as a Civilian,https://superherosonstandby.com/get-sos/?intent=civilian&src=instagram_bio&campaign=atl_launch&placement=canonical_ig
+HOLD_UNTIL_LIVE,instagram_bio,superhero,Become a Superhero,https://superherosonstandby.com/get-sos/?intent=superhero&src=instagram_bio&campaign=atl_launch&placement=canonical_ig
+HOLD_UNTIL_LIVE,instagram_bio,team,Join Our Team,https://superherosonstandby.com/get-sos/?intent=team&src=instagram_bio&campaign=atl_launch&placement=canonical_ig
+HOLD_UNTIL_LIVE,instagram_bio,partner,Become a Partner,https://superherosonstandby.com/get-sos/?intent=partner&src=instagram_bio&campaign=atl_launch&placement=canonical_ig
+HOLD_UNTIL_LIVE,qr,civilian,Parking Flyer,https://superherosonstandby.com/get-sos/?intent=civilian&src=qr&campaign=atl_launch&placement=parking_flyer
+HOLD_UNTIL_LIVE,qr,download,Street Team,https://superherosonstandby.com/get-sos/?intent=download&src=qr&campaign=atl_launch&placement=street_team
+HOLD_UNTIL_LIVE,qr,superhero,Tow Truck Recruitment,https://superherosonstandby.com/get-sos/?intent=superhero&src=qr&campaign=atl_launch&placement=tow_recruitment
+HOLD_UNTIL_LIVE,qr,team,Hiring,https://superherosonstandby.com/get-sos/?intent=team&src=qr&campaign=atl_launch&placement=hiring
+HOLD_UNTIL_LIVE,qr,partner,Station Network,https://superherosonstandby.com/get-sos/?intent=partner&src=qr&campaign=atl_launch&placement=station_network

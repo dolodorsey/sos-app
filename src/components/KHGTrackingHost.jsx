@@ -45,13 +45,20 @@ export default function KHGTrackingHost(){
             metadata:{event_id:crypto.randomUUID(),path:`${location.pathname}${location.search}`.slice(0,500),referrer_domain:referrerDomain(),app:'s-o-s',channel:'app',...metadata},
           }),
         });
-        if(!response.ok)return;
+        if(!response.ok)return false;
         const result=await response.json().catch(()=>null);
         if(result?.tracking_code){code=result.tracking_code;setStored(`khg_track:${BRAND_KEY}`,code)}
-      }catch{}
+        return result?.ok===true;
+      }catch{return false}
     }
     window.khgTrack=track;
     void track('page_view',{page:clean(document.title,200),platform:window.Capacitor?'capacitor':'web'});
+
+    // A homescreen launch is observed PWA use, not a native-store download.
+    if(!window.Capacitor?.isNativePlatform?.() && (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone===true)){
+      const key='sos:first-standalone-open:v1';
+      if(!getStored(key))void track('app_install',{variant:'first_standalone_open',platform:navigator.standalone===true?'ios':'web'}).then(ok=>{if(ok)setStored(key,'1')});
+    }
     const onClick=(event)=>{
       const target=event.target;
       if(!(target instanceof Element))return;
