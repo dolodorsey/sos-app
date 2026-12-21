@@ -15,3 +15,10 @@ test('uses only bounded same-session fallback; invalid incoming values do not re
  assert.deepEqual(signupSourceMetadata('',JSON.stringify({code,at:now+1}),now),{});
  assert.deepEqual(signupSourceMetadata('',null,now),{});
 });
+
+test('acquisition code survives the same-session sign-up metadata flow',()=>{
+ const code='sos-email-civilian-qr-parking_flyer';
+ assert.deepEqual(signupSourceMetadata('?khg_track='+code,null,now),{sos_social_tracking_code:code});
+ assert.deepEqual(signupSourceMetadata('',JSON.stringify({code,at:now-100}),now),{sos_social_tracking_code:code});
+ assert.deepEqual(signupSourceMetadata('?khg_track=sos-email-other-qr-parking_flyer',null,now),{});
+});

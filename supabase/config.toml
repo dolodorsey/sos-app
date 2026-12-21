@@ -18,3 +18,13 @@ verify_jwt = false
 
 [functions.sos-founder-status]
 verify_jwt = true
+
+# Merge these entries into supabase/config.toml when deploying the reviewed branch.
+# These endpoints use their own strict authorization/validation; the worker is
+# authenticated with a separate server-only token, and webhook uses Svix HMAC.
+[functions.sos-email-intake]
+verify_jwt = false
+[functions.sos-email-worker]
+verify_jwt = false
+[functions.sos-email-webhook]
+verify_jwt = false
