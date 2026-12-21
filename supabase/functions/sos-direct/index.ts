@@ -44,6 +44,13 @@ Deno.serve(async(req)=>{
  const raw=await req.text();if(raw.length>8192)return json({error:"Request too large"},413);
  const body=JSON.parse(raw);const action=body.action;
  const cfg=needData(await db.from("sos_direct_config").select("guest_booking_enabled,checkout_enabled,commission_bps").eq("singleton",true).single());
+ if(action==="activity"){
+  if(!await bridge(req))return json({error:"Forbidden"},403);
+  const page=body.page===undefined?0:body.page;
+  if(!Number.isSafeInteger(page)||page<0||page>1000000)return json({error:"Invalid page"},400);
+  const result=await db.from("v_sos_direct_activity_v1").select("*",{count:"exact"}).order("created_at",{ascending:false}).order("booking_id",{ascending:false}).range(page*100,page*100+99);
+  return json({brand_key:"SOS",page,page_size:100,total:result.count??0,rows:needData(result),source_at:new Date().toISOString()});
+ }
  if(action==="summary"){
   if(!await bridge(req))return json({error:"Forbidden"},403);
   // Reconcile only existing direct sessions; no new payments are created here.
