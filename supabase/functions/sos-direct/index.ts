@@ -8,13 +8,15 @@ const origins=new Set([site,"https://www.superherosonstandby.com","https://thesu
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const channels=new Set(["phone","in_person","provider_link","qr","repeat_customer","other"]);
 const fields="id,hero_id,source,service,customer_name,customer_contact,service_address,scheduled_at,status,amount_cents,commission_bps,platform_fee_cents,hero_share_cents,currency,created_at,updated_at";
-const paymentFields="booking_id,status,mode,amount_cents,platform_fee_cents,hero_share_cents,refund_cents,dispute_open,paid_at,reconciled_at";
+const paymentFields="booking_id,status,mode,settlement_type,amount_cents,platform_fee_cents,hero_share_cents,refund_cents,dispute_open,paid_at,reconciled_at";
 const sha=async(s:string)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,"0")).join("");
 function needData<T>(r:{data:T,error:any}):T {if(r.error)throw new Error("Database operation failed");return r.data;}
 function clean(x:unknown,n:number){return typeof x==="string"?x.trim().slice(0,n):""}
 function scheduled(x:unknown){if(!x)return null; const d=new Date(String(x));if(!Number.isFinite(d.valueOf())||d.valueOf()<Date.now()-60000||d.valueOf()>Date.now()+365*86400000)throw new Error("Invalid schedule");return d.toISOString();}
 function amount(x:unknown){if(!Number.isSafeInteger(x)||Number(x)<100||Number(x)>1000000)throw new Error("Enter a price between $1 and $10,000.");return Number(x);}
-function stripe(){const k=Deno.env.get("STRIPE_SECRET_KEY");if(!k)throw new Error("Payment configuration unavailable");return new Stripe(k,{httpClient:Stripe.createFetchHttpClient()});}
+async function stripeRuntime(){let k=Deno.env.get("STRIPE_SECRET_KEY")||"";if(!k){const {data,error}=await db.rpc("sos_get_runtime_secret",{secret_name:"STRIPE_SECRET_KEY"});if(!error&&typeof data==="string")k=data.trim();}const mode=/^(sk|rk)_live_/.test(k)?"live":/^(sk|rk)_test_/.test(k)?"test":null;if(!mode)throw new Error("Payment configuration unavailable");return {client:new Stripe(k,{httpClient:Stripe.createFetchHttpClient()}),mode};}
+async function stripe(){return (await stripeRuntime()).client;}
+async function payoutRoute(hero:any){const profile=needData(await db.from("sos_hero_payout_profiles").select("payout_preference,tax_form_status,mail_name,mail_line1,mail_city,mail_state,mail_zip").eq("hero_id",hero.id).maybeSingle());const ready=profile?.payout_preference==="mailed_check"&&profile.tax_form_status==="received"&&["mail_name","mail_line1","mail_city","mail_state","mail_zip"].every(k=>typeof profile[k]==="string"&&profile[k].trim());if(ready)return {settlement_type:"mailed_check",stripe_connect_id:null};if(hero.stripe_connect_id&&profile?.payout_preference!=="mailed_check")return {settlement_type:"stripe_connect",stripe_connect_id:hero.stripe_connect_id};return null;}
 async function bridge(req:Request){const k=req.headers.get("x-sos-admin-key")||"";if(k.length<32)return false;const env=Deno.env.get("SOS_ADMIN_BRIDGE_KEY")||"";if(env&&await sha(env)===await sha(k))return true;const {data}=await db.from("sos_admin_bridge_keys").select("label").eq("key_hash",await sha(k)).is("revoked_at",null).maybeSingle();return !!data;}
 async function actor(req:Request){const h=req.headers.get("authorization")||"";if(!h.startsWith("Bearer "))return null;const {data,error}=await db.auth.getUser(h.slice(7));if(error||!data.user)return null;const {data:hero}=await db.from("sos_heroes").select("id,verification_status,is_demo,stripe_connect_id,services_enabled").eq("user_id",data.user.id).maybeSingle();return hero?.verification_status==="verified"&&!hero.is_demo?hero:null;}
 async function record(id:string,type:string,key:string,actor:string,details:object={}){const {error}=await db.from("sos_direct_events").upsert({booking_id:id,event_type:type,event_key:key,actor_type:actor,details},{onConflict:"event_key",ignoreDuplicates:true});if(error)throw new Error("Audit write failed");}
@@ -26,7 +28,8 @@ async function reconcile(row:any,s:Stripe){
  let status=row.status, paidAt=row.paid_at, refund=Number(row.refund_cents)||0, dispute=row.dispute_open, transfer=row.stripe_transfer_id;
  if(session.payment_status==="paid"&&pi?.status==="succeeded"&&charge?.paid){
   const destination=typeof pi.transfer_data?.destination==="string"?pi.transfer_data.destination:pi.transfer_data?.destination?.id;
-  if(pi.amount_received!==Number(row.amount_cents)||pi.application_fee_amount!==Number(row.platform_fee_cents)||destination!==row.stripe_connect_id||pi.metadata?.sos_direct_booking_id!==row.booking_id)throw new Error("Settlement mismatch");
+  const check=row.settlement_type==="mailed_check";
+  if(pi.amount_received!==Number(row.amount_cents)||pi.metadata?.sos_direct_booking_id!==row.booking_id||(pi.metadata?.settlement_type||"stripe_connect")!==row.settlement_type||(!check&&(pi.application_fee_amount!==Number(row.platform_fee_cents)||destination!==row.stripe_connect_id))||(check&&(pi.application_fee_amount!=null||destination!=null)))throw new Error("Settlement mismatch");
   paidAt=paidAt||new Date(charge.created*1000).toISOString();refund=charge.amount_refunded||0;dispute=charge.disputed===true;
   transfer=typeof charge.transfer==="string"?charge.transfer:charge.transfer?.id||null;
   status=dispute?"disputed":refund===Number(row.amount_cents)?"refunded":refund>0?"partially_refunded":"paid";
@@ -56,8 +59,8 @@ Deno.serve(async(req)=>{
   // Reconcile only existing direct sessions; no new payments are created here.
   let reconciliation_errors=0;
   const rows=needData(await db.from("sos_direct_payments").select("*").not("stripe_checkout_session_id","is",null).order("reconciled_at",{ascending:true,nullsFirst:true}).limit(50));
-  if(rows.length){try{const s=stripe();for(const row of rows){try{await reconcile(row,s)}catch{reconciliation_errors++}}}catch{reconciliation_errors=rows.length;}}
-  return json({summary:needData(await db.from("v_sos_direct_command_v1").select("*").single()),daily:needData(await db.from("v_sos_direct_daily_v1").select("*").order("report_date",{ascending:false}).limit(800)),recent:needData(await db.from("v_sos_direct_activity_v1").select("*").order("created_at",{ascending:false}).limit(200)),reconciliation_errors});
+  if(rows.length){try{const s=await stripe();for(const row of rows){try{await reconcile(row,s)}catch{reconciliation_errors++}}}catch{reconciliation_errors=rows.length;}}
+  return json({summary:{...needData(await db.from("v_sos_direct_command_v1").select("*").single()),...needData(await db.from("v_sos_direct_payout_command_v1").select("*").single())},daily:needData(await db.from("v_sos_direct_daily_v1").select("*").order("report_date",{ascending:false}).limit(800)),recent:needData(await db.from("v_sos_direct_activity_v1").select("*").order("created_at",{ascending:false}).limit(200)),reconciliation_errors});
  }
  if(action==="public_profile"||action==="request"){
   if(!cfg.guest_booking_enabled)return json({error:"Direct online booking is not available yet."},503);
@@ -78,7 +81,7 @@ Deno.serve(async(req)=>{
  }
  const hero=await actor(req);if(!hero)return json({error:"Verified Superhero sign-in required"},403);
  if(action==="list"){
-  return json({config:cfg,profile:needData(await db.from("sos_direct_profiles").select("slug,display_name,published").eq("hero_id",hero.id).maybeSingle()),bookings:needData(await db.from("sos_direct_bookings").select(fields).eq("hero_id",hero.id).order("created_at",{ascending:false}).limit(100)),payments:needData(await db.from("sos_direct_payments").select(paymentFields).eq("hero_id",hero.id).order("created_at",{ascending:false}).limit(100)),connected:!!hero.stripe_connect_id});
+  return json({config:cfg,profile:needData(await db.from("sos_direct_profiles").select("slug,display_name,published").eq("hero_id",hero.id).maybeSingle()),bookings:needData(await db.from("sos_direct_bookings").select(fields).eq("hero_id",hero.id).order("created_at",{ascending:false}).limit(100)),payments:needData(await db.from("sos_direct_payments").select(paymentFields).eq("hero_id",hero.id).order("created_at",{ascending:false}).limit(100)),connected:!!hero.stripe_connect_id,payout_ready:!!await payoutRoute(hero),payout_route:(await payoutRoute(hero))?.settlement_type||null});
  }
  if(action==="profile"){
   const slug=clean(body.slug,64), name=clean(body.display_name,100);if(!/^[a-z0-9][a-z0-9-]{2,63}$/.test(slug)||name.length<2)return json({error:"Choose a valid slug and display name"},400);
@@ -108,21 +111,21 @@ Deno.serve(async(req)=>{
   await record(b.id,"status_"+updated.status,"status:"+b.id+":"+updated.status,"hero");return json({booking:updated});
  }
  if(action==="refresh_payment"){
-  if(p?.stripe_checkout_session_id)await reconcile(p,stripe());
+  if(p?.stripe_checkout_session_id)await reconcile(p,await stripe());
   return json({payment:needData(await db.from("sos_direct_payments").select(paymentFields).eq("booking_id",b.id).maybeSingle())});
  }
  if(action==="checkout"){
   if(!cfg.checkout_enabled)return json({error:"Direct checkout is awaiting payout and payment QA."},503);
-  if(!hero.stripe_connect_id)return json({error:"Connect your verified payout account first."},409);
+  const route=await payoutRoute(hero);if(!route)return json({error:"Complete your approved payout setup first."},409);
   if(!["quoted","confirmed","in_progress","completed"].includes(b.status)||!b.amount_cents)return json({error:"A valid quote is required."},409);
-  const s=stripe();const account=await s.accounts.retrieve(hero.stripe_connect_id);
-  if(!account.payouts_enabled||!account.charges_enabled||account.capabilities?.transfers!=="active")return json({error:"Payout account is not ready."},409);
-  const mode=(Deno.env.get("STRIPE_SECRET_KEY")||"").startsWith("sk_live_")?"live":"test";
-  if(!p){const result=await db.from("sos_direct_payments").insert({booking_id:b.id,hero_id:hero.id,amount_cents:b.amount_cents,stripe_connect_id:hero.stripe_connect_id,mode}).select("*").single();if(result.error)p=needData(await db.from("sos_direct_payments").select("*").eq("booking_id",b.id).single());else p=result.data;}
-  if(Number(p.amount_cents)!==Number(b.amount_cents)||p.stripe_connect_id!==hero.stripe_connect_id||p.mode!==mode)return json({error:"Payment configuration changed; contact support"},409);
+  const {client:s,mode}=await stripeRuntime();
+  if(route.settlement_type==="stripe_connect"){const account=await s.accounts.retrieve(route.stripe_connect_id);if(!account.payouts_enabled||!account.charges_enabled||account.capabilities?.transfers!=="active")return json({error:"Payout account is not ready."},409);}
+  if(!p){const result=await db.from("sos_direct_payments").insert({booking_id:b.id,hero_id:hero.id,amount_cents:b.amount_cents,stripe_connect_id:route.stripe_connect_id,settlement_type:route.settlement_type,mode}).select("*").single();if(result.error)p=needData(await db.from("sos_direct_payments").select("*").eq("booking_id",b.id).single());else p=result.data;}
+  if(Number(p.amount_cents)!==Number(b.amount_cents)||p.stripe_connect_id!==route.stripe_connect_id||p.settlement_type!==route.settlement_type||p.mode!==mode)return json({error:"Payment configuration changed; contact support"},409);
   if(p.stripe_checkout_session_id){const prior=await s.checkout.sessions.retrieve(p.stripe_checkout_session_id);if(prior.status==="open"&&prior.url)return json({checkout_url:prior.url});return json({error:"Checkout already finished or expired. Contact support."},409);}
-  const meta={sos_direct_booking_id:b.id,source:"sos_direct",hero_id:hero.id};
-  const session=await s.checkout.sessions.create({mode:"payment",payment_method_types:["card"],line_items:[{price_data:{currency:"usd",unit_amount:Number(p.amount_cents),product_data:{name:"S.O.S. Direct – "+b.service}},quantity:1}],payment_intent_data:{application_fee_amount:Number(p.platform_fee_cents),transfer_data:{destination:p.stripe_connect_id},metadata:meta},metadata:meta,success_url:site+"/direct/payment-result?session_id={CHECKOUT_SESSION_ID}",cancel_url:site+"/direct/payment-result?cancelled=1"},{idempotencyKey:"sos_direct_"+b.id});
+  const meta={sos_direct_booking_id:b.id,source:"sos_direct",hero_id:hero.id,settlement_type:p.settlement_type};
+  const session=await s.checkout.sessions.create({mode:"payment",payment_method_types:["card"],line_items:[{price_data:{currency:"usd",unit_amount:Number(p.amount_cents),product_data:{name:"S.O.S. Direct – "+b.service}},quantity:1}],payment_intent_data:{...(p.settlement_type==="stripe_connect"?{application_fee_amount:Number(p.platform_fee_cents),transfer_data:{destination:p.stripe_connect_id}}:{}),metadata:meta},metadata:meta,success_url:site+"/direct/payment-result?session_id={CHECKOUT_SESSION_ID}",cancel_url:site+"/direct/payment-result?cancelled=1"},{idempotencyKey:"sos_direct_"+b.id});
+  if(session.livemode!==(mode==="live"))throw new Error("Stripe mode mismatch");
   needData(await db.from("sos_direct_payments").update({stripe_checkout_session_id:session.id,status:"open",checkout_expires_at:new Date(session.expires_at*1000).toISOString(),updated_at:new Date().toISOString()}).eq("booking_id",b.id));
   await record(b.id,"checkout_created","checkout:"+session.id,"hero");
   return json({checkout_url:session.url});
