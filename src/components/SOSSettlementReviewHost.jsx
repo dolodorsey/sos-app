@@ -1,6 +1,7 @@
 'use client';
 
 import React,{useEffect,useState}from'react';
+import{actingRole}from'../lib/sosPortal';
 const SB='https://cxdqkjvtpilvouwtbgdy.supabase.co';
 const SK='sb_publishable_x_QDbPwZuhbqB1bd58MLvg_ADSiFODN';
 const stored=()=>{try{const s=JSON.parse(localStorage.getItem('sos_session'));return s?.access_token&&s?.user?s:null}catch{return null}};
@@ -8,7 +9,7 @@ const request=async(path,{method='GET',token,body}={})=>{const r=await fetch(`${
 
 export default function SOSSettlementReviewHost(){
  const[mission,setMission]=useState(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[dismissed,setDismissed]=useState('');
- useEffect(()=>{let disposed=false;try{setDismissed(localStorage.getItem('sos_fee_review_dismissed')||'')}catch{};(async()=>{const s=stored();if(!s)return;const users=await request(`/rest/v1/sos_users?auth_id=eq.${s.user.id}&select=id,role&limit=1`,{token:s.access_token});const u=users?.[0];if(!u||u.role==='hero')return;const cutoff=new Date(Date.now()-14*86400000).toISOString();const rows=await request(`/rest/v1/sos_missions?citizen_id=eq.${u.id}&status=in.(canceled_by_citizen,canceled_by_system)&cancellation_fee=gt.0&updated_at=gte.${encodeURIComponent(cutoff)}&select=id,requested_service_name,status,cancellation_fee,cancel_reason,canceled_at,updated_at&order=updated_at.desc&limit=1`,{token:s.access_token});if(!disposed)setMission(rows?.[0]||null)})().catch(()=>{});return()=>{disposed=true}},[]);
+ useEffect(()=>{let disposed=false;try{setDismissed(localStorage.getItem('sos_fee_review_dismissed')||'')}catch{};(async()=>{const s=stored();if(!s)return;const users=await request(`/rest/v1/sos_users?auth_id=eq.${s.user.id}&select=id,role&limit=1`,{token:s.access_token});const u=users?.[0];if(!u||actingRole(u.role)==='hero')return;const cutoff=new Date(Date.now()-14*86400000).toISOString();const rows=await request(`/rest/v1/sos_missions?citizen_id=eq.${u.id}&status=in.(canceled_by_citizen,canceled_by_system)&cancellation_fee=gt.0&updated_at=gte.${encodeURIComponent(cutoff)}&select=id,requested_service_name,status,cancellation_fee,cancel_reason,canceled_at,updated_at&order=updated_at.desc&limit=1`,{token:s.access_token});if(!disposed)setMission(rows?.[0]||null)})().catch(()=>{});return()=>{disposed=true}},[]);
  const review=async()=>{const s=stored();if(!s||!mission||busy)return;const description=window.prompt('Tell S.O.S. why this cancellation/no-show fee should be reviewed:')?.trim();if(!description)return;setBusy(true);setNotice('');try{const id=await request('/rest/v1/rpc/sos_open_mission_dispute',{method:'POST',token:s.access_token,body:{p_mission_id:mission.id,p_reason:'pricing_dispute',p_description:`Cancellation fee review: ${description}`}});setNotice(`Review ${String(id).replaceAll('"','').slice(0,8).toUpperCase()} opened.`);setTimeout(()=>setNotice(''),5000)}catch(e){setNotice(e.message)}finally{setBusy(false)}};
  const dismiss=()=>{if(!mission)return;try{localStorage.setItem('sos_fee_review_dismissed',mission.id)}catch{};setDismissed(mission.id)};
  if(!mission||dismissed===mission.id)return notice?<div style={{position:'fixed',right:16,bottom:92,zIndex:1500,padding:'11px 14px',borderRadius:13,background:'#111b25',color:'#fff',fontSize:11}}>{notice}</div>:null;
