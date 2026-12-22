@@ -1,6 +1,7 @@
 'use client';
 
 import React,{useEffect,useState}from'react';
+import{actingRole}from'../lib/sosPortal';
 const SB='https://cxdqkjvtpilvouwtbgdy.supabase.co';
 const SK='sb_publishable_x_QDbPwZuhbqB1bd58MLvg_ADSiFODN';
 const stored=()=>{try{const s=JSON.parse(localStorage.getItem('sos_session'));return s?.access_token&&s?.user?s:null}catch{return null}};
@@ -8,7 +9,7 @@ const request=async(path,{method='GET',token,body}={})=>{const r=await fetch(`${
 
 export default function SOSCustomerCancellationHost(){
  const[mission,setMission]=useState(null),[quote,setQuote]=useState(null),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
- useEffect(()=>{let disposed=false;const load=async()=>{const s=stored();if(!s)return;const us=await request(`/rest/v1/sos_users?auth_id=eq.${s.user.id}&select=id,role&limit=1`,{token:s.access_token});const u=us?.[0];if(!u||u.role!=='citizen')return;const ms=await request(`/rest/v1/sos_missions?citizen_id=eq.${u.id}&status=in.(assigned,en_route,on_site)&select=id,status,requested_service_name&order=created_at.desc&limit=1`,{token:s.access_token});if(!disposed)setMission(ms?.[0]||null)};load().catch(()=>{});const t=setInterval(()=>load().catch(()=>{}),8000);return()=>{disposed=true;clearInterval(t)}},[]);
+ useEffect(()=>{let disposed=false;const load=async()=>{const s=stored();if(!s)return;const us=await request(`/rest/v1/sos_users?auth_id=eq.${s.user.id}&select=id,role&limit=1`,{token:s.access_token});const u=us?.[0];if(!u||actingRole(u.role)!=='citizen')return;const ms=await request(`/rest/v1/sos_missions?citizen_id=eq.${u.id}&status=in.(assigned,en_route,on_site)&select=id,status,requested_service_name&order=created_at.desc&limit=1`,{token:s.access_token});if(!disposed)setMission(ms?.[0]||null)};load().catch(()=>{});const t=setInterval(()=>load().catch(()=>{}),8000);return()=>{disposed=true;clearInterval(t)}},[]);
  const invoke=async(body)=>{const s=stored();if(!s)throw new Error('Sign in again to continue.');return request('/functions/v1/sos-cancel-mission',{method:'POST',token:s.access_token,body})};
  const start=async()=>{if(!mission||busy)return;setBusy(true);setError('');try{const q=await invoke({missionId:mission.id,action:'quote'});setQuote(q);setOpen(true)}catch(e){setError(e.message)}finally{setBusy(false)}};
  const cancel=async()=>{if(!mission||!quote||busy)return;setBusy(true);setError('');try{const d=await invoke({missionId:mission.id,action:'cancel',expectedFeeAmount:Number(quote.feeAmount||0),reason:quote.reason});setOpen(false);setQuote(null);setMission(null);setNotice(Number(d.feeAmount||0)>0?`Mission canceled. $${Number(d.feeAmount).toFixed(2)} cancellation fee applied.`:'Mission canceled with no fee.');setTimeout(()=>setNotice(''),5000)}catch(e){setError(e.message)}finally{setBusy(false)}};

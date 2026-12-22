@@ -1,6 +1,7 @@
 'use client';
 
 import React,{useEffect,useState}from'react';
+import{actingRole}from'../lib/sosPortal';
 const SB='https://cxdqkjvtpilvouwtbgdy.supabase.co';
 const SK='sb_publishable_x_QDbPwZuhbqB1bd58MLvg_ADSiFODN';
 const stored=()=>{try{const s=JSON.parse(localStorage.getItem('sos_session'));if(!s?.access_token||!s?.user)return null;if(s.expires_at&&s.expires_at<Date.now()/1000)return null;return s}catch{return null}};
@@ -8,7 +9,7 @@ const request=async(path,{method='GET',token,body}={})=>{const r=await fetch(`${
 
 export default function SOSShareTrackingHost(){
  const[mission,setMission]=useState(null),[share,setShare]=useState(null),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
- const load=async()=>{const s=stored();if(!s){setMission(null);return}const us=await request(`/rest/v1/sos_users?auth_id=eq.${s.user.id}&select=id,role&limit=1`,{token:s.access_token});const u=us?.[0];if(!u||u.role==='hero'){setMission(null);return}const rows=await request(`/rest/v1/sos_missions?citizen_id=eq.${u.id}&status=in.(matching,assigned,en_route,on_site,working)&select=id,status,requested_service_name&order=created_at.desc&limit=1`,{token:s.access_token});setMission(rows?.[0]||null)};
+ const load=async()=>{const s=stored();if(!s){setMission(null);return}const us=await request(`/rest/v1/sos_users?auth_id=eq.${s.user.id}&select=id,role&limit=1`,{token:s.access_token});const u=us?.[0];if(!u||actingRole(u.role)==='hero'){setMission(null);return}const rows=await request(`/rest/v1/sos_missions?citizen_id=eq.${u.id}&status=in.(matching,assigned,en_route,on_site,working)&select=id,status,requested_service_name&order=created_at.desc&limit=1`,{token:s.access_token});setMission(rows?.[0]||null)};
  useEffect(()=>{let disposed=false;const run=()=>{if(!disposed)load().catch(()=>{})};run();const t=setInterval(run,12000);const focus=()=>run();window.addEventListener('focus',focus);return()=>{disposed=true;clearInterval(t);window.removeEventListener('focus',focus)}},[]);
  const create=async()=>{const s=stored();if(!s||!mission||busy)return;setBusy(true);setNotice('');try{const d=await request('/rest/v1/rpc/sos_create_mission_share',{method:'POST',token:s.access_token,body:{p_mission_id:mission.id}});setShare(d)}catch(e){setNotice(e.message)}finally{setBusy(false)}};
  const revoke=async()=>{const s=stored();if(!s||!mission||busy)return;setBusy(true);setNotice('');try{await request('/rest/v1/rpc/sos_revoke_mission_shares',{method:'POST',token:s.access_token,body:{p_mission_id:mission.id}});setShare(null);setNotice('All trusted tracking links for this mission were revoked.');setTimeout(()=>setNotice(''),3500)}catch(e){setNotice(e.message)}finally{setBusy(false)}};
