@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import styles from './SOSNetworkCommand.module.css';
 import PasswordInput from './PasswordInput';
+import OpsGoogleSignIn,{takeGoogleReturn} from './OpsGoogleSignIn';
 import { CATEGORY_LABEL, STAGE_LABEL, STAGES_BY_KIND, pretty } from '@/lib/sosNetwork';
 
 const SB = 'https://cxdqkjvtpilvouwtbgdy.supabase.co';
@@ -33,7 +34,8 @@ export default function SOSNetworkCommand() {
 
   const load = async (token) => setData(await rpc(token, 'sos_ops_network_overview'));
   useEffect(() => {
-    try {
+    takeGoogleReturn();
+      try {
       const s = JSON.parse(localStorage.getItem('sos_ops_session'));
       if (s?.access_token) { setSession(s); load(s.access_token).catch(() => { localStorage.removeItem('sos_ops_session'); setSession(null); }); }
     } catch { /* not signed in */ }
@@ -66,7 +68,7 @@ export default function SOSNetworkCommand() {
           <span className={styles.kicker}>S.O.S. · SUPERHERO NETWORK COMMAND</span>
           <h1>THE SIGNAL</h1>
           <p>Review missions, move introductions, run the Founding 100 and watch every side of town. Operators only.</p>
-          <label className={styles.field}>Operator email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+          <OpsGoogleSignIn disabled={Boolean(busy)}/><label className={styles.field}>Operator email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
           <label className={styles.field}>Password<PasswordInput required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
           {error && <div className={styles.error}>{error}</div>}
           <button className={styles.primary} disabled={busy === 'login'}>{busy === 'login' ? 'Signing in…' : 'Open Network Command'}</button>

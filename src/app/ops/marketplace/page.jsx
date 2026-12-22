@@ -10,6 +10,7 @@ import {useEffect,useMemo,useState} from 'react';
 import styles from '../heroes/HeroOps.module.css';
 import m from './Marketplace.module.css';
 import PasswordInput from '../../../components/PasswordInput';
+import OpsGoogleSignIn,{takeGoogleReturn} from '../../../components/OpsGoogleSignIn';
 import dynamic from 'next/dynamic';
 const LiveMap=dynamic(()=>import('./LiveMap'),{ssr:false,loading:()=>null});
 
@@ -33,7 +34,7 @@ export default function MarketplaceOpsPage(){
  };
  const load=async(token=session?.access_token)=>setLive(await rpc('sos_ops_marketplace_live',{},token));
 
- useEffect(()=>{try{const s=JSON.parse(localStorage.getItem('sos_ops_session'));if(s?.access_token){setSession(s);load(s.access_token).catch(()=>{try{localStorage.removeItem('sos_ops_session')}catch{};setSession(null)})}}catch{}},[]);
+ useEffect(()=>{const viaGoogle=takeGoogleReturn();try{const s=JSON.parse(localStorage.getItem('sos_ops_session'));if(s?.access_token){setSession(s);load(s.access_token).catch(()=>{if(viaGoogle)setError('That Google account is not an S.O.S. admin. Use the email that has admin access.');try{localStorage.removeItem('sos_ops_session')}catch{};setSession(null)})}}catch{}},[]);
  useEffect(()=>{if(!session)return;const t=setInterval(()=>load().catch(()=>{}),15000);return()=>clearInterval(t)},[session?.access_token]);
 
  const login=async e=>{e.preventDefault();setBusy('login');setError('');
@@ -62,7 +63,7 @@ export default function MarketplaceOpsPage(){
  if(!session)return <main className={styles.page}><form className={styles.auth} onSubmit={login}>
   <span className={styles.status}>S.O.S. ADMIN</span><h1>Live marketplace</h1>
   <p>Customer requests, Heroes on patrol, and who can take jobs. Operator accounts only.</p>
-  <label className={styles.field}>Operator email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
+  <OpsGoogleSignIn disabled={Boolean(busy)}/><label className={styles.field}>Operator email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
   <label className={styles.field}>Password<PasswordInput required value={password} onChange={e=>setPassword(e.target.value)}/></label>
   {error&&<div className={styles.error}>{error}</div>}
   <button className={styles.primary} disabled={busy==='login'}>{busy==='login'?'Signing in…':'Sign in'}</button></form></main>;
