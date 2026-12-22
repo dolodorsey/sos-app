@@ -46,7 +46,7 @@ export default function SOSSessionRefreshHost(){
       if(init?.headers)new Headers(init.headers).forEach((value,key)=>headers.set(key,value));
       const auth=headers.get('Authorization')||'';
       const current=readSession();
-      if(target.startsWith(`${SB}/`)&&auth.startsWith('Bearer ')&&auth!==`Bearer ${SK}`&&current?.access_token){
+      if(target.startsWith(`${SB}/`)&&!target.startsWith(`${SB}/auth/v1/`)&&auth.startsWith('Bearer ')&&auth!==`Bearer ${SK}`&&current?.access_token){
         headers.set('Authorization',`Bearer ${current.access_token}`);
       }
       if(request)return nativeFetch(new Request(request,{...init,headers}));

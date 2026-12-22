@@ -11,7 +11,8 @@ export default function SOSAuthRedirectSessionHost(){
   let active=true;
   (async()=>{
    try{
-    const hash=new URLSearchParams(window.location.hash.replace(/^#/,''));
+    if(window.location.pathname.replace(/\/$/,'')==='/auth/connected/callback')return;
+     const hash=new URLSearchParams(window.location.hash.replace(/^#/,''));
     const accessToken=hash.get('access_token');
     if(!accessToken)return;
     const refreshToken=hash.get('refresh_token')||'';
