@@ -1,6 +1,7 @@
 'use client';
 
 import React,{useEffect,useMemo,useState}from'react';
+import{actingRole}from'../lib/sosPortal';
 import{authorizeSosRealtime,getSosRealtimeClient}from'../lib/sosRealtimeClient';
 
 const SB='https://cxdqkjvtpilvouwtbgdy.supabase.co';
@@ -21,7 +22,7 @@ export default function SOSCustomerLiveHost(){
    const show=row=>{setAlert(row);window.setTimeout(()=>setAlert(cur=>cur?.id===row?.id?null:cur),4200);if(typeof Notification!=='undefined'&&Notification.permission==='granted'){const n=new Notification(row?.title||'S.O.S. update',{body:row?.body||'Your roadside mission has an update.',tag:row?.id?`sos-${row.id}`:`sos-${Date.now()}`,icon:'/sos-app-icon-192.png'});n.onclick=()=>window.focus()}};
    const connect=async()=>{
      const s=storedSession();if(!s||disposed)return;setSession(s);
-     const users=await req(`/rest/v1/sos_users?auth_id=eq.${s.user.id}&select=id,role&limit=1`,{token:s.access_token});const u=users?.[0];if(!u||u.role==='hero'||disposed)return;
+     const users=await req(`/rest/v1/sos_users?auth_id=eq.${s.user.id}&select=id,role&limit=1`,{token:s.access_token});const u=users?.[0];if(!u||actingRole(u.role)==='hero'||disposed)return;
      const missions=await req(`/rest/v1/sos_missions?citizen_id=eq.${u.id}&status=in.(assigned,en_route,on_site,working)&select=id,status,hero_id,requested_service_name,pickup_lat,pickup_lng,pickup_address,eta_minutes,accepted_at&order=created_at.desc&limit=1`,{token:s.access_token});const m=missions?.[0]||null;setMission(m);
      if(m){const p=await req(`/rest/v1/sos_mission_live_positions?mission_id=eq.${m.id}&select=lat,lng,updated_at&limit=1`,{token:s.access_token});setPosition(p?.[0]||null)}
      const client=authorizeSosRealtime(s.access_token);
