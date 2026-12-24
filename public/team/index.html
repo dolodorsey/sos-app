@@ -8,11 +8,11 @@
 <meta name="theme-color" content="#07090d">
 <link rel="icon" href="/favicon.png">
 <link rel="preload" href="fonts/Geist-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
-<title>Your S.O.S. dashboard</title>
+<title>Your dashboard</title>
 <style>
 /* S.O.S. teammate dashboard — Dec 14 2026 overhaul, built like Dr. Dorsey's Focus board:
    Geist type, full width, a coloured band at the top, summary cards, a tab bar that shows one part at a time,
-   and every section in its own colour. S.O.S. only. The private link stays in the address bar; tabs never change it. */
+   and every section in its own colour. Dec 24: one company on screen at a time, picked from the company bar. The private link stays in the address bar; tabs never change it. */
 @font-face{font-family:"Geist";src:url(fonts/Geist-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Geist";src:url(fonts/Geist-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"Geist";src:url(fonts/Geist-SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
@@ -45,6 +45,16 @@ a{color:var(--sos2);text-decoration:none}a:hover{text-decoration:underline}
 .band .when{text-align:right;font-size:13px;color:var(--mute)}.band .when b{display:block;font-size:16px;color:var(--ink);font-weight:700}
 .ring{display:grid;justify-items:center;gap:3px}.ring small{font-size:12px;color:var(--mute);white-space:nowrap}
 .ring svg{display:block}
+
+.band[style]{background:linear-gradient(110deg,color-mix(in srgb,var(--co) 30%,transparent),color-mix(in srgb,var(--co) 6%,transparent) 55%,transparent 80%);border-color:color-mix(in srgb,var(--co) 50%,transparent)}
+.band[style] .logo{border-color:color-mix(in srgb,var(--co) 45%,transparent)}.band[style] h1,.band[style] .eyebrow{color:color-mix(in srgb,var(--co) 62%,#fff)}
+.mono{font:800 20px/1 var(--font);letter-spacing:.02em;color:color-mix(in srgb,var(--co) 70%,#fff)}
+.cobar{display:grid;gap:7px}
+.cos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.cob{display:grid;gap:3px;text-align:left;min-height:56px;border:1px solid var(--line);border-top:4px solid var(--c);background:var(--panel);border-radius:12px;padding:9px 13px;cursor:pointer;color:var(--ink)}
+.cob b{font:700 15.5px/1.2 var(--font);color:var(--c)}.cob small{font-size:12.5px;color:var(--mute)}
+.cob:hover{background:var(--panel3)}.cob.on{background:color-mix(in srgb,var(--c) 20%,var(--panel));border-color:var(--c)}.cob.on b{color:var(--ink)}
+@media (max-width:620px){.cos{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cob{padding:8px 10px}.cob b{font-size:14px}}
 
 /* focus from Dr. Dorsey */
 .focus{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:14px;padding:13px 16px}
@@ -240,20 +250,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 (function () {
 "use strict";
 const TZ = "America/New_York";
-/* S.O.S. only. Anything that isn't S.O.S. never shows on this page, even if the back office sends it. */
-const SOS_KEYS = ["sos", "s-o-s"];
-const isSos = x => !x || typeof x !== "object" || SOS_KEYS.includes(String(x.company || x.entity || "sos").toLowerCase());
-const OTHER_CO = /^\s*(dorsey|dr\.? dorsey|the kollective|kollective|american track|atf|good times|sole exchange|stush|bodega|fenyx|pulse|bare|maga|make atlanta|ball series|black ball|events|bevco|inner circle|memory machine|casper|clothing)\b[^:]{0,40}:/i;
-const sosLine = t => !OTHER_CO.test(String(t || ""));
-const SOS_URL = /^https:\/\/(www\.)?(superherosonstandby\.com|sosatl\.com)(\/|$)/i;
+/* One company at a time (Dr. Dorsey, Dec 24): the back office sends each company as its own block, and the page only
+   ever draws the block of the company picked in the company bar. */
+const CO = {
+  "sos": { c: "#3b82f6", s: "S.O.S.", long: "S.O.S. · Superheros On Standby", links: [["For drivers who need help", "superherosonstandby.com"], ["For Heroes signing up", "sosatl.com"], ["S.O.S. Instagram", "@superheros.onstandby"], ["S.O.S. email", "help@superherosonstandby.com"]],
+    say: "Stuck on the road goes to superherosonstandby.com. Wants to join as a Hero goes to sosatl.com." },
+  "american-track-field": { c: "#f59e0b", links: [["League website", "americantnf.com"], ["League Instagram", "@americantnf"]] },
+  "sole-exchange": { c: "#34d399", links: [["Sole Exchange Instagram", "@thesoleexchangeworldwide"]] },
+  "good-times": { c: "#f472b6", links: [["Good Times Instagram", "@goodtimesworldwide"]] },
+  "dr-dorsey": { c: "#e8b44c", links: [["Dr. Dorsey's Instagram", "@dolodorsey"]] },
+  "events-balls": { c: "#a78bfa" }, "clothing": { c: "#fb923c" }, "stush": { c: "#fb7185" }, "bevco": { c: "#2dd4bf" }, "inner-circle": { c: "#c084fc" }, "memory-machine": { c: "#38bdf8" },
+  "casper-group": { c: "#facc15" }, "museum-series": { c: "#86efac" }, "psa-hoop-dreams": { c: "#fca5a5" }, "juneteenth": { c: "#4ade80" }, "south-dekalb": { c: "#93c5fd" }
+};
 const SOS_HANDLES = ["superheros.onstandby", "atlsuperheros", "sos.atl"];
 const HANDLE_C = { "superheros.onstandby": "#3b82f6", "atlsuperheros": "#f472b6", "sos.atl": "#2dd4bf" };
-const SOS_LINKS = [
-  ["For drivers who need help", "superherosonstandby.com", "https://superherosonstandby.com"],
-  ["For Heroes signing up", "sosatl.com", "https://sosatl.com"],
-  ["S.O.S. Instagram", "@superheros.onstandby", "https://www.instagram.com/superheros.onstandby/"],
-  ["S.O.S. email", "help@superherosonstandby.com", "mailto:help@superherosonstandby.com"]
-];
+const coName = () => (me && me.company_name) || "your company";
+const coSet = () => CO[co] || {};
+const coLinks = () => coSet().links || [];
+const mono = n => String(n || "").replace(/[^A-Za-z &]/g, "").split(/[\s&]+/).filter(Boolean).slice(0, 3).map(w => w[0]).join("").toUpperCase() || "K";
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: TZ });
 const plusDays = n => { const d = new Date(today() + "T12:00:00"); d.setDate(d.getDate() + n); return d.toLocaleDateString("en-CA"); };
@@ -290,13 +304,15 @@ const POST_TYPE = { carousel: "Carousel", story: "Story", feed: "Post", reel: "R
 const API = "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/sos-team-page";
 const TABS = [["today", "Today", "--c-today"], ["calls", "Call list", "--c-calls"], ["tasks", "Tasks", "--c-tasks"], ["social", "Social media", "--c-social"], ["close", "Close out", "--c-close"], ["info", "Links and paperwork", "--c-info"]];
 const TAB_IDS = TABS.map(t => t[0]);
-function readHash() { const m = location.hash.match(/^#t=([0-9a-f]{48})(?:&v=([a-z]+))?$/i); return m ? { link: m[1].toLowerCase(), tab: TAB_IDS.includes(m[2]) ? m[2] : "" } : null; }
+function readHash() { const m = location.hash.match(/^#t=([0-9a-f]{48})(?:&v=([a-z]+))?(?:&c=([a-z-]+))?$/i); return m ? { link: m[1].toLowerCase(), tab: TAB_IDS.includes(m[2]) ? m[2] : "", co: m[3] || "" } : null; }
 function linkStore(v) { try { if (v) sessionStorage.setItem("sosTeamLink", v); return sessionStorage.getItem("sosTeamLink") || ""; } catch (_) { return v || ""; } }
 const first = readHash();
 const LINK = first ? linkStore(first.link) : linkStore("");
 let tab = (first && first.tab) || "";
-function setHash() { if (!LINK) return; const h = "#t=" + LINK + (tab && tab !== "today" ? "&v=" + tab : ""); if (location.hash !== h) history.replaceState(null, "", location.pathname + location.search + h); }
-window.addEventListener("hashchange", () => { const h = readHash(); if (h && h.link !== LINK) { location.reload(); return; } if (h && h.tab !== tab) { tab = h.tab || "today"; render(); } else setHash(); });
+let co = (first && first.co) || (() => { try { return sessionStorage.getItem("teamCompany") || ""; } catch (_) { return ""; } })();
+let full = null;
+function setHash() { if (!LINK) return; const h = "#t=" + LINK + (tab && tab !== "today" ? "&v=" + tab : "") + (full && full.companies_list && full.companies_list.length > 1 && co ? "&c=" + co : ""); if (location.hash !== h) history.replaceState(null, "", location.pathname + location.search + h); }
+window.addEventListener("hashchange", () => { const h = readHash(); if (h && h.link !== LINK) { location.reload(); return; } if (h && ((h.tab || "today") !== (tab || "today") || (h.co && h.co !== co))) { tab = h.tab || "today"; if (h.co) pickCo(h.co); render(); } else setHash(); });
 
 const app = document.getElementById("app");
 let needPass = false, passTried = false;
@@ -316,21 +332,26 @@ async function api(method, body) {
   if (!r.ok || j.ok === false) throw new Error(j.error || "That didn't go through. Try again.");
   return j;
 }
-/* Keep only S.O.S. work, whatever the back office returns. */
-function sosOnly(d) {
-  if (!d) return d;
-  ["folders", "tasks", "calls", "done_today", "seats", "checklist"].forEach(k => { if (Array.isArray(d[k])) d[k] = d[k].filter(isSos); });
-  d.perks = (d.perks || []).filter(p => isSos(p) && (p.kind === "benefit" || SOS_URL.test(String(p.url || ""))));
-  if (d.focus && !isSos(d.focus)) d.focus = null;
-  if (d.social && Array.isArray(d.social.posts)) d.social.posts = d.social.posts.filter(p => isSos(p) && (!p.handle || SOS_HANDLES.includes(p.handle)));
-  if (d.schedule && Array.isArray(d.schedule.posts)) d.schedule.posts = d.schedule.posts.filter(isSos);
-  /* Schedule lines and checklist lines that belong to another company ("Dorsey / Kollective: …") come off. */
-  ["today", "weekday", "saturday"].forEach(k => { if (d.schedule && Array.isArray(d.schedule[k])) d.schedule[k] = d.schedule[k]
-    .filter(b => ["sos", "s-o-s", "you", "social"].includes(String(b.company || "sos").toLowerCase()))
-    .map(b => Object.assign({}, b, { title: String(b.title || "").replace(/for your company/i, "for S.O.S."), what: (b.what || []).filter(sosLine).map(w => String(w).replace(/^S\.O\.S\.:\s*/, "")) })); });
-  if (Array.isArray(d.checklist)) d.checklist = d.checklist.filter(i => sosLine(i.text)).map(i => Object.assign({}, i, { text: String(i.text || "").replace(/for your company/i, "for S.O.S.") }));
-  d.companies = ["sos"];
-  return d;
+/* Draw one company's block. Name, reports and pay belong to the person, so they stay the same in every company. */
+function pickCo(slug) {
+  const list = (full && full.companies_list) || [], by = (full && full.by_company) || {};
+  if (!list.length) { co = ""; me = Object.assign({}, full, { company_name: "The Kollective", seats: [], calls: [], tasks: [], folders: [], perks: (full.perks || []).filter(p => p.kind === "benefit"), social: Object.assign({}, full.social, { posts: [], rules: [] }) }); return; }
+  co = by[slug] ? slug : list[0].slug;
+  const b = by[co], same = {}; ["key", "name", "relationship", "reports", "nda", "generated_at"].forEach(k => { same[k] = full[k]; });
+  me = Object.assign({}, b, same);
+  if (me.schedule) me.schedule = JSON.parse(JSON.stringify(me.schedule));
+  ["today", "weekday", "saturday"].forEach(k => { if (me.schedule && Array.isArray(me.schedule[k])) me.schedule[k].forEach(x => { x.title = String(x.title || "").replace(/for your company/i, "for " + coName()); }); });
+  /* A meeting or note that names another company only shows in that company; old caller group notes went away with the fresh start. */
+  const named = [["sos", /S\.O\.S/i], ["american-track-field", /American Track|\bATF\b/i], ["good-times", /Good Times/i], ["sole-exchange", /Sole Exchange/i], ["dr-dorsey", /Dorsey team/i], ["events-balls", /\bEvents?\b|Ball Series/i],
+    ["clothing", /Clothing|STUSH|Bodega/i], ["stush", /Clothing|STUSH|Bodega/i], ["inner-circle", /Inner Circle/i], ["bevco", /BEVCO/i], ["memory-machine", /Memory Machine/i], ["casper-group", /Casper/i], ["museum-series", /Museum/i], ["juneteenth", /Juneteenth/i]];
+  const mine = t => { const hit = named.filter(x => x[1].test(t || "")).map(x => x[0]); return !hit.length || hit.includes(co) ? t : ""; };
+  if (me.schedule) { me.schedule.meeting = mine(me.schedule.meeting); me.schedule.note = /caller group|canvas team|street team|proposed/i.test(me.schedule.note || "") ? "" : mine(me.schedule.note); }
+  ["today", "weekday", "saturday"].forEach(k => { if (me.schedule && Array.isArray(me.schedule[k])) me.schedule[k].forEach(x => { x.what = (x.what || []).filter(mine); }); });
+  workDays(me.schedule);
+}
+function coBarHTML() {
+  const list = (full && full.companies_list) || []; if (list.length < 2) return "";
+  return `<section class="cobar"><div class="gk">Your companies · tap one to switch</div><nav class="cos" aria-label="Your companies">${list.map(c => `<button type="button" class="cob ${c.slug === co ? "on" : ""}" aria-pressed="${c.slug === co}" data-co="${esc(c.slug)}" style="--c:${(CO[c.slug] || {}).c || "#94a3b8"}"><b>${esc(c.name)}</b><small>${Number(c.open) ? plural(Number(c.open), "contact") : "No contacts yet"}${Number(c.tasks) ? " · " + plural(Number(c.tasks), "task") : ""}</small></button>`).join("")}</nav></section>`;
 }
 
 /* ---------- numbers used in several places ---------- */
@@ -368,11 +389,11 @@ function ring(p) {
   return `<svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="${r}" fill="none" stroke="#232a37" stroke-width="7"/><circle cx="34" cy="34" r="${r}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 34 34)"/><text x="34" y="39" text-anchor="middle" fill="#f4f6fa" font-family="Geist,sans-serif" font-weight="800" font-size="15">${p}%</text></svg>`;
 }
 function bandHTML(s) {
-  const seat = (me.seats || [])[0], group = seat && seat.label ? String(seat.label).split(" · ")[0] : "";
-  const d = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: TZ });
-  return `<header class="band"><div class="logo"><img src="/brand/sos-logo.webp" alt="S.O.S." width="58" height="58"></div>
-    <div><div class="eyebrow">S.O.S. · Superheros On Standby · your dashboard</div><h1>${esc(me.name)}</h1>
-      <div class="role">${esc(me.role || "S.O.S. team")}${group ? ` <span>· ${esc(group)}</span>` : ""}${me.relationship ? ` <span>· ${esc(me.relationship)}</span>` : ""}</div></div>
+    const d = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: TZ });
+  const cc = coSet().c || "#94a3b8";
+  return `<header class="band" style="--co:${cc}"><div class="logo">${co === "sos" ? `<img src="/brand/sos-logo.webp" alt="S.O.S." width="58" height="58">` : `<b class="mono">${esc(mono(coName()))}</b>`}</div>
+    <div><div class="eyebrow">${esc(coSet().long || coName())} · your dashboard</div><h1>${esc(me.name)}</h1>
+      <div class="role">${esc(me.role || "Team")}${me.relationship ? ` <span>· ${esc(me.relationship)}</span>` : ""}</div></div>
     <div class="meta"><div class="ring">${ring(s.pct)}<small>${s.totalWork ? s.doneWork + " of " + s.totalWork + " done today" : "Today"}</small></div>
       <div class="when"><b>${esc(d)}</b>Updated ${esc(time(me.generated_at || new Date().toISOString()))}</div></div></header>`;
 }
@@ -395,7 +416,7 @@ function cardsHTML(s) {
     ${card("calls", "--c-close", "Past due", s.callLate + s.tLate, `<span>${s.callLate ? plural(s.callLate, s.word.toLowerCase().replace(/s$/, "")) : ""}${s.callLate && s.tLate ? " · " : ""}${s.tLate ? plural(s.tLate, "task") : ""}${s.callLate + s.tLate ? "" : "Nothing past due"}</span>`, s.callLate + s.tLate ? "bad" : "good")}
     ${card("tasks", "--c-tasks", "Tasks", s.tasks.length, `<span>${s.tToday ? s.tToday + " due today" : s.tasks.length ? "Open this week" : "None open"}</span>`)}
     ${card("today", "--c-check", "Checklist", s.ckDone + "/" + s.ck.length, `<div class="bar"><i style="width:${s.ck.length ? Math.round(s.ckDone / s.ck.length * 100) : 0}%"></i></div>`, s.ck.length && s.ckDone === s.ck.length ? "good" : "")}
-    ${card("social", "--c-social", "Social today", s.posted + "/" + s.posts.length, `<span>${s.posts.length ? "S.O.S. posts marked posted" : "No posts today"}</span>`, s.posts.length && s.posted === s.posts.length ? "good" : "")}
+    ${card("social", "--c-social", "Social today", s.posted + "/" + s.posts.length, `<span>${s.posts.length ? "Posts marked posted" : "No posts today"}</span>`, s.posts.length && s.posted === s.posts.length ? "good" : "")}
     ${card(r.open ? "close" : "today", "--c-open", "Reports", r.close ? "Closed out" : r.open ? "Open sent" : "Not started", `<span>${r.close ? "Close report sent" : r.open ? "Close report due by end of day" : "Send your open report first"}</span>`, r.close ? "good" : "", 1)}
   </div>`;
 }
@@ -430,7 +451,7 @@ function scheduleHTML() {
   const sat = (s.saturday || []).length ? `<details class="more"><summary>Saturdays</summary>${s.saturday.map(row).join("")}</details>` : "";
   const body = `<p class="hint">${esc(s.meeting || "Your team meeting time comes from your lead.")}${s.note ? " · " + esc(s.note) : ""}</p>
     ${blocks.length ? blocks.map(row).join("") : `<div class="empty">${s.custom ? "Today isn't one of your work days. Your next shift is " + esc(s.next || "") + "." : s.day_name === "Sunday" ? "No work blocks on Sundays unless your team meets today." : "Your day hasn't been set yet. Dr. Dorsey or your lead will add it."}</div>`}
-    ${weekdays}${sat}${posts.length ? `<div class="btns" style="margin-top:10px"><button type="button" class="opt" data-tab="social">S.O.S. posts going out today · ${posts.length}</button></div>` : ""}`;
+    ${weekdays}${sat}${posts.length ? `<div class="btns" style="margin-top:10px"><button type="button" class="opt" data-tab="social">${esc(coName())} posts going out today · ${posts.length}</button></div>` : ""}`;
   return pn("schedule", "--c-today", "Schedule", esc(s.day_name || ""), body);
 }
 function checklistHTML() {
@@ -444,7 +465,7 @@ function reportOpenHTML() {
   const hands = hand.map(h => `<div class="handoff"><b>Handoff from ${esc(h.from || "a teammate")} · ${esc(dayLabel(h.date))}</b><p>${esc(h.handoff)}</p></div>`).join("");
   const lastHTML = last && (last.not_done || last.questions) ? `<details class="more"><summary>Your close report from ${esc(dayLabel(last.report_date))}</summary>${last.not_done ? `<div class="sub">Left to do</div><p style="margin:0;white-space:pre-line">${esc(last.not_done)}</p>` : ""}${last.questions ? `<div class="sub">Your questions</div><p style="margin:0;white-space:pre-line">${esc(last.questions)}</p>` : ""}</details>` : "";
   const form = `<div class="form">
-      <div><label for="op-plan">What you'll get done today</label><textarea id="op-plan" maxlength="3000" placeholder="Your top 3 things, with numbers (for example: call 50 tow owners)">${esc(d.plan != null ? d.plan : (o && o.plan) || "")}</textarea></div>
+      <div><label for="op-plan">What you'll get done today</label><textarea id="op-plan" maxlength="3000" placeholder="Your top 3 things, with numbers (for example: call 50 people)">${esc(d.plan != null ? d.plan : (o && o.plan) || "")}</textarea></div>
       <div><label for="op-need">What you need from anyone (optional)</label><textarea id="op-need" maxlength="3000" placeholder="A list, an answer, a login, a graphic">${esc(d.need != null ? d.need : (o && o.need) || "")}</textarea></div>
       <div class="btns"><button type="button" class="btn" data-report="open" ${busy ? "disabled" : ""}>${o ? "Update open report" : "Send open report"}</button></div></div>`;
   return pn("open", "--c-open", "Open report and handoff", o ? "Sent " + esc(time(o.updated_at || o.created_at)) : "Start of day",
@@ -466,14 +487,16 @@ function callForm(n, list, inPerson, saveKey) {
 function targetCard(n, seat, late) {
   const key = "g:" + n.id, isOpen = open === key, tel = String(n.phone || "").replace(/[^\d+]/g, ""), ex = n.extra || {}, inPerson = seat.kind !== "caller";
   const tag = late ? `<em class="tag late">PAST DUE</em>` : n.status === "call_back" ? `<em class="tag due">Call back</em>` : n.status === "attempted" ? `<em class="tag ty">Try again</em>` : "";
-  const where = [ex.plan_window || ex.territory, ex.plan_window ? "" : ex.route_day ? "Route day " + ex.route_day : "", ex.plan_window ? "" : ex.time_window, ex.plan_note].filter(Boolean).join(" · ");
-  const meta = [n.category, Number(n.tries) ? "Tried " + plural(Number(n.tries), "time") : "", n.callback_at && n.status === "call_back" ? "Call back " + whenLabel(n.callback_at) : ""].filter(Boolean).join(" · ");
+  const where = [n.city, ex.plan_window || (ex.territory === n.city ? "" : ex.territory), ex.plan_window ? "" : ex.route_day ? "Route day " + ex.route_day : "", ex.plan_window ? "" : ex.time_window, ex.plan_note].filter(Boolean).join(" · ");
+  const meta = [Number(n.tries) ? "Tried " + plural(Number(n.tries), "time") : "", n.callback_at && n.status === "call_back" ? "Call back " + whenLabel(n.callback_at) : ""].filter(Boolean).join(" · ");
   const map = inPerson && (n.address || n.who) ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([n.who, n.address].filter(Boolean).join(", ")) : "";
   return `<div class="it ${late ? "late" : ""}"><div class="top">${ex.plan_n ? `<span class="n">#${esc(ex.plan_n)}</span>` : ""}<span class="nm">${tag}${esc(n.who || "")}</span></div>
     ${meta ? `<div class="ln">${esc(meta)}</div>` : ""}
+    ${n.person ? `<div class="ln">Ask for ${esc(n.person)}</div>` : ""}
     ${n.phone ? `<div class="ph">${esc(fmtPhone(n.phone))}${n.email ? ` <span class="ln">· ${esc(n.email)}</span>` : ""}</div>` : n.email ? `<div class="ln">${esc(n.email)}</div>` : ""}
     ${n.address ? `<div class="ln">${esc(n.address)}${map ? ` · <a href="${esc(map)}" target="_blank" rel="noreferrer">Map ↗</a>` : ""}</div>` : ""}${where ? `<div class="ln">${esc(where)}</div>` : ""}
     ${ex.handout || ex.partner_ask ? `<details class="mini"><summary>What to do there</summary><p>${esc([ex.handout, ex.partner_ask].filter(Boolean).join(" "))}</p></details>` : ""}
+    ${n.goal ? `<details class="mini"><summary>What to say</summary><p>${esc(n.goal)}</p></details>` : ""}
     ${n.notes ? `<div class="ln">${esc(n.notes)}</div>` : ""}${n.last ? `<details class="mini"><summary>Earlier notes</summary><p>${esc(n.last)}</p></details>` : ""}
     <div class="quick">${tel ? `<a class="qb call" href="tel:${esc(tel)}">Call</a>` : ""}${isOpen ? "" : (inPerson ? QUICK_VISIT : QUICK_CALL).map(([k, l, g]) => `<button type="button" class="qb ${g ? "good" : ""}" data-quick="target|${esc(n.id)}|${k}" ${busy ? "disabled" : ""}>${esc(l)}</button>`).join("")}<button type="button" class="qb more ${isOpen ? "on" : ""}" data-open="${esc(key)}">${isOpen ? "Close" : "More"}</button>${late ? `<button type="button" class="qb" data-movetarget="${esc(n.id)}">Reschedule to tomorrow</button>` : ""}</div>
     ${isOpen ? callForm(n, inPerson ? VISITS : RESULTS, inPerson, "data-savetarget") : ""}</div>`;
@@ -488,9 +511,9 @@ function seatHTML(c, grp) {
   const block = g => { const late = !g.cb && g.day < t, now = g.cb || g.day <= t, firstRows = g.rows.slice(0, 12), rest = g.rows.slice(12);
     const body = `<div class="items wide3">${firstRows.map(n => targetCard(n, c, late)).join("")}</div>` + (rest.length ? `<details class="more"><summary>Show ${rest.length} more</summary><div class="items wide3">${rest.map(n => targetCard(n, c, late)).join("")}</div></details>` : "");
     return now ? `<div class="day ${late ? "late" : ""}"><div class="dh">${esc(head(g))}</div>${body}</div>` : `<details class="more day"><summary>${esc(head(g))}</summary><p class="hint">A preview. These show up on their day.</p>${body}</details>`; };
-  return pn("seat-" + esc(grp || c.label || "list").replace(/\W+/g, "-").toLowerCase(), "--c-calls", grp || ((c.label || "Your list") + (c.focus ? " · " + c.focus : "")), grp ? ((me.seats || []).length > 1 ? esc(c.label || "") : "") : c.schedule ? "Works " + esc(c.schedule) : "",
-    `<div class="daystat"><div><b>${sd.dueNow}</b><span>${esc(word)} to work now</span></div><div class="${sd.late ? "bad" : ""}"><b>${sd.late}</b><span>past due</span></div><div><b>${sd.total ? sd.worked + " of " + sd.total : "None"}</b><span>today's plan tried or finished</span></div><div><b>${Number(c.done_today || 0)}</b><span>logged today</span></div></div>
-    ${c.message ? `<p class="hint">${esc(c.message)}</p>` : ""}
+  return pn("seat-" + esc(grp || c.label || "list").replace(/\W+/g, "-").toLowerCase(), "--c-calls", grp || ((c.label || "Your list") + (c.focus ? " · " + c.focus : "")), grp ? esc(c.label || "") : c.schedule ? "Works " + esc(c.schedule) : "",
+    `<div class="daystat"><div><b>${sd.dueNow}</b><span>${esc(word)} to work now</span></div><div class="${sd.late ? "bad" : ""}"><b>${sd.late}</b><span>past due</span></div><div><b>${Number(c.left || 0)}</b><span>on your list in this group</span></div><div><b>${Number(c.done_today || 0)}</b><span>logged today</span></div></div>
+    ${c.script ? `<details class="more" open><summary>What to say</summary><p style="margin:6px 0 10px;white-space:pre-line">${esc(c.script)}</p></details>` : ""}
     <p class="hint">Tap Call, then tap how it went. It saves right away and the next one moves up. No answer comes back tomorrow; a voicemail in 2 days.</p>
     ${sd.groups.map(block).join("") || `<div class="empty">Nothing to work right now. Your next list shows here the day before${c.schedule ? ". You work " + esc(c.schedule) : ""}.</div>`}`);
 }
@@ -510,7 +533,7 @@ function callCard(n) {
 }
 function callListHTML(c) {
   const rows = c.next || [];
-  return pn("list-" + esc(String(c.list || "calls")).replace(/\W+/g, "-").toLowerCase(), "--c-calls", "S.O.S. · " + (c.list || "Call list"), c.target ? Number(c.target) + " calls a day" : "",
+  return pn("list-" + esc(String(c.list || "calls")).replace(/\W+/g, "-").toLowerCase(), "--c-calls", (c.list || "Call list"), c.target ? Number(c.target) + " calls a day" : "",
     `<div class="daystat"><div><b>${Number(c.due_today || 0)}</b><span>due today</span></div><div class="${Number(c.past_due) ? "bad" : ""}"><b>${Number(c.past_due || 0)}</b><span>past due</span></div><div><b>${Number(c.open || 0)}</b><span>on the list</span></div><div><b>${rows.length}</b><span>in the next week</span></div></div>
     ${c.about ? `<p class="hint">${esc(c.about)}</p>` : ""}
     ${rows.length ? `<div class="items wide3">${rows.slice(0, 12).map(callCard).join("")}</div>` : `<div class="empty">Nothing due in the next week.</div>`}
@@ -525,7 +548,7 @@ function callGroups() {
     const by = {}, order = [], word = c.kind === "caller" ? "to call" : c.kind === "street" ? "stops" : "visits";
     (c.groups || []).forEach(g => { const k = String(g.category || "Other contacts"); if (!by[k]) { by[k] = []; order.push(k); } });
     (c.next || []).forEach(n => { const k = String(n.category || "Other contacts"); if (!by[k]) { by[k] = []; order.push(k); } by[k].push(n); });
-    order.forEach(k => { const sub = Object.assign({}, c, { next: by[k] }), sd = seatDays(sub), gi = (c.groups || []).find(g => String(g.category) === k);
+    order.forEach(k => { const gi = (c.groups || []).find(g => String(g.category) === k), sub = Object.assign({}, c, { next: by[k], script: gi && gi.script, left: gi ? Number(gi.open || 0) : by[k].length }), sd = seatDays(sub);
       out.push({ key: "s" + si + ":" + k, label: k, seat: sub, due: sd.dueNow, late: sd.late, open: gi ? Number(gi.open || 0) : by[k].length, word }); });
   });
   (me.calls || []).forEach(c => out.push({ key: "l:" + (c.lane || c.list), label: c.list || "Call list", list: c, due: Number(c.due_today || 0), late: Number(c.past_due || 0), open: Number(c.open || 0), word: "to call" }));
@@ -533,7 +556,7 @@ function callGroups() {
 }
 function callsView() {
   const gs = callGroups();
-  if (!gs.length) return pn("calls", "--c-calls", "Call list", "", `<div class="empty">No S.O.S. call list is assigned to you yet. Dr. Dorsey assigns lists in Dorsey Command.</div>`);
+  if (!gs.length) return pn("calls", "--c-calls", "Call list", "", `<div class="empty">No ${esc(coName())} contacts are assigned to you yet. They show here as soon as they're handed out.</div>`);
   if (!gs.some(g => g.key === gtab)) gtab = (gs.find(g => g.due) || gs[0]).key;
   const cur = gs.find(g => g.key === gtab), ci = gs.indexOf(cur);
   const strip = gs.map((g, i) => `<button type="button" class="gtab ${g.key === gtab ? "on" : ""} ${g.due || g.open ? "" : "none"}" role="tab" aria-selected="${g.key === gtab}" data-gtab="${esc(g.key)}" style="--c:${GCOL[i % GCOL.length]}"><b>${esc(g.label)}</b><small>${g.late ? `<em>${g.late} past due</em> · ` : ""}${g.due} ${esc(g.word)} now · ${g.open} on the list</small></button>`).join("");
@@ -558,7 +581,7 @@ function tasksView() {
   const tasks = me.tasks || [], t = today();
   const late = tasks.filter(x => x.late), now = tasks.filter(x => !x.late && x.due_on && String(x.due_on).slice(0, 10) <= t), later = tasks.filter(x => !x.late && !(x.due_on && String(x.due_on).slice(0, 10) <= t));
   const group = (id, c, title, list, empty) => pn(id, c, title, list.length, list.length ? `<div class="items">${list.map(taskCard).join("")}</div>` : `<div class="empty">${empty}</div>`, list.length ? "" : "");
-  if (!tasks.length) return pn("tasks", "--c-tasks", "Tasks", 0, `<div class="empty">No open S.O.S. tasks right now. Your checklist and call list are your day.</div>`);
+  if (!tasks.length) return pn("tasks", "--c-tasks", "Tasks", 0, `<div class="empty">No open ${esc(coName())} tasks right now. Your checklist and call list are your day.</div>`);
   return `${late.length ? group("tasks-late", "--c-close", "Past due", late, "") : ""}<div class="cols">${group("tasks-today", "--c-tasks", "Due today", now, "Nothing due today.")}${group("tasks-later", "--c-open", "Later this week", later, "Nothing else open.")}</div>`;
 }
 
@@ -587,9 +610,9 @@ function socialView() {
     `${(so.daily || []).length ? `<ul class="clean" style="margin-bottom:10px">${so.daily.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
     <div class="tal">${TALLIES.map(([k, l]) => `<label class="tl"><span>${esc(l)}</span><input type="number" min="0" max="1000" inputmode="numeric" id="tl-${k}" value="${esc(t[k] == null ? "" : t[k])}" placeholder="0"></label>`).join("")}</div>
     <div class="btns"><button type="button" class="btn" data-tallies="1" ${busy ? "disabled" : ""}>Save my numbers</button></div>`);
-  const board = pn("social-posts", "--c-social", "S.O.S. posts on the calendar today", posts.filter(x => x.posted).length + " of " + posts.length + " posted",
-    handles.length ? `<div class="cols3" style="margin-top:8px">${handles.map(col).join("")}</div>` : `<div class="empty">No S.O.S. posts on the calendar today.</div>`);
-  const rules = (so.rules || []).length ? pn("social-rules", "--c-rules", "Rules for every S.O.S. post", so.rules.length, `<ul class="clean">${so.rules.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`) : "";
+  const board = pn("social-posts", "--c-social", coName() + " posts on the calendar today", posts.filter(x => x.posted).length + " of " + posts.length + " posted",
+    handles.length ? `<div class="cols3" style="margin-top:8px">${handles.map(col).join("")}</div>` : `<div class="empty">No ${esc(coName())} posts on the calendar today.</div>`);
+  const rules = (so.rules || []).length ? pn("social-rules", "--c-rules", "Rules for every " + coName() + " post", so.rules.length, `<ul class="clean">${so.rules.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`) : "";
   return `<div class="cols">${nums}${rules}</div>${board}`;
 }
 
@@ -630,11 +653,11 @@ function closeView() { return `<div class="cols">${reportCloseHTML()}${doneHTML(
 /* ---------- Links and paperwork ---------- */
 function infoView() {
   const f = me.folders || [], taskLinks = (me.tasks || []).filter(t => safeUrl(t.link)), perks = me.perks || [];
-  const folders = pn("folders", "--c-folders", "S.O.S. folders", f.length, `<p class="hint">S.O.S. graphics, videos and posts in Google Drive.</p>
-    ${f.map(x => `<div class="link"><span>${esc(x.folder)}</span><a class="btn sm" href="${esc(safeUrl(x.url))}" target="_blank" rel="noreferrer">Open ↗</a></div>`).join("") || `<div class="empty">No S.O.S. folders yet.</div>`}
+  const folders = pn("folders", "--c-folders", coName() + " folders", f.length, `<p class="hint">Graphics, videos and posts in Google Drive.</p>
+    ${f.map(x => `<div class="link"><span>${esc(x.folder)}</span><a class="btn sm" href="${esc(safeUrl(x.url))}" target="_blank" rel="noreferrer">Open ↗</a></div>`).join("") || `<div class="empty">No ${esc(coName())} folders yet.</div>`}
     ${taskLinks.length ? `<div class="sub">Links from your tasks</div>${taskLinks.map(t => `<div class="link"><span>${esc(t.title)}</span><a href="${esc(t.link)}" target="_blank" rel="noreferrer">Open ↗</a></div>`).join("")}` : ""}`);
-  const links = pn("links", "--c-links", "S.O.S. links to send", SOS_LINKS.length, `<p class="hint">Stuck on the road goes to superherosonstandby.com. Wants to join as a Hero goes to sosatl.com.</p>
-    ${SOS_LINKS.map(([l, t, u]) => `<div class="link"><span>${esc(l)}<small>${esc(t)}</small></span><button type="button" class="opt" data-copy="${esc(t)}">Copy</button></div>`).join("")}`);
+  const L = coLinks(), links = !L.length ? "" : pn("links", "--c-links", coName() + " links to send", L.length, `${coSet().say ? `<p class="hint">${esc(coSet().say)}</p>` : ""}
+    ${L.map(([l, t]) => `<div class="link"><span>${esc(l)}<small>${esc(t)}</small></span><button type="button" class="opt" data-copy="${esc(t)}">Copy</button></div>`).join("")}`);
   const n = me.nda || {}, signed = /signed/i.test(n.status || "") && !/not/i.test(n.status || ""), nlink = safeUrl(n.link);
   const pay = perks.filter(p => p.kind === "benefit"), codes = perks.filter(p => p.kind === "promo_code"), shop = perks.filter(p => p.kind === "merch_link" && safeUrl(p.url));
   const nda = pn("nda", "--c-nda", "Agreement and pay", signed ? "Signed" : esc(n.status || "Not on file"), `<div class="nda" style="margin-top:8px"><div class="big ${signed ? "yes" : "no"}">${signed ? "✓" : "!"}</div><div>
@@ -643,18 +666,19 @@ function infoView() {
     ${!signed && nlink ? `<div class="btns"><a class="btn" href="${esc(nlink)}" target="_blank" rel="noreferrer">Read and sign my agreement</a></div>` : ""}
     ${n.onboarding && !/not needed|not on file/i.test(n.onboarding) ? `<div class="hint" style="margin:8px 0 0">Onboarding: ${esc(n.onboarding)}</div>` : ""}</div></div>
     ${pay.length ? `<div class="sub">Pay</div>${pay.map(x => `<div class="link"><span>${esc(x.title)}${x.details ? `<small>${esc(x.details)}</small>` : ""}</span></div>`).join("")}` : ""}
-    ${codes.length ? `<div class="sub">S.O.S. codes</div>${codes.map(x => `<div class="link"><span>${esc(x.title)}<small>${esc(x.details || "")}</small></span><button type="button" class="opt" data-copy="${esc(x.code || "")}">Copy ${esc(x.code || "")}</button></div>`).join("")}` : ""}
+    ${codes.length ? `<div class="sub">Codes</div>${codes.map(x => `<div class="link"><span>${esc(x.title)}<small>${esc(x.details || "")}</small></span><button type="button" class="opt" data-copy="${esc(x.code || "")}">Copy ${esc(x.code || "")}</button></div>`).join("")}` : ""}
     ${shop.map(x => `<div class="link"><span>${esc(x.title)}<small>${esc(x.details || "")}</small></span><a class="btn sm" href="${esc(x.url)}" target="_blank" rel="noreferrer">Open ↗</a></div>`).join("")}`);
   const news = pn("whatsnew", "--c-new", "What's new on this page", "", `<ul class="clean">${WHATS_NEW.map(([d, x]) => `<li><b>${esc(new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric" }))}:</b> ${esc(x)}</li>`).join("")}</ul>
     <div class="sub">This page</div><p class="hint" style="margin:0">Bookmark it. It's yours alone, so don't share the link.</p>`);
   return `<div class="cols3">${folders}${links}${nda}</div>${news}`;
 }
 const WHATS_NEW = [
+  ["2026-12-24", "One company at a time. Tap a company at the top and everything on the page switches to it: contacts, tasks, posts, folders and teammates."],
+  ["2026-12-24", "Fresh start on every contact list. Each group of contacts is its own tab, with what to say at the top."],
   ["2026-12-14", "New look, built like Dr. Dorsey's Focus board: a tab bar at the top shows one part at a time (Today, Call list, Tasks, Social media, Close out, Links and paperwork), and every section has its own colour."],
   ["2026-12-14", "Switching tabs no longer loses your page. Refreshing keeps you on the same tab."],
-  ["2026-12-14", "S.O.S. only. The clothing store codes are gone; S.O.S. links to send are in Links and paperwork."],
   ["2026-12-14", "Your call list shows as cards side by side, with Call and the result buttons on every card. PAST DUE comes first, with Reschedule to tomorrow."],
-  ["2026-12-14", "Social media shows each S.O.S. Instagram page in its own column, with posts whose time has passed at the top."],
+  ["2026-12-14", "Social media shows each Instagram page in its own column, with posts whose time has passed at the top."],
   ["2026-12-13", "Your own page: schedule, call list, tasks, social media, folders, agreement, open and close reports."]
 ];
 
@@ -662,19 +686,19 @@ const WHATS_NEW = [
 function render() {
   const y = window.scrollY;
   if (!me) {
-    app.innerHTML = `<header class="band"><div class="logo"><img src="/brand/sos-logo.webp" alt="S.O.S." width="58" height="58"></div><div><div class="eyebrow">S.O.S. · Superheros On Standby</div><h1>Your S.O.S. dashboard</h1></div><div></div></header>` + (needPass
+    app.innerHTML = `<header class="band"><div class="logo"><img src="/brand/sos-logo.webp" alt="S.O.S." width="58" height="58"></div><div><div class="eyebrow">Private page</div><h1>Your dashboard</h1></div><div></div></header>` + (needPass
       ? `<form class="pn pass" id="pass-form" style="--c:var(--sos)"><h2><span>Enter the team password</span></h2><p class="hint">Dr. Dorsey gave the team one password. You only enter it once on this phone or computer.</p>
          <label for="pass-in">Password</label><input id="pass-in" type="password" autocomplete="current-password" required maxlength="100">
          ${error && passTried ? `<div class="err">That password didn't work. Try again.</div>` : ""}<div class="btns"><button type="submit" class="btn">Open my dashboard</button></div></form>`
       : error ? `<div class="err">${esc(error)}</div>` : `<div class="empty">Loading your dashboard…</div>`);
-    document.title = "Your S.O.S. dashboard"; return;
+    document.title = "Your dashboard"; return;
   }
   if (!TAB_IDS.includes(tab)) tab = "today";
   const s = stats();
   const view = { today: todayView, calls: callsView, tasks: tasksView, social: socialView, close: closeView, info: infoView }[tab]();
-  app.innerHTML = bandHTML(s) + focusHTML() + cardsHTML(s) + tabsHTML(s) + `<main class="view" id="view" role="tabpanel">${view}</main>` +
+  app.innerHTML = bandHTML(s) + coBarHTML() + focusHTML() + cardsHTML(s) + tabsHTML(s) + `<main class="view" id="view" role="tabpanel">${view}</main>` +
     `<div class="foot">This page is only for you. Don't share the link. Questions go in your close report.</div>`;
-  document.title = me.name + " · S.O.S.";
+  document.title = me.name + " · " + coName();
   setHash();
   window.scrollTo(0, y);
 }
@@ -697,7 +721,7 @@ function workDays(s) {
 }
 /* ---------- loading and saving ---------- */
 async function load() {
-  try { const j = await api("GET"); me = sosOnly(j.me); workDays(me.schedule); error = ""; needPass = false; }
+  try { const j = await api("GET"); full = j.me; pickCo(co); error = ""; needPass = false; }
   catch (e) { error = e.message; }
   render();
 }
@@ -725,6 +749,8 @@ document.addEventListener("click", async e => {
   const a = e.target.closest("a[href^='#']");
   if (a) { e.preventDefault(); const id = a.getAttribute("href").slice(1); goTab({ schedule: "today", open: "today", checklist: "today", folders: "info", nda: "info", perks: "info", done: "close" }[id] || id); return; }
   const tb = e.target.closest("[data-tab]"); if (tb) { goTab(tb.dataset.tab); return; }
+  const cb = e.target.closest("[data-co]");
+  if (cb) { keep(); open = ""; draft = {}; pickCo(cb.dataset.co); try { sessionStorage.setItem("teamCompany", co); } catch (_) {} render(); return; }
   const gt = e.target.closest("[data-gtab]");
   if (gt) { keep(); open = ""; draft = {}; gtab = gt.dataset.gtab; try { sessionStorage.setItem("sosTeamGroup", gtab); } catch (_) {} render(); return; }
   const ck = e.target.closest("[data-check]");

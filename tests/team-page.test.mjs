@@ -11,10 +11,13 @@ test('teammate page tabs never replace the private link', () => {
   assert.match(page, /#t=\(\[0-9a-f\]\{48\}\)\(\?:&v=/)
 })
 
-test('teammate page shows S.O.S. only', () => {
+test('teammate page draws one company at a time', () => {
   assert.doesNotMatch(page, /shop\.bodega|KLIQUE|FAMILY|for your companies/)
-  assert.match(page, /function sosOnly\(d\)/)
-  assert.match(page, /me = sosOnly\(j\.me\)/)
+  assert.match(page, /function pickCo\(slug\)/)
+  assert.match(page, /full = j\.me; pickCo\(co\)/)
+  assert.match(page, /by\[co\], same = \{\}/, 'only the picked company block is drawn')
+  assert.match(page, /\["key", "name", "relationship", "reports", "nda", "generated_at"\]/, 'only personal fields carry across companies')
+  assert.match(page, /data-co=/)
 })
 
 test('teammate page is laid out like the Focus board', () => {
