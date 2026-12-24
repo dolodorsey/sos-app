@@ -1,6 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { usePathname } from 'next/navigation';
+import { AUTH_INSTALL_FORM_SELECTOR, installButtonPlacement, isAuthEntryRoute } from '../lib/sos-install-placement.mjs';
 import SOSInstallCoach, { detectInstallFlow } from './SOSInstallCoach';
 
 
@@ -41,6 +44,25 @@ export default function SOSInstallAppPrompt() {
   const [installed, setInstalled] = useState(false);
   const [coach, setCoach] = useState(null);
   const [coachStart, setCoachStart] = useState(0);
+  const pathname = usePathname();
+  const [smallViewport, setSmallViewport] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 759px)').matches);
+  const [authInstallTarget, setAuthInstallTarget] = useState(null);
+  // Authenticate first, then install. On narrow screens the CTA belongs in the
+  // auth form's normal flow (not a fixed, high-z-index overlay over its submit).
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 759px)');
+    const sync = () => {
+      setSmallViewport(media.matches);
+      setAuthInstallTarget(media.matches && isAuthEntryRoute(pathname)
+        ? document.querySelector(AUTH_INSTALL_FORM_SELECTOR) : null);
+    };
+    sync();
+    media.addEventListener('change', sync);
+    const observer = isAuthEntryRoute(pathname) ? new MutationObserver(sync) : null;
+    observer?.observe(document.body, { childList: true, subtree: true });
+    return () => { media.removeEventListener('change', sync); observer?.disconnect(); };
+  }, [pathname]);
   useEffect(() => {
     const native = Boolean(window.Capacitor?.isNativePlatform?.());
     if (native || isStandalone()) { setInstalled(true); return; }
@@ -64,7 +86,7 @@ export default function SOSInstallAppPrompt() {
     // or the Hero application's upload-and-sign step. A signed-in service provider is in the middle of
     // signing up or verifying, so the install pop-up never opens on its own for them (the GET S.O.S. button stays).
     const busyScreen = () => document.documentElement.classList.contains('sos-legal-open') || document.documentElement.classList.contains('sos-hero-setup-open');
-    const autoShow = () => { if (busyScreen()) return; if (audienceFor(path) === 'provider' && signedIn()) return; setShow(true); };
+    const autoShow = () => { if (busyScreen()) return; if (audienceFor(path) === 'provider' && signedIn()) return; if (isAuthEntryRoute(window.location.pathname) && !signedIn()) return; setShow(true); };
     const beforeInstall = event => {
       event.preventDefault();
       setPromptEvent(event);
@@ -121,7 +143,24 @@ export default function SOSInstallAppPrompt() {
   const provider=audience==='provider';
   if (coach) return <SOSInstallCoach flow={coach} key={coach + coachStart} startAt={coachStart} onClose={()=>{setCoach(null);track('cta_click',{cta:'install_coach_close'})}} onDone={()=>{setCoach(null);set('sos:pwa-dismissed',String(Date.now()));track('cta_click',{cta:'install_coach_done',flow:coach})}}/>;
   if (!show && !provider && signedIn()) return null;
-  if (!show) return <button aria-label={provider?'Get S.O.S. provider app':'Get the S.O.S. app'} onClick={()=>{setSteps(false);setShow(true);track('cta_click',{cta:`${audience}_persistent_get_app`})}} style={{position:'fixed',right:16,bottom:'calc(16px + env(safe-area-inset-bottom))',zIndex:2147482500,display:'flex',alignItems:'center',gap:9,border:'1px solid rgba(227,0,11,.55)',borderRadius:999,padding:'7px 15px 7px 7px',background:'rgba(10,16,24,.92)',backdropFilter:'blur(10px)',WebkitBackdropFilter:'blur(10px)',color:'#ffffff',font:"800 11.5px/1 'DM Sans',system-ui,sans-serif",letterSpacing:'.04em',boxShadow:'0 12px 32px rgba(0,0,0,.45)',cursor:'pointer'}}><img src="/sos-app-icon-192.png" alt="" width="26" height="26" style={{width:26,height:26,borderRadius:7}}/><span>{provider?'SERVICE PROVIDERS · GET S.O.S.':'GET THE S.O.S. APP'}</span></button>;
+  if (!show) {
+    const placement = installButtonPlacement({
+      path: pathNow, mobile: smallViewport, hasAuthForm: Boolean(authInstallTarget?.isConnected), sessionPresent: signedIn(),
+    });
+    if (placement === 'pending') return null; // Never flash the floating CTA while the login form hydrates.
+    const inline = placement === 'inline';
+    const button = <button type="button" data-sos-install-placement={placement}
+      aria-label={provider?'Get S.O.S. provider app':'Get the S.O.S. app'}
+      onClick={()=>{setSteps(false);setShow(true);track('cta_click',{cta:`${audience}_persistent_get_app`})}}
+      style={{...(inline
+        ? {position:'static',margin:'12px auto 0',alignSelf:'center',justifySelf:'center',maxWidth:'100%',width:'fit-content'}
+        : {position:'fixed',right:16,bottom:'calc(16px + env(safe-area-inset-bottom))',zIndex:2147482500}),
+        display:'flex',alignItems:'center',justifyContent:'center',gap:9,border:'1px solid rgba(227,0,11,.55)',borderRadius:999,padding:'7px 15px 7px 7px',background:'rgba(10,16,24,.92)',backdropFilter:'blur(10px)',WebkitBackdropFilter:'blur(10px)',color:'#ffffff',font:"800 11.5px/1 'DM Sans',system-ui,sans-serif",letterSpacing:'.04em',boxShadow:'0 12px 32px rgba(0,0,0,.45)',cursor:'pointer',minHeight:44}}>
+      <img src="/sos-app-icon-192.png" alt="" width="26" height="26" style={{width:26,height:26,borderRadius:7}}/>
+      <span>{provider?'SERVICE PROVIDERS · GET S.O.S.':'GET THE S.O.S. APP'}</span>
+    </button>;
+    return inline ? createPortal(button, authInstallTarget) : button;
+  }
 
   const close = () => {
     set('sos:pwa-dismissed', String(Date.now()));

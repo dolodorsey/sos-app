@@ -1,6 +1,7 @@
 'use client';
 
 import React,{useEffect,useState}from'react';
+import{actingRole}from'../lib/sosPortal';
 const SB='https://cxdqkjvtpilvouwtbgdy.supabase.co';
 const SK='sb_publishable_x_QDbPwZuhbqB1bd58MLvg_ADSiFODN';
 const stored=()=>{try{const s=JSON.parse(localStorage.getItem('sos_session'));if(!s?.access_token||!s?.user)return null;if(s.expires_at&&s.expires_at<Date.now()/1000)return null;return s}catch{return null}};
@@ -10,7 +11,7 @@ const status=v=>String(v||'').replaceAll('_',' ').toUpperCase();
 
 export default function SOSCustomerReceiptHost(){
  const[missions,setMissions]=useState([]),[open,setOpen]=useState(false),[receipt,setReceipt]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
- const load=async()=>{const s=stored();if(!s){setMissions([]);return}const us=await request(`/rest/v1/sos_users?auth_id=eq.${s.user.id}&select=id,role&limit=1`,{token:s.access_token});const u=us?.[0];if(!u||u.role==='hero'){setMissions([]);return}const rows=await request(`/rest/v1/sos_missions?citizen_id=eq.${u.id}&status=in.(completed,canceled_by_citizen,canceled_by_hero,canceled_by_system)&select=id,status,requested_service_name,completed_at,canceled_at,created_at&order=created_at.desc&limit=30`,{token:s.access_token});setMissions(rows||[])};
+ const load=async()=>{const s=stored();if(!s){setMissions([]);return}const us=await request(`/rest/v1/sos_users?auth_id=eq.${s.user.id}&select=id,role&limit=1`,{token:s.access_token});const u=us?.[0];if(!u||actingRole(u.role)==='hero'){setMissions([]);return}const rows=await request(`/rest/v1/sos_missions?citizen_id=eq.${u.id}&status=in.(completed,canceled_by_citizen,canceled_by_hero,canceled_by_system)&select=id,status,requested_service_name,completed_at,canceled_at,created_at&order=created_at.desc&limit=30`,{token:s.access_token});setMissions(rows||[])};
  useEffect(()=>{let disposed=false;const run=()=>{if(!disposed)load().catch(()=>{})};run();const t=setInterval(run,20000);return()=>{disposed=true;clearInterval(t)}},[]);
  const view=async id=>{const s=stored();if(!s)return;setBusy(true);setError('');try{const d=await request('/rest/v1/rpc/sos_customer_receipt',{method:'POST',token:s.access_token,body:{p_mission_id:id}});setReceipt(d)}catch(e){setError(e.message)}finally{setBusy(false)}};
  if(missions.length===0&&!open)return null;
