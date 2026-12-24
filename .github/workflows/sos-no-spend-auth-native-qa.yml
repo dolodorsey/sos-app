@@ -1,0 +1,224 @@
+name: S.O.S. isolated no-cost auth and native QA
+
+on:
+  push:
+    branches: [qa/sos-auth-native-no-spend-20261224]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sos-no-spend-qa-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ipad-release-cold-launch:
+    name: Release build + iPad cold launch
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact tested source
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Record source identity and Xcode
+        run: |
+          mkdir -p launch-proof
+          test "$(git rev-parse HEAD^)" = d00a0b79cadbdc55125468ea7cbe38d9269f2bc8
+          test "$(git diff --name-only HEAD^ HEAD | sort | tr '\n' ' ')" = ".github/workflows/sos-no-spend-auth-native-qa.yml vercel.json "
+          echo "release_candidate=d00a0b79cadbdc55125468ea7cbe38d9269f2bc8" | tee launch-proof/source.txt
+          echo "tested_commit=$GITHUB_SHA" | tee -a launch-proof/source.txt
+          echo "tested_ref=$GITHUB_REF" | tee -a launch-proof/source.txt
+          xcodebuild -version | tee launch-proof/xcode-version.txt
+          xcrun simctl list runtimes | tee launch-proof/simulator-runtimes.txt
+
+      - name: Select and boot iPadOS 26 simulator
+        id: simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEVICE_JSON="$(xcrun simctl list devices available -j)"
+          UDID="$(python3 -c 'import json,sys; d=json.load(sys.stdin); xs=[x for group,ds in d["devices"].items() if "iOS-26" in group for x in ds if x["isAvailable"] and "iPad" in x["name"]]; print(xs[0]["udid"] if xs else "")' <<< "$DEVICE_JSON")"
+          if [ -z "$UDID" ]; then
+            echo "::error::No available iPad simulator on iOS 26 runtime"
+            exit 1
+          fi
+          DEVICE_NAME="$(xcrun simctl list devices available | grep "$UDID" | sed 's/.*(//' | sed 's/).*//')"
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "Selected iPad simulator UDID: $UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time '9:41' --batteryState charged --batteryLevel 100
+
+      - name: Install dependencies and sync Capacitor iOS
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+          npx cap sync ios
+
+      - name: Resolve Swift packages and build Release for iPad Simulator
+        run: |
+          set -o pipefail
+          xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App
+          xcodebuild -project ios/App/App.xcodeproj -scheme App \
+            -configuration Release \
+            -destination "id=${{ steps.simulator.outputs.udid }}" \
+            -derivedDataPath "$RUNNER_TEMP/SOSDerivedData" \
+            CODE_SIGNING_ALLOWED=NO build | tee launch-proof/xcodebuild-release.log
+
+      - name: Install, cold launch, capture first screen and diagnostics
+        id: launch
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -uo pipefail
+          APP="$RUNNER_TEMP/SOSDerivedData/Build/Products/Release-iphonesimulator/App.app"
+          if [ ! -d "$APP" ]; then
+            echo "::error::Release simulator app bundle missing: $APP"
+            exit 1
+          fi
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          echo "bundle_id=$BUNDLE_ID" | tee launch-proof/app-identity.txt
+          xcrun simctl install "${{ steps.simulator.outputs.udid }}" "$APP"
+          xcrun simctl terminate "${{ steps.simulator.outputs.udid }}" "$BUNDLE_ID" >/dev/null 2>&1 || true
+          xcrun simctl spawn "${{ steps.simulator.outputs.udid }}" log stream --style compact --level info --predicate "process == \"$BUNDLE_ID\"" > launch-proof/launch-log-stream.txt 2>&1 &
+          LOG_PID=$!
+          python3 -c 'import time; time.sleep(2)'
+          START_NS=$(python3 -c 'import time; print(time.time_ns())')
+          set +e
+          xcrun simctl launch --terminate-running-process "${{ steps.simulator.outputs.udid }}" "$BUNDLE_ID" 2>&1 | tee launch-proof/launch-command.log
+          LAUNCH_RC=${PIPESTATUS[0]}
+          set -e
+          echo "launch_exit_code=$LAUNCH_RC" | tee launch-proof/launch-result.txt
+          python3 -c 'import time; time.sleep(15)'
+          END_NS=$(python3 -c 'import time; print(time.time_ns())')
+          ELAPSED_MS=$(( (END_NS - START_NS) / 1000000 ))
+          echo "first_screen_capture_elapsed_ms=$ELAPSED_MS" | tee -a launch-proof/launch-result.txt
+          xcrun simctl io "${{ steps.simulator.outputs.udid }}" screenshot launch-proof/first-rendered-screen.png
+          xcrun simctl spawn "${{ steps.simulator.outputs.udid }}" log show --last 3m --style compact --predicate "process == \"$BUNDLE_ID\" OR eventMessage CONTAINS[c] \"crash\"" > launch-proof/launch-log-show.txt 2>&1 || true
+          kill "$LOG_PID" >/dev/null 2>&1 || true
+          mkdir -p launch-proof/crash-reports
+          find "$HOME/Library/Logs/DiagnosticReports" -type f -mmin -15 \( -iname '*App*' -o -iname '*SOS*' \) -exec cp {} launch-proof/crash-reports/ \; 2>/dev/null || true
+          xcrun simctl list devices | grep "${{ steps.simulator.outputs.udid }}" > launch-proof/device-final-state.txt
+          if [ "$LAUNCH_RC" -ne 0 ]; then exit "$LAUNCH_RC"; fi
+          if [ ! -s launch-proof/first-rendered-screen.png ]; then
+            echo "::error::No first-screen screenshot captured"
+            exit 1
+          fi
+
+      - name: Capture screen dimensions and digest in job logs (no artifacts)
+        if: always()
+        run: |
+          if [ -s launch-proof/first-rendered-screen.png ]; then
+            sips -g pixelWidth -g pixelHeight launch-proof/first-rendered-screen.png
+            shasum -a 256 launch-proof/first-rendered-screen.png
+            ls -l launch-proof/first-rendered-screen.png
+          fi
+          if [ -f launch-proof/launch-result.txt ]; then
+            cat launch-proof/launch-result.txt
+          fi
+
+      - name: Require successful cold launch and rendered screen
+        if: always()
+        run: |
+          if [ "${{ steps.launch.outcome }}" != "success" ]; then
+            echo "::error::S.O.S. failed iPad Release cold-launch proof. Inspect the job logs. No artifact upload is configured."
+            exit 1
+          fi
+
+  phone-fixed-otp:
+    name: Disposable Supabase Auth fixed OTP (no SMS)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      SUPABASE_ACCESS_TOKEN: ""
+      SUPABASE_TELEMETRY_DISABLED: "true"
+    steps:
+      - name: Checkout QA-only branch
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install pinned official Supabase CLI
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13
+        with:
+          version: 3.8.0
+      - name: Run completely local phone OTP test
+        shell: bash
+        run: |
+          set -euo pipefail
+          FIXTURE="$(mktemp -d "$RUNNER_TEMP/sos-auth-fixture.XXXXXXXX")"
+          cd "$FIXTURE"
+          trap 'supabase stop --no-backup >/dev/null 2>&1 || true' EXIT
+          supabase --version
+          supabase init
+          if [ -f supabase/config.jsonc ] || [ -f supabase/config.json ]; then
+            supabase config convert --to toml --reason editor
+          fi
+          python3 - <<'PY'
+          import re, tomllib
+          from pathlib import Path
+          p = Path("supabase/config.toml")
+          config = p.read_text()
+          def set_section(name, values):
+              global config
+              header = re.compile(r"(?m)^\[" + re.escape(name) + r"\]\s*$")
+              m = header.search(config)
+              replacement = "[" + name + "]\n" + "\n".join(k + " = " + v for k,v in values.items()) + "\n\n"
+              if m:
+                  end = re.search(r"(?m)^\[[^\n]+\]\s*$", config[m.end():])
+                  stop = m.end() + end.start() if end else len(config)
+                  config = config[:m.start()] + replacement + config[stop:]
+              else:
+                  config = config.rstrip() + "\n\n" + replacement
+          set_section("auth.sms", {"enable_signup":"true","enable_confirmations":"true"})
+          set_section("auth.sms.twilio", {"enabled":"true","account_sid":'"placeholder"',"message_service_sid":'"placeholder"',"auth_token":'"placeholder"'})
+          set_section("auth.sms.test_otp", {"12025550123":'"123456"'})
+          p.write_text(config)
+          d=tomllib.loads(config)
+          assert d["auth"]["sms"]["test_otp"] == {"12025550123":"123456"}
+          assert d["auth"]["sms"]["twilio"]["auth_token"] == "placeholder"
+          assert d["auth"]["sms"]["enable_signup"] is True
+          print("Local-only OTP fixture configured; no live credentials.")
+          PY
+          supabase config validate
+          supabase start --help
+          supabase start -x realtime,storage-api,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta,postgrest > "$FIXTURE/start.log" 2>&1 || { tail -n 25 "$FIXTURE/start.log" | sed -E '/(KEY|TOKEN|SECRET|PASSWORD|key|token|secret|password)/d'; exit 1; }
+          supabase status -o json > "$FIXTURE/status.json"
+          python3 - <<'PY'
+          import json, urllib.request, urllib.error, urllib.parse
+          from pathlib import Path
+          status=json.loads(Path("status.json").read_text())
+          url=status.get("API_URL","")
+          key=status.get("PUBLISHABLE_KEY") or status.get("ANON_KEY")
+          parsed=urllib.parse.urlparse(url)
+          assert parsed.scheme=="http" and parsed.hostname in ("127.0.0.1","localhost") and key, "Refusing nonlocal Auth endpoint"
+          root=url.rstrip("/")+"/auth/v1"
+          phone="+12025550123"
+          def req(path, payload=None, token=None):
+              h={"apikey":key,"Content-Type":"application/json"}
+              if token: h["Authorization"]="Bearer "+token
+              request=urllib.request.Request(root+path, data=json.dumps(payload).encode() if payload is not None else None,headers=h)
+              try:
+                  with urllib.request.urlopen(request,timeout=20) as response:
+                      return response.status,json.loads(response.read() or b"{}")
+              except urllib.error.HTTPError as e:
+                  return e.code,{}
+          code,_=req("/otp",{"phone":phone,"channel":"sms","create_user":True})
+          assert code==200, "OTP request failed: "+str(code)
+          print("PASS: test OTP request accepted with placeholder provider; no billable SMS")
+          code,_=req("/verify",{"phone":phone,"token":"000000","type":"sms"})
+          assert code in (400,401,403,422), "Wrong OTP was not rejected: "+str(code)
+          print("PASS: wrong OTP rejected")
+          code,session=req("/verify",{"phone":phone,"token":"123456","type":"sms"})
+          assert code==200 and session.get("access_token") and session.get("user",{}).get("id"), "Valid OTP did not establish a session"
+          code,user=req("/user",token=session["access_token"])
+          assert code==200 and user.get("id")==session["user"]["id"] and user.get("phone","").lstrip("+")==phone.lstrip("+"), "Authenticated identity mismatch"
+          assert user.get("phone_confirmed_at"), "Phone not confirmed"
+          print("PASS: correct fixed OTP established a confirmed phone identity and verified session")
+          print("SCOPE: disposable local Auth only; not live Twilio delivery or S.O.S. production E2E")
+          PY

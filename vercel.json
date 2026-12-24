@@ -770,5 +770,10 @@
       "destination": "https://superherosonstandby.com/hero/apply/?i=:code",
       "permanent": false
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "qa/sos-auth-native-no-spend-20261224": false
+    }
+  }
 }
