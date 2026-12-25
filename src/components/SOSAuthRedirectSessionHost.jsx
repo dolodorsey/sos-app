@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect,useState} from 'react';
+import {ensureSosAccount} from '../lib/sosSocialAuth';
 
 const SB='https://cxdqkjvtpilvouwtbgdy.supabase.co';
 const SK='sb_publishable_x_QDbPwZuhbqB1bd58MLvg_ADSiFODN';
@@ -23,6 +24,16 @@ export default function SOSAuthRedirectSessionHost(){
     const session={access_token:accessToken,refresh_token:refreshToken,token_type:hash.get('token_type')||'bearer',expires_in:expiresIn,expires_at:Math.floor(Date.now()/1000)+expiresIn,user};
     const clean=`${window.location.pathname}${window.location.search}`;
     history.replaceState({},'',clean);
+    // Return from Google / Apple / Facebook sign-in (started by SocialSignIn).
+    let social=null;try{social=JSON.parse(sessionStorage.getItem('sos_social_return')||'null');sessionStorage.removeItem('sos_social_return')}catch{}
+    if(social&&type!=='recovery'){
+      if(window.location.pathname.startsWith('/ops')){localStorage.setItem('sos_ops_session',JSON.stringify(session));window.location.reload();return}
+      try{await ensureSosAccount(accessToken)}catch{}
+      localStorage.setItem('sos_session',JSON.stringify(social.side?{...session,portal:social.side}:session));
+      if(active)setMessage('Signed in. Loading S.O.S.…');
+      window.setTimeout(()=>window.location.reload(),350);
+      return;
+    }
     if(type==='recovery'){
       localStorage.removeItem('sos_session');
       localStorage.setItem('sos_password_recovery',JSON.stringify(session));
