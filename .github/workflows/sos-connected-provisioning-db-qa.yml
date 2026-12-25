@@ -1,0 +1,132 @@
+name: SOS isolated profile provisioning security QA
+on:
+  push:
+    branches: [qa/sos-auth-native-no-spend-20261224]
+    paths: ['.github/workflows/sos-connected-provisioning-db-qa.yml']
+permissions:
+  contents: read
+jobs:
+  synthetic-postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: qa-only-not-a-real-credential
+          POSTGRES_DB: sos_qa
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sos_qa"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: qa-only-not-a-real-credential
+      PGDATABASE: sos_qa
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Create disposable fixture matching reviewed relevant constraints
+        run: |
+          set -euo pipefail
+          psql -X -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE anon NOLOGIN;
+          CREATE ROLE authenticated NOLOGIN;
+          CREATE SCHEMA auth;
+          CREATE TABLE auth.users(id uuid PRIMARY KEY, email text, phone text, email_confirmed_at timestamptz, phone_confirmed_at timestamptz, deleted_at timestamptz, is_anonymous boolean NOT NULL DEFAULT false);
+          CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT NULLIF(current_setting('request.jwt.claim.sub', true),'')::uuid $$;
+          GRANT USAGE ON SCHEMA auth TO anon, authenticated;
+          CREATE TABLE public.sos_users(
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(), auth_id uuid UNIQUE, email text, phone text,
+            role text NOT NULL DEFAULT 'citizen' CHECK(role IN ('citizen','hero','admin')),
+            status text NOT NULL DEFAULT 'active' CHECK(status IN ('active','suspended','deactivated','pending_verification')),
+            referral_code text UNIQUE, deleted_at timestamptz
+          );
+          ALTER TABLE public.sos_users ENABLE ROW LEVEL SECURITY;
+          CREATE POLICY own_profile ON public.sos_users FOR SELECT TO authenticated USING(auth_id = auth.uid());
+          GRANT SELECT ON public.sos_users TO authenticated;
+          CREATE SCHEMA qa;
+          CREATE FUNCTION qa.ok(condition boolean, label text) RETURNS void LANGUAGE plpgsql AS $$
+          BEGIN
+            IF condition IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %', label; END IF;
+            RAISE NOTICE 'PASS: %', label;
+          END $$;
+          GRANT USAGE ON SCHEMA qa TO anon, authenticated;
+          INSERT INTO auth.users(id,email,phone,email_confirmed_at,phone_confirmed_at,is_anonymous,deleted_at) VALUES
+          ('00000000-0000-4000-8000-000000000001',' New@EXAMPLE.INVALID ',NULL,now(),NULL,false,NULL),
+          ('00000000-0000-4000-8000-000000000002',NULL,'+1 (202) 555-0102',NULL,now(),false,NULL),
+          ('00000000-0000-4000-8000-000000000003','unverified@example.invalid',NULL,NULL,NULL,false,NULL),
+          ('00000000-0000-4000-8000-000000000004','anonymous@example.invalid',NULL,now(),NULL,true,NULL),
+          ('00000000-0000-4000-8000-000000000005','deleted@example.invalid',NULL,now(),NULL,false,now()),
+          ('00000000-0000-4000-8000-000000000006','legacy@example.invalid',NULL,now(),NULL,false,NULL),
+          ('00000000-0000-4000-8000-000000000007',NULL,'+12025550107',NULL,now(),false,NULL),
+          ('00000000-0000-4000-8000-000000000008','hero@example.invalid',NULL,now(),NULL,false,NULL),
+          ('00000000-0000-4000-8000-000000000009','suspended@example.invalid',NULL,now(),NULL,false,NULL),
+          ('00000000-0000-4000-8000-000000000010','removed@example.invalid',NULL,now(),NULL,false,NULL);
+          INSERT INTO public.sos_users(id,auth_id,email,phone,role,status,deleted_at) VALUES
+          ('10000000-0000-4000-8000-000000000006',NULL,' LEGACY@EXAMPLE.INVALID ',NULL,'citizen','active',NULL),
+          ('10000000-0000-4000-8000-000000000007',NULL,NULL,'1 (202) 555-0107','citizen','active',NULL),
+          ('10000000-0000-4000-8000-000000000008','00000000-0000-4000-8000-000000000008','hero@example.invalid',NULL,'hero','active',NULL),
+          ('10000000-0000-4000-8000-000000000009','00000000-0000-4000-8000-000000000009','suspended@example.invalid',NULL,'citizen','suspended',NULL),
+          ('10000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000010','removed@example.invalid',NULL,'citizen','active',now());
+          SQL
+      - name: Apply the exact proposed SQL only to disposable Postgres
+        run: psql -X -v ON_ERROR_STOP=1 -f docs/sos-connected-civilian-provisioning.PROPOSED.sql
+      - name: Assert permissions, verified contacts, identity preservation, and known writer limit
+        run: |
+          set -euo pipefail
+          psql -X -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE FUNCTION qa.reject(expected text) RETURNS void LANGUAGE plpgsql AS $$
+          DECLARE actual text;
+          BEGIN
+            BEGIN
+              PERFORM public.sos_provision_connected_civilian();
+            EXCEPTION WHEN OTHERS THEN actual := SQLERRM;
+            END;
+            PERFORM qa.ok(actual = expected, 'reject: ' || expected);
+          END $$;
+          SELECT qa.ok(NOT has_function_privilege('anon','public.sos_provision_connected_civilian()','EXECUTE'),'anon denied');
+          SELECT qa.ok(has_function_privilege('authenticated','public.sos_provision_connected_civilian()','EXECUTE'),'authenticated execute');
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claim.sub','',false);
+          SELECT qa.reject('Authenticated S.O.S. customer required');
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000003',false);
+          SELECT qa.reject('Verified contact required');
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000004',false);
+          SELECT qa.reject('Verified contact required');
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000005',false);
+          SELECT qa.reject('Verified contact required');
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000006',false);
+          SELECT qa.reject('Contact already belongs to an S.O.S. profile; use account recovery');
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000007',false);
+          SELECT qa.reject('Contact already belongs to an S.O.S. profile; use account recovery');
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000008',false);
+          SELECT qa.ok(public.sos_provision_connected_civilian()='10000000-0000-4000-8000-000000000008'::uuid,'existing hero preserved');
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000009',false);
+          SELECT qa.reject('Contact already belongs to an S.O.S. profile; use account recovery');
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000010',false);
+          SELECT qa.reject('Contact already belongs to an S.O.S. profile; use account recovery');
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',false);
+          SELECT qa.ok(public.sos_provision_connected_civilian() IS NOT NULL,'verified email creates profile');
+          SELECT qa.ok(public.sos_provision_connected_civilian()=(SELECT id FROM public.sos_users),'idempotent existing profile');
+          SELECT qa.ok((SELECT count(*)=1 AND min(email)='new@example.invalid' AND min(role)='citizen' FROM public.sos_users),'normalized email, citizen only, own profile readable');
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',false);
+          SELECT qa.ok(public.sos_provision_connected_civilian() IS NOT NULL,'verified phone creates profile');
+          SELECT qa.ok((SELECT count(*)=1 AND min(phone)='+12025550102' AND min(role)='citizen' FROM public.sos_users),'normalized phone, citizen only, own profile readable');
+          SELECT qa.ok(NOT has_table_privilege('authenticated','public.sos_users','INSERT,UPDATE,DELETE'),'fixture denies direct writes');
+          RESET ROLE;
+          SELECT qa.ok((SELECT count(*)=7 FROM public.sos_users),'no extra rows from rejected requests');
+          SELECT qa.ok((SELECT count(*)=2 FROM public.sos_users WHERE auth_id IS NULL),'legacy profiles untouched');
+          SELECT qa.ok((SELECT role='hero' FROM public.sos_users WHERE id='10000000-0000-4000-8000-000000000008'),'existing role unchanged');
+          -- An independent privileged writer can bypass the function lock with this fixture schema.
+          -- This demonstrates why the isolated function pass is NOT a release sign-off.
+          INSERT INTO public.sos_users(email) VALUES ('NEW@example.invalid');
+          SELECT qa.ok((SELECT count(*)=2 FROM public.sos_users WHERE lower(btrim(email))='new@example.invalid'),'known release blocker reproduced: other writers lack normalized unique constraint');
+          SQL
+          echo 'Synthetic fixture only; production DDL, real OAuth and all-writer concurrency remain untested.'
