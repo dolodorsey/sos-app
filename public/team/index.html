@@ -236,6 +236,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 </head>
 <body>
 <div class="wrap" id="app"><div class="empty">Loading your dashboard…</div></div>
+<script src="/team/phone.js?v=1"></script>
 <script>
 (function () {
 "use strict";
@@ -286,7 +287,7 @@ const POST_TYPE = { carousel: "Carousel", story: "Story", feed: "Post", reel: "R
 
 /* ---------- the private link ----------
    The link is the part after "#t=". Tabs never touch it, so switching tabs can't lose the page.
-   The open tab rides after it ("#t=<link>&v=calls") and is changed with replaceState, which doesn't reload. */
+   The open tab rides after it ("#t=<link>&v=calls") and never reloads the page. Each tab is its own Back step. */
 const API = "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/sos-team-page";
 const TABS = [["today", "Today", "--c-today"], ["calls", "Call list", "--c-calls"], ["tasks", "Tasks", "--c-tasks"], ["social", "Social media", "--c-social"], ["close", "Close out", "--c-close"], ["info", "Links and paperwork", "--c-info"]];
 const TAB_IDS = TABS.map(t => t[0]);
@@ -295,8 +296,8 @@ function linkStore(v) { try { if (v) sessionStorage.setItem("sosTeamLink", v); r
 const first = readHash();
 const LINK = first ? linkStore(first.link) : linkStore("");
 let tab = (first && first.tab) || "";
-function setHash() { if (!LINK) return; const h = "#t=" + LINK + (tab && tab !== "today" ? "&v=" + tab : ""); if (location.hash !== h) history.replaceState(null, "", location.pathname + location.search + h); }
-window.addEventListener("hashchange", () => { const h = readHash(); if (h && h.link !== LINK) { location.reload(); return; } if (h && h.tab !== tab) { tab = h.tab || "today"; render(); } else setHash(); });
+function setHash() { if (!LINK) return; const h = "#t=" + LINK + (tab && tab !== "today" ? "&v=" + tab : ""); if (location.hash !== h) history.replaceState(history.state, "", location.pathname + location.search + h); }
+window.addEventListener("hashchange", () => { const h = readHash(); if (h && h.link !== LINK) { location.reload(); return; } if (h && (h.tab || "today") !== (tab || "today")) { tab = h.tab || "today"; render(); } else setHash(); });
 
 const app = document.getElementById("app");
 let needPass = false, passTried = false;
@@ -672,16 +673,34 @@ function render() {
   if (!TAB_IDS.includes(tab)) tab = "today";
   const s = stats();
   const view = { today: todayView, calls: callsView, tasks: tasksView, social: socialView, close: closeView, info: infoView }[tab]();
-  app.innerHTML = bandHTML(s) + focusHTML() + cardsHTML(s) + tabsHTML(s) + `<main class="view" id="view" role="tabpanel">${view}</main>` +
+  if (KP.on()) app.innerHTML = phoneHTML(s, view);
+  else app.innerHTML = bandHTML(s) + focusHTML() + cardsHTML(s) + tabsHTML(s) + `<main class="view" id="view" role="tabpanel">${view}</main>` +
     `<div class="foot">This page is only for you. Don't share the link. Questions go in your close report.</div>`;
+  if (tab === "info") KP.fold(document.getElementById("view"), "sos|info", (id, t, i) => i === 0);
   document.title = me.name + " · S.O.S.";
   setHash();
   window.scrollTo(0, y);
 }
+/* The phone layout (/team/phone.js): Back on top, sections along the bottom, the rest under More. */
+const KP = window.KPhone, LOGO = "/brand/sos-logo.webp";
+const ICON = { today: "flag", calls: "phone", tasks: "check", social: "share", close: "pen", info: "link" }, HEX = { today: "#3b82f6", calls: "#f2b93b", tasks: "#34d399", social: "#f472b6", close: "#f87171", info: "#2dd4bf" };
+function phoneHTML(s, view) {
+  const c = HEX.today, d = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: TZ }), num = { calls: s.dueNow, tasks: s.tLate };
+  return KP.bar({ back: tab !== "today" || NAV.deep(), logo: LOGO, c, k: "S.O.S. · " + me.name, t: TABS.find(t => t[0] === tab)[1], pick: 'data-sheet="more"' })
+    + (tab === "today" ? KP.hero({ c, logo: `<img src="${LOGO}" alt="S.O.S.">`, t: me.name, s: `${esc(me.role || "S.O.S. team")}<br>${esc(d)}`, p: [s.pct, s.totalWork ? s.doneWork + " of " + s.totalWork + " done today" : "Today"] }) + focusHTML() + cardsHTML(s) : "")
+    + `<main class="view" id="view">${view}</main><div class="foot">This page is only for you. Don't share the link. Questions go in your close report.</div>`
+    + KP.dock(["today", "calls", "tasks", "close"].map(id => ({ a: `data-tab="${id}"`, on: tab === id, i: ICON[id], c: HEX[id], t: TABS.find(t => t[0] === id)[1], n: num[id] ? (num[id] > 99 ? "99+" : num[id]) : "" })).concat({ a: 'data-sheet="more"', on: tab === "social" || tab === "info", i: "more", t: "More" }));
+}
+const moreList = () => TABS.map(([id, l]) => KP.item({ a: `data-tab="${id}"`, on: tab === id, i: ICON[id], c: HEX[id], t: l })).join("");
+const NAV = KP.nav({
+  get: () => ({ tab }), hash: () => "t=" + LINK + (tab !== "today" ? "&v=" + tab : ""), draw: () => render(),
+  set: s => { keep(); open = ""; draft = {}; tab = TAB_IDS.includes(s.tab) ? s.tab : "today"; }, up: () => { keep(); open = ""; draft = {}; tab = "today"; },
+  top: y => { const m = document.getElementById("view"), t = document.querySelector(".tabs"); return m && t ? Math.min(y, m.offsetTop - t.offsetHeight - 14) : 0; }
+});
+let opened = false;
 function goTab(id) {
   if (!TAB_IDS.includes(id)) return;
-  keep(); open = ""; draft = {}; tab = id; render();
-  const v = document.querySelector(".tabs"); if (v) { const top = v.getBoundingClientRect().top + window.scrollY - 4; if (window.scrollY > top) window.scrollTo(0, top); }
+  NAV.go(() => { keep(); open = ""; draft = {}; tab = id; });
   const on = document.querySelector(".tab.on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "nearest" });
   try { sessionStorage.setItem("sosTeamTab", id); } catch (_) {}
 }
@@ -699,7 +718,7 @@ function workDays(s) {
 async function load() {
   try { const j = await api("GET"); me = sosOnly(j.me); workDays(me.schedule); error = ""; needPass = false; }
   catch (e) { error = e.message; }
-  render();
+  render(); if (me && !opened) { opened = true; NAV.start(); if (KP.on()) render(); }
 }
 async function save(body, msg) {
   if (busy) return false; busy = true; let ok = false;
@@ -724,6 +743,8 @@ document.addEventListener("click", async e => {
   /* Any old-style section link ("#calls", "#tasks"…) switches the tab instead of replacing the private link. */
   const a = e.target.closest("a[href^='#']");
   if (a) { e.preventDefault(); const id = a.getAttribute("href").slice(1); goTab({ schedule: "today", open: "today", checklist: "today", folders: "info", nda: "info", perks: "info", done: "close" }[id] || id); return; }
+  if (e.target.closest("[data-kpback]")) { NAV.back(); return; }
+  if (e.target.closest("[data-sheet]")) { NAV.sheet("S.O.S.", moreList()); return; }
   const tb = e.target.closest("[data-tab]"); if (tb) { goTab(tb.dataset.tab); return; }
   const gt = e.target.closest("[data-gtab]");
   if (gt) { keep(); open = ""; draft = {}; gtab = gt.dataset.gtab; try { sessionStorage.setItem("sosTeamGroup", gtab); } catch (_) {} render(); return; }
