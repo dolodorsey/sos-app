@@ -13,7 +13,7 @@ const P = {
   people: "M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c.4-4 3-6 6.500-6s6.100 2 6.500 6M16 4.500a3.300 3.300 0 010 6.300M18 14.500c2 .8 3.200 2.700 3.500 5.500",
   chart: "M5 20v-7M12 20V5M19 20v-10", check: "M8 4h8v3H8zM8 5.500H5V21h14V5.500h-3M9 14l2.300 2.300L15.500 12", more: "M5 12h.01M12 12h.01M19 12h.01",
   cal: "M4 6h16v14H4zM4 10.500h16M8.500 3.500v4M15.500 3.500v4", book: "M5 4h10a4 4 0 014 4v12H9a4 4 0 01-4-4zM9 9h6M9 13h6", share: "M12 15V4M8 7.500L12 4l4 3.500M5 13v7h14v-7", link: "M10 14a4 4 0 005.700 0l3-3A4 4 0 0013 5.300l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1",
-  phone: "M6 3.500h3l1.500 4.500-2 1.500a12 12 0 006 6l1.500-2 4.500 1.500v3c0 1.200-1 2-2.200 2C10.500 19.500 4.500 13.500 4 5.700 4 4.500 4.800 3.500 6 3.500z", star: "M12 4l2.400 5.200 5.600.6-4.200 3.800 1.200 5.600-5-2.900-5 2.900 1.200-5.600L4 9.800l5.600-.6z", pen: "M5 19l1-4L16 5l3 3L9 18z", mail: "M4 6h16v12H4zM4 7l8 6 8-6", image: "M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 4M15.500 9h.01", target: "M12 20a8 8 0 100-16 8 8 0 000 16zM12 15a3 3 0 100-6 3 3 0 000 6z", flag: "M6 21V4h11l-2 4 2 4H6"
+  phone: "M6 3.500h3l1.500 4.500-2 1.500a12 12 0 006 6l1.500-2 4.500 1.500v3c0 1.200-1 2-2.200 2C10.500 19.500 4.500 13.500 4 5.700 4 4.500 4.800 3.500 6 3.500z", star: "M12 4l2.400 5.200 5.600.6-4.200 3.800 1.200 5.600-5-2.900-5 2.900 1.200-5.600L4 9.800l5.600-.6z", pen: "M5 19l1-4L16 5l3 3L9 18z", mail: "M4 6h16v12H4zM4 7l8 6 8-6", chat: "M4 5h16v11H10l-4.500 4v-4H4zM8 9.500h8M8 12.500h5", image: "M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 4M15.500 9h.01", target: "M12 20a8 8 0 100-16 8 8 0 000 16zM12 15a3 3 0 100-6 3 3 0 000 6z", flag: "M6 21V4h11l-2 4 2 4H6"
 };
 const ico = (n, s) => `<svg width="${s || 24}" height="${s || 24}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${n === "more" ? 3.4 : 2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n] || P.star}"/></svg>`;
 
@@ -42,7 +42,7 @@ css.textContent = `
 .kp-dock button{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-height:56px;padding:4px 2px;border:0;border-radius:13px;background:none;color:var(--mute,#a1aabb);font-family:inherit;font-weight:650;font-size:13px;line-height:1.1;cursor:pointer}
 .kp-dock button.on{color:#fff;background:color-mix(in srgb,var(--c,#f2b93b) 26%,transparent)}.kp-dock button.on svg{color:var(--c,#f2b93b)}
 .kp-dock i{font-style:normal;position:absolute;top:3px;left:calc(50% + 7px);min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#ef4444;color:#fff;font-family:inherit;font-weight:800;font-size:12px;line-height:19px;text-align:center}
-.ph.kp-typing .kp-dock{display:none}
+.ph.kp-typing .kp-dock,.ph.kc-in .kp-dock{display:none}
 .ph .wrap{padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px))!important;gap:12px}
 .ph .tabs{top:calc(58px + env(safe-area-inset-top,0px))}
 .ph .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}

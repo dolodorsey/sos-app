@@ -31,11 +31,20 @@ test('call list is split into one tab per group of targets', () => {
 })
 
 test('Back and the sections work on a phone', () => {
-  assert.match(page, /<script src="\/team\/phone\.js\?v=1"><\/script>/)
+  assert.match(page, /<script src="\/team\/phone\.js\?v=\d+"><\/script>/)
   assert.doesNotMatch(page, /replaceState\(null/, 'a tab change must not erase the Back step')
   assert.match(page, /NAV\.start\(\)/)
   assert.match(page, /data-kpback/)
   const phone = readFileSync(new URL('../public/team/phone.js', import.meta.url), 'utf8')
   assert.match(phone, /pushState/)
   assert.match(phone, /popstate/)
+})
+
+test('team chat is on the page and only makes the chat with this person\'s own link', () => {
+  assert.match(page, /<script src="\/team\/chat\.js\?v=\d+"><\/script>/)
+  assert.match(page, /\["chat", "Chat", "--c-chat"\]/)
+  assert.match(page, /KChat\.api\(\{ link: LINK \}\)/)
+  const chat = readFileSync(new URL('../public/team/chat.js', import.meta.url), 'utf8')
+  assert.match(chat, /const text = s => esc\(s\)/, 'messages are escaped before they are shown')
+  assert.doesNotMatch(chat, /service_role|apikey/)
 })
