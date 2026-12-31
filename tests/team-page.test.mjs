@@ -29,3 +29,13 @@ test('call list is split into one tab per group of targets', () => {
   assert.match(page, /\(me\.calls \|\| \[\]\)\.forEach/, 'each named call list is its own tab')
   assert.doesNotMatch(page, /"All (lists|groups|targets)"/, 'no All view')
 })
+
+test('Back and the sections work on a phone', () => {
+  assert.match(page, /<script src="\/team\/phone\.js\?v=1"><\/script>/)
+  assert.doesNotMatch(page, /replaceState\(null/, 'a tab change must not erase the Back step')
+  assert.match(page, /NAV\.start\(\)/)
+  assert.match(page, /data-kpback/)
+  const phone = readFileSync(new URL('../public/team/phone.js', import.meta.url), 'utf8')
+  assert.match(phone, /pushState/)
+  assert.match(phone, /popstate/)
+})
