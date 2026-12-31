@@ -22,7 +22,7 @@
 :root{
   --bg:#07090d;--panel:#0f1218;--panel2:#151922;--panel3:#1b2130;--line:#232a37;--line2:#2e3746;--ink:#f4f6fa;--mute:#a1aabb;--dim:#5d6575;
   --sos:#3b82f6;--sos2:#93c5fd;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;
-  --c-today:#3b82f6;--c-calls:#f2b93b;--c-tasks:#34d399;--c-social:#f472b6;--c-close:#f87171;--c-info:#2dd4bf;
+  --c-today:#3b82f6;--c-calls:#f2b93b;--c-tasks:#34d399;--c-social:#f472b6;--c-chat:#22d3ee;--c-close:#f87171;--c-info:#2dd4bf;
   --c-open:#38bdf8;--c-check:#a3e635;--c-week:#fbbf24;--c-done:#10b981;--c-folders:#2dd4bf;--c-nda:#fb923c;--c-links:#c084fc;--c-rules:#e879f9;--c-new:#94a3b8;
   --font:"Geist","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   color-scheme:dark
@@ -66,7 +66,7 @@ a{color:var(--sos2);text-decoration:none}a:hover{text-decoration:underline}
 .bar{height:6px;border-radius:99px;background:var(--panel3);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--c)}
 
 /* tab bar */
-.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;position:sticky;top:0;z-index:6;padding:8px 0;background:linear-gradient(var(--bg) 85%,rgba(7,9,13,0))}
+.tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;position:sticky;top:0;z-index:6;padding:8px 0;background:linear-gradient(var(--bg) 85%,rgba(7,9,13,0))}
 .tab{display:grid;gap:2px;text-align:left;border:1px solid var(--line);border-top:4px solid var(--c);background:var(--panel);border-radius:11px;padding:10px 13px;cursor:pointer;color:var(--ink)}
 .tab b{font:700 15.5px/1.2 var(--font);color:var(--c)}
 .tab small{font-size:12.5px;color:var(--mute)}
@@ -236,7 +236,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 </head>
 <body>
 <div class="wrap" id="app"><div class="empty">Loading your dashboard…</div></div>
-<script src="/team/phone.js?v=1"></script>
+<script src="/team/phone.js?v=2"></script>
+<script src="/team/chat.js?v=1"></script>
 <script>
 (function () {
 "use strict";
@@ -289,7 +290,7 @@ const POST_TYPE = { carousel: "Carousel", story: "Story", feed: "Post", reel: "R
    The link is the part after "#t=". Tabs never touch it, so switching tabs can't lose the page.
    The open tab rides after it ("#t=<link>&v=calls") and never reloads the page. Each tab is its own Back step. */
 const API = "https://wfkohcwxxsrhcxhepfql.supabase.co/functions/v1/sos-team-page";
-const TABS = [["today", "Today", "--c-today"], ["calls", "Call list", "--c-calls"], ["tasks", "Tasks", "--c-tasks"], ["social", "Social media", "--c-social"], ["close", "Close out", "--c-close"], ["info", "Links and paperwork", "--c-info"]];
+const TABS = [["today", "Today", "--c-today"], ["calls", "Call list", "--c-calls"], ["tasks", "Tasks", "--c-tasks"], ["social", "Social media", "--c-social"], ["chat", "Chat", "--c-chat"], ["close", "Close out", "--c-close"], ["info", "Links and paperwork", "--c-info"]];
 const TAB_IDS = TABS.map(t => t[0]);
 function readHash() { const m = location.hash.match(/^#t=([0-9a-f]{48})(?:&v=([a-z]+))?$/i); return m ? { link: m[1].toLowerCase(), tab: TAB_IDS.includes(m[2]) ? m[2] : "" } : null; }
 function linkStore(v) { try { if (v) sessionStorage.setItem("sosTeamLink", v); return sessionStorage.getItem("sosTeamLink") || ""; } catch (_) { return v || ""; } }
@@ -406,10 +407,11 @@ function tabsHTML(s) {
     calls: s.callLate ? `<em>${s.callLate} past due</em> · ${s.dueNow} to work` : s.dueNow + " to work now",
     tasks: s.tLate ? `<em>${s.tLate} past due</em> · ${s.tasks.length} open` : s.tasks.length + " open",
     social: s.posted + " of " + s.posts.length + " posted",
+    chat: "Message your team",
     close: (me.reports || {}).close ? "Close report sent" : "Due by end of day",
     info: (me.folders || []).length + " folders · agreement"
   };
-  return `<nav class="tabs" role="tablist" aria-label="Sections">${TABS.map(([id, l, c]) => `<button type="button" class="tab ${tab === id ? "on" : ""}" role="tab" aria-selected="${tab === id}" data-tab="${id}" style="--c:var(${c})"><b>${esc(l)}</b><small>${sub[id]}</small></button>`).join("")}</nav>`;
+  return `<nav class="tabs" role="tablist" aria-label="Sections">${TABS.map(([id, l, c]) => `<button type="button" class="tab ${tab === id ? "on" : ""}" role="tab" aria-selected="${tab === id}" ${id === "chat" ? 'data-chat=""' : `data-tab="${id}"`} style="--c:var(${c})"><b>${esc(l)}</b><small>${sub[id]}</small></button>`).join("")}</nav>`;
 }
 const pn = (id, c, title, count, body, cls) => `<section class="pn ${cls || ""}" id="${id}" style="--c:var(${c})"><h2><span>${esc(title)}</span>${count != null && count !== "" ? `<span class="ct">${count}</span>` : ""}</h2>${body}</section>`;
 
@@ -672,32 +674,38 @@ function render() {
   }
   if (!TAB_IDS.includes(tab)) tab = "today";
   const s = stats();
-  const view = { today: todayView, calls: callsView, tasks: tasksView, social: socialView, close: closeView, info: infoView }[tab]();
+  const view = { today: todayView, calls: callsView, tasks: tasksView, social: socialView, close: closeView, info: infoView, chat: () => "" }[tab]();
   if (KP.on()) app.innerHTML = phoneHTML(s, view);
-  else app.innerHTML = bandHTML(s) + focusHTML() + cardsHTML(s) + tabsHTML(s) + `<main class="view" id="view" role="tabpanel">${view}</main>` +
+  else app.innerHTML = bandHTML(s) + (tab === "chat" ? "" : focusHTML() + cardsHTML(s)) + tabsHTML(s) + `<main class="view" id="view" role="tabpanel">${view}</main>` +
     `<div class="foot">This page is only for you. Don't share the link. Questions go in your close report.</div>`;
   if (tab === "info") KP.fold(document.getElementById("view"), "sos|info", (id, t, i) => i === 0);
   document.title = me.name + " · S.O.S.";
   setHash();
+  if (tab === "chat") CH.put(document.getElementById("view"), room); else CH.out();
   window.scrollTo(0, y);
 }
 /* The phone layout (/team/phone.js): Back on top, sections along the bottom, the rest under More. */
 const KP = window.KPhone, LOGO = "/brand/sos-logo.webp";
-const ICON = { today: "flag", calls: "phone", tasks: "check", social: "share", close: "pen", info: "link" }, HEX = { today: "#3b82f6", calls: "#f2b93b", tasks: "#34d399", social: "#f472b6", close: "#f87171", info: "#2dd4bf" };
+const ICON = { today: "flag", calls: "phone", tasks: "check", social: "share", chat: "chat", close: "pen", info: "link" }, HEX = { today: "#3b82f6", calls: "#f2b93b", tasks: "#34d399", social: "#f472b6", chat: "#22d3ee", close: "#f87171", info: "#2dd4bf" };
 function phoneHTML(s, view) {
   const c = HEX.today, d = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: TZ }), num = { calls: s.dueNow, tasks: s.tLate };
-  return KP.bar({ back: tab !== "today" || NAV.deep(), logo: LOGO, c, k: "S.O.S. · " + me.name, t: TABS.find(t => t[0] === tab)[1], pick: 'data-sheet="more"' })
+  if (tab === "chat") return KP.bar({ back: 1, c: CH.color(room), k: room ? "Chat" : me.name, t: CH.name(room) || "Chat" }) + `<main class="view" id="view"></main>` + dockHTML(num);
+  return KP.bar({ right: `<button type="button" class="kp-act kc-go" data-chat="sos" aria-label="Team chat">${KP.ico("chat", 22)}Chat</button>`, back: tab !== "today" || NAV.deep(), logo: LOGO, c, k: "S.O.S. · " + me.name, t: TABS.find(t => t[0] === tab)[1], pick: 'data-sheet="more"' })
     + (tab === "today" ? KP.hero({ c, logo: `<img src="${LOGO}" alt="S.O.S.">`, t: me.name, s: `${esc(me.role || "S.O.S. team")}<br>${esc(d)}`, p: [s.pct, s.totalWork ? s.doneWork + " of " + s.totalWork + " done today" : "Today"] }) + focusHTML() + cardsHTML(s) : "")
     + `<main class="view" id="view">${view}</main><div class="foot">This page is only for you. Don't share the link. Questions go in your close report.</div>`
-    + KP.dock(["today", "calls", "tasks", "close"].map(id => ({ a: `data-tab="${id}"`, on: tab === id, i: ICON[id], c: HEX[id], t: TABS.find(t => t[0] === id)[1], n: num[id] ? (num[id] > 99 ? "99+" : num[id]) : "" })).concat({ a: 'data-sheet="more"', on: tab === "social" || tab === "info", i: "more", t: "More" }));
+    + dockHTML(num);
 }
-const moreList = () => TABS.map(([id, l]) => KP.item({ a: `data-tab="${id}"`, on: tab === id, i: ICON[id], c: HEX[id], t: l })).join("");
+function dockHTML(num) {
+  return KP.dock(["today", "calls", "tasks", "close"].map(id => ({ a: `data-tab="${id}"`, on: tab === id, i: ICON[id], c: HEX[id], t: TABS.find(t => t[0] === id)[1], n: num[id] ? (num[id] > 99 ? "99+" : num[id]) : "" })).concat({ a: 'data-sheet="more"', on: tab === "social" || tab === "info", i: "more", t: "More" }));
+}
+const moreList = () => TABS.map(([id, l]) => KP.item({ a: id === "chat" ? 'data-chat=""' : `data-tab="${id}"`, on: tab === id, i: ICON[id], c: HEX[id], t: l })).join("");
 const NAV = KP.nav({
-  get: () => ({ tab }), hash: () => "t=" + LINK + (tab !== "today" ? "&v=" + tab : ""), draw: () => render(),
-  set: s => { keep(); open = ""; draft = {}; tab = TAB_IDS.includes(s.tab) ? s.tab : "today"; }, up: () => { keep(); open = ""; draft = {}; tab = "today"; },
-  top: y => { const m = document.getElementById("view"), t = document.querySelector(".tabs"); return m && t ? Math.min(y, m.offsetTop - t.offsetHeight - 14) : 0; }
+  get: () => ({ tab, room: tab === "chat" ? room : "" }), hash: () => "t=" + LINK + (tab !== "today" ? "&v=" + tab : ""), draw: () => render(),
+  set: s => { keep(); open = ""; draft = {}; tab = TAB_IDS.includes(s.tab) ? s.tab : "today"; room = s.room || ""; }, up: () => { if (tab === "chat" && room) { room = ""; return; } keep(); open = ""; draft = {}; tab = "today"; },
+  top: y => { if (tab === "chat") return y; const m = document.getElementById("view"), t = document.querySelector(".tabs"); return m && t ? Math.min(y, m.offsetTop - t.offsetHeight - 14) : 0; }
 });
-let opened = false;
+let opened = false, room = history.state && history.state.s && history.state.s.room || "";
+const CH = window.KChat({ api: window.KChat.api({ link: LINK }), phone: () => KP.on(), color: () => "#3b82f6", toast, go: r => NAV.go(() => { tab = "chat"; room = r; }), badge: () => { const t = document.querySelector(".kp-t b"); if (t && tab === "chat" && room) t.textContent = CH.name(room) || "Chat"; } });
 function goTab(id) {
   if (!TAB_IDS.includes(id)) return;
   NAV.go(() => { keep(); open = ""; draft = {}; tab = id; });
@@ -718,7 +726,7 @@ function workDays(s) {
 async function load() {
   try { const j = await api("GET"); me = sosOnly(j.me); workDays(me.schedule); error = ""; needPass = false; }
   catch (e) { error = e.message; }
-  render(); if (me && !opened) { opened = true; NAV.start(); if (KP.on()) render(); }
+  render(); if (me && !opened) { opened = true; NAV.start(); CH.start(); if (KP.on()) render(); }
 }
 async function save(body, msg) {
   if (busy) return false; busy = true; let ok = false;
@@ -745,6 +753,7 @@ document.addEventListener("click", async e => {
   if (a) { e.preventDefault(); const id = a.getAttribute("href").slice(1); goTab({ schedule: "today", open: "today", checklist: "today", folders: "info", nda: "info", perks: "info", done: "close" }[id] || id); return; }
   if (e.target.closest("[data-kpback]")) { NAV.back(); return; }
   if (e.target.closest("[data-sheet]")) { NAV.sheet("S.O.S.", moreList()); return; }
+  const cq = e.target.closest("[data-chat]"); if (cq) { const v = cq.dataset.chat; NAV.go(() => { keep(); open = ""; draft = {}; tab = "chat"; room = v ? "key:" + v : ""; }); return; }
   const tb = e.target.closest("[data-tab]"); if (tb) { goTab(tb.dataset.tab); return; }
   const gt = e.target.closest("[data-gtab]");
   if (gt) { keep(); open = ""; draft = {}; gtab = gt.dataset.gtab; try { sessionStorage.setItem("sosTeamGroup", gtab); } catch (_) {} render(); return; }
