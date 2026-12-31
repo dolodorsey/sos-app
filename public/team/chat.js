@@ -35,10 +35,13 @@ css.textContent = `
 .kc-c button{min-height:48px;padding:0 18px;border:0;border-radius:14px;background:#22d3ee;color:#04222a;font-weight:800;font-size:16.5px;cursor:pointer}
 .kc-0{margin:auto;padding:26px 18px;text-align:center;color:var(--mute,#a1aabb);font-size:16px;line-height:1.5;max-width:420px}.kc-0 b{display:block;color:var(--ink,#f4f6fa);font-size:18px;margin-bottom:4px}.kc-0 button{margin-top:12px}
 .kc-note{padding:10px 14px 12px;border-top:1px solid var(--line,#232a37);font-size:13.5px;line-height:1.4;color:var(--mute,#a1aabb)}
+.kc-tx{flex:none;max-height:62%;overflow:auto;margin:0 12px 8px;border:1px solid var(--line2,#2e3746);border-radius:12px;background:var(--panel2,#151922);font-size:14.5px;line-height:1.4;color:#dfe4ec}.kc-tx[hidden]{display:none}
+.kc-tx>button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:46px;padding:6px 12px;border:0;background:none;color:inherit;font-size:14.5px;font-weight:650;text-align:left;cursor:pointer}.kc-tx>button span{flex:1;min-width:0}.kc-tx>button em{flex:none;font-style:normal;color:#67e8f9;white-space:nowrap}.kc-tx.bad>button span{color:#ffd0d0}
+.kc-tp{padding:0 12px 12px;display:grid;gap:9px}.kc-tp p{margin:0}.kc-tp p b{color:#fff}.kc-tp a{color:#67e8f9;font-weight:650}.kc-tp form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.kc-tp input{min-width:0;width:100%;min-height:46px;border-radius:11px;border:1px solid var(--line2,#2e3746);background:#0a0c10;color:#f4f6fa;font:inherit;font-size:16px;padding:0 13px}.kc-tp .kc-w{justify-self:start}.kc-tp .kc-go2{background:#22d3ee;border-color:#22d3ee;color:#04222a}.kc-tp .kc-te{color:#ffb4b4}
 .kc-off{background:#3b1d1d;color:#ffd0d0;font-size:14.5px;padding:8px 14px}
 .kchat button:focus-visible,.kchat textarea:focus-visible,.kchat input:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
 .kc-go{position:relative}.kp-act.kc-go{display:inline-flex;align-items:center;gap:6px;padding:0 11px 0 9px}.kc-go i.kc-n{position:absolute;top:-7px;right:-6px}.kp-dock .kc-go i.kc-n{top:3px;right:auto;left:calc(50% + 7px)}.tab.kc-go i.kc-n,.cob.kc-go i.kc-n{top:6px;right:8px}
-.kchat.one{display:block;height:auto;min-height:0}.kchat.one .kc-l{border-radius:16px}.kchat.one .kc-li{overflow:visible}
+.kchat.one{display:block;height:auto;min-height:0}.kchat.one .kc-l{border-radius:16px}.kchat.one .kc-li{overflow:visible}.kchat.one .kc-tx{max-height:none}
 .kchat.one.in .kc-l,.kchat.one:not(.in) .kc-r{display:none}
 .kchat.one.in .kc-r{position:fixed;left:0;right:0;top:max(calc(58px + env(safe-area-inset-top,0px)),var(--kct,0px));bottom:var(--kcb,0px);z-index:45;border:0;border-radius:0;background:var(--bg,#0b0e14)}
 .kchat.one.in .kc-h{padding:9px 14px}.kchat.one.in .kc-h .kc-a,.kchat.one.in .kc-h h2{display:none}
@@ -56,7 +59,7 @@ const some = n => n > 99 ? "99+" : n;
 window.KChat = function (o) {
   const host = document.createElement("div"); host.className = "kchat"; host.setAttribute("aria-label", "Team chat");
   const R = {}, DRAFT = {}; // what each open room holds, and half-written messages
-  let H = null, err = "", none = "", asked = "", seg = "chats", q = "", pick = 0, who = false, t = 0, busy = false, last = Date.now(), title = "", shown = "";
+  let txo = false, txe = "", H = null, err = "", none = "", asked = "", seg = "chats", q = "", pick = 0, who = false, t = 0, busy = false, last = Date.now(), title = "", shown = "";
   const one = () => o.phone && o.phone(), color = r => r.kind === "co" ? (o.color && o.color(r.key)) || hue(r.key) : r.pid === "owner" ? "#f2b93b" : hue(r.pid);
   const rooms = () => (H && H.rooms) || [], find = x => String(x).startsWith("key:") ? rooms().find(r => r.key === x.slice(4)) : rooms().find(r => r.room === x), cur = () => asked && find(asked);
   const room = id => R[id] || (R[id] = { m: [], wait: [], more: false, got: false });
@@ -112,6 +115,20 @@ window.KChat = function (o) {
     if (seg === "people") { const s = q.trim().toLowerCase(), l = dm.filter(r => !s || r.name.toLowerCase().includes(s) || (r.cos || []).some(k => ((rooms().find(x => x.key === k) || {}).name || "").toLowerCase().includes(s))).sort((a, b) => a.pid === "owner" ? -1 : b.pid === "owner" ? 1 : a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1); return l.map(row).join("") || `<div class="kc-0">${s ? "Nobody by that name on your companies." : "Nobody else is on your companies yet."}</div>`; }
     return (talk.length ? `<h3>Private messages</h3>${talk.map(row).join("")}` : "") + `<h3>Companies</h3>${cos.map(row).join("")}`;
   }
+  // Text alerts: a teammate's own number and switch, or Dr. Dorsey's switch for everyone.
+  function textsHTML() {
+    const x = H && H.texts; if (!x) return ""; const list = (t, l) => l && l.length ? `<p><b>${t}</b> ${esc(l.join(", "))}</p>` : "";
+    const top = o.owner ? [x.on ? `Texts on for ${x.can} of ${x.all} people` : "Texts are off for everyone", txo ? "Close" : "See who"]
+      : !x.on ? ["Texts are off", txo ? "Close" : "Turn on"] : x.bad ? [`Texts aren't reaching the number ending ${esc(x.end)}`, txo ? "Close" : "Fix"] : x.end ? [`Texts on, number ending ${esc(x.end)}`, txo ? "Close" : "Change"] : ["Get a text when a message is waiting", txo ? "Close" : "Add number"];
+    const how = "One text at most every 4 hours, 9 AM to 9 PM Eastern. It never shows the message.";
+    return `<button type="button" data-kctx aria-expanded="${txo}"><span>${top[0]}</span><em>${top[1]}</em></button>` + (!txo ? "" : `<div class="kc-tp">` + (o.owner
+      ? `<p>Teammates get a text from ${esc(x.line || "the team line")} when a message has waited 10 minutes. ${how}</p>${list("Number needed:", x.need)}${o.numbers && x.need && x.need.length ? `<p><a href="${o.numbers}">Confirm numbers</a></p>` : ""}${list("Not going through:", x.bad)}${list("Turned theirs off:", x.off)}<button type="button" class="kc-w ${x.on ? "" : "kc-go2"}" data-kcton="${!x.on}">${x.on ? "Turn texts off for everyone" : "Turn texts on"}</button>`
+      : `<p>${how}</p>${!x.on && x.end ? `<button type="button" class="kc-w kc-go2" data-kcton="true">Text the number ending ${esc(x.end)}</button>` : ""}<form data-kctf><input type="tel" inputmode="tel" autocomplete="tel" placeholder="${x.end ? "New mobile number" : "Your mobile number"}" aria-label="Your mobile number" maxlength="24"><button type="submit" class="kc-w kc-go2">Save</button></form>${txe ? `<p class="kc-te" role="alert">${esc(txe)}</p>` : ""}${x.on && x.end ? '<button type="button" class="kc-w" data-kcton="false">Turn texts off</button>' : ""}`) + `</div>`);
+  }
+  async function setTexts(d, done) {
+    txe = ""; try { const a = await o.api("texts", d); if (H) H.texts = a.texts; txo = !!o.owner; if (o.toast) o.toast(done); } catch (e) { txe = e.message; if (o.owner && o.toast) o.toast(txe); }
+    const b = host.querySelector(".kc-tx"), i = b && b.querySelector("input"), v = i && i.value; if (b) b._h = ""; paint(); const j = b && b.querySelector("input"); if (j && v && txe) j.value = v;
+  }
   function bubbles(r, c) {
     let d = "", prev = null; const out = [];
     const all = r.m.concat(r.wait);
@@ -127,9 +144,10 @@ window.KChat = function (o) {
   function paint(bottom) {
     const c = cur(), is1 = one(); host.classList.toggle("one", !!is1); host.classList.toggle("in", !!asked); document.documentElement.classList.toggle("kc-in", !!(is1 && asked));
     if (none) { host.classList.remove("in"); host.innerHTML = `<div class="kc-l" style="grid-column:1/-1"><div class="kc-0"><b>Chat isn't open here</b>${esc(none)}</div></div>`; return; }
-    if (!host.querySelector(".kc-li")) host.innerHTML = `<section class="kc-l" aria-label="Chats"><div class="kc-seg"><button type="button" data-kcseg="chats">Chats</button><button type="button" data-kcseg="people">People</button></div><div class="kc-f"><input type="search" id="kc-q" placeholder="Find a teammate" aria-label="Find a teammate" autocomplete="off"></div><div class="kc-li"></div><div class="kc-note">This is a work chat. Messages are kept with The Kollective's records.</div></section><section class="kc-r" aria-label="Messages"></section>`;
+    if (!host.querySelector(".kc-li")) host.innerHTML = `<section class="kc-l" aria-label="Chats"><div class="kc-seg"><button type="button" data-kcseg="chats">Chats</button><button type="button" data-kcseg="people">People</button></div><div class="kc-f"><input type="search" id="kc-q" placeholder="Find a teammate" aria-label="Find a teammate" autocomplete="off"></div><div class="kc-tx" hidden></div><div class="kc-li"></div><div class="kc-note">This is a work chat. Messages are kept with The Kollective's records.</div></section><section class="kc-r" aria-label="Messages"></section>`;
     const li = host.querySelector(".kc-li"), y = li.scrollTop; host.querySelectorAll("[data-kcseg]").forEach(b => { b.classList.toggle("on", b.dataset.kcseg === seg); b.setAttribute("aria-pressed", b.dataset.kcseg === seg); });
     host.querySelector(".kc-f").hidden = seg !== "people"; const L = listHTML(); if (li._h !== L) { li.innerHTML = L; li._h = L; li.scrollTop = y; }
+    const tx = host.querySelector(".kc-tx"), X = textsHTML(); if (tx._h !== X) { tx.innerHTML = X; tx._h = X; } tx.hidden = !X; tx.classList.toggle("bad", !!(H && H.texts && !o.owner && H.texts.bad));
     const box = host.querySelector(".kc-r");
     if (!asked) { shown = ""; box.innerHTML = '<div class="kc-0"><b>Pick a chat</b>Choose a company to talk to everyone on it, or People to message one person.</div>'; return; }
     if (!c) { shown = ""; box.innerHTML = `<div class="kc-0">${H ? "<b>This chat isn't open to you</b>Pick another one." : err ? `<b>Chat didn't load</b>${esc(err)}<br><button type="button" class="kc-w" data-kcagain>Try again</button>` : "Opening chat…"}</div>`; return; }
@@ -159,7 +177,7 @@ window.KChat = function (o) {
     const c = cur(), ta = host.querySelector("#kc-t"); if (!c || !ta) return; const v = ta.value.trim(); if (!v) { ta.focus(); return; }
     const m = { key: newKey(), at: new Date().toISOString(), who: H.me, mine: true, text: v }; ta.value = ""; DRAFT[c.room] = ""; grow(ta); ta.focus({ preventScroll: true }); room(c.room).wait.push(m); deliver(c.room, m);
   }
-  host.addEventListener("submit", e => { e.preventDefault(); e.stopPropagation(); send(); });
+  host.addEventListener("submit", e => { e.preventDefault(); e.stopPropagation(); if (e.target.matches("[data-kctf]")) { const i = e.target.querySelector("input"); return setTexts({ phone: i.value }, "Saved. You'll get a text when a message is waiting."); } send(); });
   host.addEventListener("input", e => { if (e.target.id === "kc-t") { const c = cur(); if (c) DRAFT[c.room] = e.target.value; grow(e.target); last = Date.now(); } if (e.target.id === "kc-q") { q = e.target.value; paint(); } });
   host.addEventListener("change", e => e.stopPropagation());
   host.addEventListener("keydown", e => {
@@ -171,6 +189,8 @@ window.KChat = function (o) {
     if (e.target.closest("a")) return; e.stopPropagation(); const b = e.target.closest("button,[data-kctap]"); if (!b) return; const x = b.dataset, c = cur(), r = c && room(c.room);
     if (x.kcseg) { seg = x.kcseg; paint(); if (seg === "people" && !one()) host.querySelector("#kc-q").focus(); return; }
     if (x.kcroom) { o.go(x.kcroom); return; }
+    if ("kctx" in x) { txo = !txo; txe = ""; return paint(); }
+    if (x.kcton) { b.disabled = true; return setTexts({ on: x.kcton === "true" }, x.kcton === "true" ? "Texts are on" : "Texts are off"); }
     if ("kcagain" in x) { err = ""; paint(); return soon(); }
     if ("kcwho" in x) { who = !who; b.setAttribute("aria-expanded", who); return paint(); }
     if (!r) return;
