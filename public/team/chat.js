@@ -6,14 +6,14 @@
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
 const css = document.createElement("style");
 css.textContent = `
-.kc{--c:#22d3ee;display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:12px;height:calc(100vh - 210px);height:calc(100dvh - 210px);min-height:440px;color:var(--ink,#f4f6fa);font-family:inherit}
-.kc *{box-sizing:border-box}.kc button{font-family:inherit}
+.kchat{--c:#22d3ee;display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:12px;height:calc(100vh - 210px);height:calc(100dvh - 210px);min-height:440px;color:var(--ink,#f4f6fa);font-family:inherit}
+.kchat *{box-sizing:border-box}.kchat button{font-family:inherit}
 .kc-l,.kc-r{background:var(--panel,#10141c);border:1px solid var(--line,#232a37);border-radius:16px;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .kc-l{border-top:4px solid #22d3ee}.kc-r{border-top:4px solid var(--c)}
 .kc-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px 12px 8px}.kc-seg button{min-height:46px;border-radius:11px;border:1px solid var(--line2,#2e3746);background:var(--panel2,#151922);color:var(--ink,#f4f6fa);font-weight:700;font-size:16px;cursor:pointer}.kc-seg button.on{background:#22d3ee;border-color:#22d3ee;color:#04222a}
 .kc-f{padding:0 12px 8px}.kc-f input{width:100%;min-height:46px;border-radius:11px;border:1px solid var(--line2,#2e3746);background:#0a0c10;color:#f4f6fa;font:inherit;font-size:16px;padding:0 13px}
 .kc-li{overflow:auto;overscroll-behavior:contain;flex:1;padding:0 8px 12px;-webkit-overflow-scrolling:touch}
-.kc .kc-li h3{margin:14px 6px 6px;font-size:14.5px;font-weight:750;color:#67e8f9}
+.kchat .kc-li h3{margin:14px 6px 6px;font-size:14.5px;font-weight:750;color:#67e8f9}
 .kc-i{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:11px;align-items:center;width:100%;min-height:62px;padding:8px 10px;border:0;border-radius:12px;background:none;color:inherit;text-align:left;cursor:pointer}
 .kc-i:hover{background:var(--panel2,#151922)}.kc-i.on{background:color-mix(in srgb,var(--c) 20%,var(--panel2,#151922))}
 .kc-a{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:14.5px;background:color-mix(in srgb,var(--c) 24%,#0b0e14);color:color-mix(in srgb,var(--c) 50%,#fff);border:1px solid color-mix(in srgb,var(--c) 50%,transparent)}.kc-a.p{border-radius:50%}
@@ -36,12 +36,12 @@ css.textContent = `
 .kc-0{margin:auto;padding:26px 18px;text-align:center;color:var(--mute,#a1aabb);font-size:16px;line-height:1.5;max-width:420px}.kc-0 b{display:block;color:var(--ink,#f4f6fa);font-size:18px;margin-bottom:4px}.kc-0 button{margin-top:12px}
 .kc-note{padding:10px 14px 12px;border-top:1px solid var(--line,#232a37);font-size:13.5px;line-height:1.4;color:var(--mute,#a1aabb)}
 .kc-off{background:#3b1d1d;color:#ffd0d0;font-size:14.5px;padding:8px 14px}
-.kc button:focus-visible,.kc textarea:focus-visible,.kc input:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+.kchat button:focus-visible,.kchat textarea:focus-visible,.kchat input:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
 .kc-go{position:relative}.kp-act.kc-go{display:inline-flex;align-items:center;gap:6px;padding:0 11px 0 9px}.kc-go i.kc-n{position:absolute;top:-7px;right:-6px}.kp-dock .kc-go i.kc-n{top:3px;right:auto;left:calc(50% + 7px)}.tab.kc-go i.kc-n,.cob.kc-go i.kc-n{top:6px;right:8px}
-.kc.one{display:block;height:auto;min-height:0}.kc.one .kc-l{border-radius:16px}.kc.one .kc-li{overflow:visible}
-.kc.one.in .kc-l,.kc.one:not(.in) .kc-r{display:none}
-.kc.one.in .kc-r{position:fixed;left:0;right:0;top:max(calc(58px + env(safe-area-inset-top,0px)),var(--kct,0px));bottom:var(--kcb,0px);z-index:45;border:0;border-radius:0;background:var(--bg,#0b0e14)}
-.kc.one.in .kc-h{padding:9px 14px}.kc.one.in .kc-h .kc-a,.kc.one.in .kc-h h2{display:none}
+.kchat.one{display:block;height:auto;min-height:0}.kchat.one .kc-l{border-radius:16px}.kchat.one .kc-li{overflow:visible}
+.kchat.one.in .kc-l,.kchat.one:not(.in) .kc-r{display:none}
+.kchat.one.in .kc-r{position:fixed;left:0;right:0;top:max(calc(58px + env(safe-area-inset-top,0px)),var(--kct,0px));bottom:var(--kcb,0px);z-index:45;border:0;border-radius:0;background:var(--bg,#0b0e14)}
+.kchat.one.in .kc-h{padding:9px 14px}.kchat.one.in .kc-h .kc-a,.kchat.one.in .kc-h h2{display:none}
 @media (max-width:360px){.kc-b{max-width:90%}.kc-c button{padding:0 13px}}`;
 document.head.appendChild(css);
 
@@ -54,13 +54,13 @@ const text = s => esc(s).replace(/(https?:\/\/|www\.)[^\s<]+/g, u => { const cut
 const some = n => n > 99 ? "99+" : n;
 
 window.KChat = function (o) {
-  const host = document.createElement("div"); host.className = "kc"; host.setAttribute("aria-label", "Team chat");
+  const host = document.createElement("div"); host.className = "kchat"; host.setAttribute("aria-label", "Team chat");
   const R = {}, DRAFT = {}; // what each open room holds, and half-written messages
   let H = null, err = "", none = "", asked = "", seg = "chats", q = "", pick = 0, who = false, t = 0, busy = false, last = Date.now(), title = "", shown = "";
   const one = () => o.phone && o.phone(), color = r => r.kind === "co" ? (o.color && o.color(r.key)) || hue(r.key) : r.pid === "owner" ? "#f2b93b" : hue(r.pid);
   const rooms = () => (H && H.rooms) || [], find = x => String(x).startsWith("key:") ? rooms().find(r => r.key === x.slice(4)) : rooms().find(r => r.room === x), cur = () => asked && find(asked);
   const room = id => R[id] || (R[id] = { m: [], wait: [], more: false, got: false });
-  const alive = () => host.isConnected && host.offsetParent !== null || (host.isConnected && host.classList.contains("in"));
+  const alive = () => host.isConnected && host.getClientRects().length > 0; // really on screen, so hidden chats are never marked read
 
   /* ---------- asking the server ---------- */
   async function home() { const h = await o.api("home", {}); H = h; none = ""; const c = cur(); if (c && alive() && !document.hidden) c.unread = 0; badge(); }
